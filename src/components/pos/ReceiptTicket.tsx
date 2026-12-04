@@ -31,6 +31,8 @@ interface ReceiptTicketProps {
   organizationId?: string
   date?: string | Date
   isReprint?: boolean
+  revision?: number
+  editReason?: string
 }
 
 export default function ReceiptTicket({
@@ -52,6 +54,8 @@ export default function ReceiptTicket({
   organizationId,
   date,
   isReprint = false,
+  revision,
+  editReason,
 }: ReceiptTicketProps) {
   const receiptRef = useRef<HTMLDivElement>(null)
   const { organizationSettings, currentUser } = useAppStore()
@@ -319,19 +323,28 @@ export default function ReceiptTicket({
 
       {/* Info Ticket */}
       <div style={{ marginBottom: '5px', fontSize: is80mm ? '10px' : '8.5px', borderBottom: '1px solid #000', paddingBottom: '4px', color: '#000' }}>
-        {isReprint && (
+        {revision && revision > 1 ? (
+          <div style={{ textAlign: 'center', fontWeight: 900, fontSize: is80mm ? '10.5px' : '9px', border: '2px solid #000', padding: '2px 3px', marginBottom: '3px', letterSpacing: '0.4px', backgroundColor: '#f5f5f5' }}>
+            *** TICKET CORREGIDO (REV. {revision}) ***
+          </div>
+        ) : isReprint ? (
           <div style={{ textAlign: 'center', fontWeight: 900, fontSize: is80mm ? '10.5px' : '9px', border: '1.5px dashed #000', padding: '1.5px 3px', marginBottom: '3px', letterSpacing: '0.5px', backgroundColor: '#f5f5f5' }}>
             *** REIMPRESIÓN / COPIA ***
           </div>
-        )}
+        ) : null}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
           <span style={{ fontWeight: 900 }}>FOLIO: #{ticketId}</span>
           <span style={{ marginLeft: 'auto', fontWeight: 900 }}>{registerName}</span>
         </div>
         <div>FECHA: {date ? new Date(date).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }) : (order as any).createdAt ? new Date((order as any).createdAt).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' }) : new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}</div>
-        {isReprint && (
+        {(isReprint || (revision && revision > 1)) && (
           <div style={{ fontSize: is80mm ? '9px' : '7.5px', color: '#333', fontWeight: 800 }}>
-            REIMPRESO: {new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}
+            {revision && revision > 1 ? 'CORREGIDO' : 'REIMPRESO'}: {new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}
+          </div>
+        )}
+        {revision && revision > 1 && editReason && (
+          <div style={{ fontSize: is80mm ? '8.5px' : '7.5px', color: '#222', fontWeight: 700, wordBreak: 'break-word' }}>
+            MOTIVO: {editReason}
           </div>
         )}
         {clientName && <div style={{ fontWeight: 900, marginTop: '2px', wordBreak: 'break-word' }}>CLIENTE: {clientName.toUpperCase()} {clientPhone ? `(${clientPhone})` : ''}</div>}

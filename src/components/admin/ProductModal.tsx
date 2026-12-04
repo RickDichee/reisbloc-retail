@@ -10,32 +10,18 @@ import { tenantHasFeature } from '@/config/tenantFeatures'
 import { BRANDING } from '@/config/branding'
 import printService from '@/services/printService'
 
+import { parseProductDescription as parseSharedProductDescription } from '@/utils/priceParser'
+import { getExplicitPackQuantity } from '@/utils/packPricing'
+
 function parseProductDescription(descriptionText: string | null) {
-  if (!descriptionText) return { description: '', packPrice: undefined, bulkPrice: undefined, packQty: 10, packagesPerBulk: 10, wholesaleMinQty: 3, sizes: undefined }
-  try {
-    if (descriptionText.startsWith('{') && descriptionText.endsWith('}')) {
-      const parsed = JSON.parse(descriptionText)
-      return {
-        description: parsed.description || '',
-        packPrice: parsed.packPrice,
-        bulkPrice: parsed.bulkPrice,
-        packQty: parsed.packQty || 10,
-        packagesPerBulk: parsed.packagesPerBulk || 10,
-        wholesaleMinQty: parsed.wholesaleMinQty || 3,
-        sizes: parsed.sizes
-      }
-    }
-  } catch (e) {
-    // ignore
-  }
-  return { description: descriptionText, packPrice: undefined, bulkPrice: undefined, packQty: 10, packagesPerBulk: 10, wholesaleMinQty: 3, sizes: undefined }
+  return parseSharedProductDescription(descriptionText)
 }
 
 function serializeProductDescription(description: string, packPrice?: number, bulkPrice?: number, packQty?: number, packagesPerBulk?: number, wholesaleMinQty?: number, sizes?: Record<string, number>) {
   if (packPrice !== undefined || bulkPrice !== undefined || packQty !== undefined || packagesPerBulk !== undefined || wholesaleMinQty !== undefined || sizes !== undefined) {
-    const finalPackQty = packQty || 10
-    const finalPackagesPerBulk = packagesPerBulk || 10
-    const calculatedBulkQty = finalPackQty * finalPackagesPerBulk
+    const finalPackQty = packQty !== undefined && Number.isFinite(packQty) && packQty > 0 ? Math.round(packQty) : undefined
+    const finalPackagesPerBulk = packagesPerBulk !== undefined && Number.isFinite(packagesPerBulk) && packagesPerBulk > 0 ? Math.round(packagesPerBulk) : undefined
+    const calculatedBulkQty = finalPackQty && finalPackagesPerBulk ? finalPackQty * finalPackagesPerBulk : undefined
 
     return JSON.stringify({
       description,
@@ -44,7 +30,7 @@ function serializeProductDescription(description: string, packPrice?: number, bu
       packQty: finalPackQty,
       packagesPerBulk: finalPackagesPerBulk,
       bulkQty: calculatedBulkQty,
-      wholesaleMinQty: wholesaleMinQty || 3,
+      wholesaleMinQty: wholesaleMinQty || undefined,
       sizes: sizes || {}
     })
   }
@@ -68,7 +54,8 @@ export default function ProductModal({
     const isAdminOrManager = currentUser?.role === 'admin' || currentUser?.role === 'manager'
     const parsedDesc = parseProductDescription(product?.description || '')
     const initialPackPrice = Number(parsedDesc.packPrice || product?.price || 0)
-    const initialPackQty = Number(product?.packQuantity || (product as any)?.pack_quantity || parsedDesc.packQty || 12)
+    // Usar el valor real configurado en el producto (sin inventar 10 ni 12)
+    const initialPackQty = getExplicitPackQuantity(product) ?? (product ? 1 : 0)
     const initialCurrentStock = Number(product ? (product.currentStock ?? (product as any).current_stock ?? 0) : 0)
 
     const [formData, setFormData] = useState({
@@ -201,7 +188,8 @@ export default function ProductModal({
                 finalImageUrl = await storageService.uploadProductImage(storageId, compressedBlob)
             }
 
-            const realPackQty = Number(formData.packQty || formData.packQuantity || 12)
+            const parsedInputPackQty = Number(formData.packQty || formData.packQuantity || 0)
+            const realPackQty = parsedInputPackQty > 0 ? Math.round(parsedInputPackQty) : 1
             const enteredPrice = Number(formData.price || 0)
             const packPriceVal = (showPricingOptions && formData.packPrice !== undefined && formData.packPrice !== null && formData.packPrice > 0)
               ? Number(formData.packPrice)
@@ -917,8 +905,12 @@ export default function ProductModal({
                                         <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">PIEZAS POR PAQUETE</label>
                                         <input
                                             type="number"
-                                            value={formData.packQty}
-                                            onChange={(e) => setFormData({ ...formData, packQty: parseInt(e.target.value) || 10 })}
+                                            value={formData.packQty || ''}
+                                            onChange={(e) => {
+                                                const parsed = e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0)
+                                                setFormData({ ...formData, packQty: parsed, packQuantity: parsed })
+                                            }}
+                                            placeholder="Ej. 6, 10, 12, 15..."
                                             className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none font-bold text-xs disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                                             min="1"
                                             disabled={!isAdminOrManager}
@@ -945,8 +937,9 @@ export default function ProductModal({
                                         <label className="block text-[10px] font-bold text-slate-500 mb-1 uppercase">PAQUETES POR BULTO</label>
                                         <input
                                             type="number"
-                                            value={formData.packagesPerBulk}
-                                            onChange={(e) => setFormData({ ...formData, packagesPerBulk: parseInt(e.target.value) || 10 })}
+                                            value={formData.packagesPerBulk || ''}
+                                            onChange={(e) => setFormData({ ...formData, packagesPerBulk: e.target.value === '' ? undefined : Math.max(1, parseInt(e.target.value, 10) || 1) })}
+                                            placeholder="Ej. 5, 10..."
                                             className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none font-bold text-xs disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                                             min="1"
                                             disabled={!isAdminOrManager}

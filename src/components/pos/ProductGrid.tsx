@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Product } from '@/types'
 import { Package, AlertTriangle, ShoppingBag } from 'lucide-react'
-import { parseProductDescription } from '@/utils/priceParser'
+import { resolveProductPackPricing } from '@/utils/packPricing'
 import { BRANDING } from '@/config/branding'
 
 interface ProductGridProps {
@@ -153,22 +153,11 @@ export function ProductGrid({
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 pb-28 lg:pb-6">
             {filteredProducts.map(product => {
               const disabled = isOutOfStock(product) || disableAdd
-              const parsedDesc = parseProductDescription(product.description || '')
-
-              // PRECIO POR PIEZA EN PAQUETE (Requerimiento para Moda Miel)
-              let namePrice: number | null = null
-              if (product.name && product.name.includes('$')) {
-                const afterDollar = product.name.split('$')[1] || ''
-                const pNum = parseFloat(afterDollar)
-                if (!isNaN(pNum) && pNum > 0) namePrice = pNum
-              }
-
               const rawPrice = Number(product.price || 0)
-              const wholesalePrice = Number(product.wholesalePrice || (product as any).wholesale_price || parsedDesc.wholesalePrice || 0)
-              const packPrice = Number((product as any).packPrice || (product as any).pack_price || parsedDesc.packPrice || 0)
-
-              const unitPackPrice = namePrice || (packPrice > 0 ? (packPrice > rawPrice * 2 ? packPrice / 10 : packPrice) : (wholesalePrice > 0 ? wholesalePrice : rawPrice))
-              const packQty = Number(product.packQuantity || (product as any).pack_quantity || (product as any).wholesale_min_qty || parsedDesc.packQty || 10)
+              const packPricing = resolveProductPackPricing(product)
+              const unitPackPrice = packPricing.unitPiecePrice
+              const packQty = packPricing.packQty
+              const hasConfiguredPack = packPricing.hasConfiguredPackQty
 
               const imgSrc = product.image || product.imageUrl
 
@@ -182,15 +171,23 @@ export function ProductGrid({
                     disabled
                       ? 'border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed'
                       : isPackageMode
-                        ? 'border-amber-400 bg-amber-50/30 hover:border-amber-500 shadow-xs'
+                        ? hasConfiguredPack
+                          ? 'border-amber-400 bg-amber-50/30 hover:border-amber-500 shadow-xs'
+                          : 'border-rose-400 bg-rose-50/40 hover:border-rose-500 shadow-xs'
                         : 'border-slate-200/90 bg-white hover:border-[var(--primary)]/50 hover:shadow-md'
                   }`}
                 >
                   {/* Badge de Paquete si está en modo paquete */}
                   {isPackageMode && (
-                    <div className="bg-amber-400 text-slate-950 font-black text-[9px] uppercase px-2 py-0.5 text-center tracking-wider">
-                      📦 Paquete ({packQty} pzas)
-                    </div>
+                    hasConfiguredPack ? (
+                      <div className="bg-amber-400 text-slate-950 font-black text-[9px] uppercase px-2 py-0.5 text-center tracking-wider">
+                        📦 Paquete ({packQty} pzas)
+                      </div>
+                    ) : (
+                      <div className="bg-rose-500 text-white font-black text-[9px] uppercase px-2 py-0.5 text-center tracking-wider">
+                        ⚠️ Definir pzas/paq
+                      </div>
+                    )
                   )}
 
                   {/* Product Image / Placeholder */}

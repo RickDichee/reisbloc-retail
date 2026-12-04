@@ -24,6 +24,7 @@ export const PERMISSIONS = {
   canCloseDay: ['admin', 'manager'],       // Hacer corte de caja (Z)
   canApplyDiscounts: ['admin', 'manager'], // Aplicar descuentos
   canVoidOrders: ['admin', 'manager'],    // Cancelar órdenes
+  canEditTickets: ['admin', 'manager'],   // Corregir o anular tickets impresos (solo Admin y Gerencia)
   canExportReports: ['admin', 'manager', 'supervisor'],
 
   // 👁️ SUPERVISOR (Solo lectura)
@@ -46,4 +47,12 @@ export const hasPermission = (role: UserRole | undefined | string, action: Permi
   if (!role) return false;
   // @ts-expect-error - Dynamic role mapping
   return PERMISSIONS[action]?.includes(role as UserRole) || false;
+};
+
+/**
+ * Verifica si el rol pertenece a Administración o Gerencia (mismo criterio que los RPCs de Postgres).
+ */
+export const isAdminOrManagement = (role?: string | null): boolean => {
+  if (!role) return false;
+  return ['admin', 'manager', 'gerente', 'owner', 'superadmin'].includes(role.toLowerCase().trim());
 };

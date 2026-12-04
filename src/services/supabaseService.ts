@@ -22,6 +22,7 @@ import { offlineStorage } from './offlineStorage'
 import { imageCacheService } from './imageCacheService'
 import { syncService } from './syncService'
 import { isUuidIdentifier, normalizePublicTenantIdentifier } from './tenantValidation'
+import { stripProductIdPostfix } from '@/utils/packPricing'
 import { useAppStore } from '@/store/appStore'
 import {
   User,
@@ -1371,8 +1372,10 @@ class SupabaseService {
     }
   }
 
-  async getSalesByDateRange(startDate: Date, endDate: Date): Promise<Sale[]> {
+  async getSalesByDateRange(startDate: Date, endDate: Date, options?: { includeCancelled?: boolean }): Promise<Sale[]> {
     try {
+      const includeCancelled = Boolean(options?.includeCancelled)
+
       // 1. Fetch legacy sales
       const { data: legacySales, error: legacyError } = await withOrg(
         supabase.from('sales').select('*'),
@@ -1394,30 +1397,43 @@ class SupabaseService {
       if (retailError) throw retailError
 
       // 3. Normalize and merge
-      const normalizedLegacy = (legacySales || []).map((o: any) => ({
-        ...o,
-        tableNumber: o.table_number ?? o.tableNumber ?? 0,
-        paymentMethod: o.payment_method || o.paymentMethod,
-        saleBy: o.waiter_id || o.saleBy,
-        tip: o.tip_amount || o.tip
-      }))
+      const normalizedLegacy = (legacySales || [])
+        .filter((o: any) => includeCancelled || o.status !== 'cancelled')
+        .map((o: any) => ({
+          ...o,
+          tableNumber: o.table_number ?? o.tableNumber ?? 0,
+          paymentMethod: o.payment_method || o.paymentMethod,
+          saleBy: o.waiter_id || o.saleBy,
+          tip: o.tip_amount || o.tip
+        }))
 
-      const normalizedRetail = (retailSales || []).map((o: any) => ({
-        ...o,
-        tableNumber: o.table_number ?? 0,
-        paymentMethod: o.payment_method,
-        saleBy: o.sale_by,
-        tip: o.tip,
-        // Map retail items to match the expected structure
-        items: (o.items || []).map((i: any) => ({
-          ...i,
-          productId: i.product_id,
-          productName: i.product_name,
-          unitPrice: Number(i.unit_price),
-          quantity: Number(i.quantity)
-        })),
-        created_at: o.created_at
-      }))
+      const normalizedRetail = (retailSales || [])
+        .filter((o: any) => includeCancelled || o.status !== 'cancelled')
+        .map((o: any) => ({
+          ...o,
+          tableNumber: o.table_number ?? 0,
+          paymentMethod: o.payment_method,
+          saleBy: o.sale_by,
+          tip: o.tip,
+          status: o.status || 'completed',
+          revision: Number(o.revision || 1),
+          editReason: o.edit_reason || null,
+          cancelReason: o.cancel_reason || null,
+          updatedAt: o.updated_at || null,
+          // Map retail items to match the expected structure (preserving exact packQuantity)
+          items: (o.items || []).map((i: any) => ({
+            ...i,
+            productId: i.product_id,
+            parentId: i.parent_product_id || undefined,
+            productName: i.product_name,
+            unitPrice: Number(i.unit_price),
+            quantity: Number(i.quantity),
+            packQuantity: Number(i.pack_quantity || 1),
+            unitMode: i.unit_mode || 'piece',
+            totalPrice: Number(i.total_price ?? (Number(i.quantity) * Number(i.unit_price)))
+          })),
+          created_at: o.created_at
+        }))
 
       return [...normalizedLegacy, ...normalizedRetail].sort((a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -1985,7 +2001,7 @@ class SupabaseService {
               currentStock: Number(p.stock) || 10,
               minimumStock: 1,
               hasInventory: true,
-              packQuantity: Number(p.pack_quantity) || 6,
+              packQuantity: Number(p.pack_quantity) > 0 ? Number(p.pack_quantity) : 1,
               packPrice: Number(p.price) || 0,
               sku: p.sku || `MM-${p.id?.slice(0, 6)}`,
               createdAt: new Date(),
@@ -2266,7 +2282,7 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
         if (Date.now() - lastFetch < RETAIL_CATALOG_TTL_MS) {
           const cached = await imageCacheService.getCachedProducts()
           if (cached && cached.length > 0) {
-            const matchesOrg = !orgId || cached.some((p: any) => !p.organization_id || p.organization_id === orgId)
+            const matchesOrg = !orgId || cached.every((p: any) => p.organization_id && p.organization_id === orgId)
             if (matchesOrg) {
               logger.info('supabase', '📦 [Retail] Catálogo reciente en caché (< 5 min), omitiendo refetch de red')
               return cached
@@ -2536,7 +2552,7 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
     }
   }
 
-  async createRetailSale(sale: any, items: any[], options?: { skipStockDeduction?: boolean; clientMutationId?: string }): Promise<string> {
+  async createRetailSale(sale: any, items: any[], options?: { skipStockDeduction?: boolean; clientMutationId?: string; reservedOrderIds?: string[] }): Promise<string> {
     try {
       const orgId = this.getCurrentOrgId()
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -2565,18 +2581,23 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
       }
 
       const sanitizedItems = (items || []).map(item => {
-        const rawProductId = item.productId || item.id || ''
-        const isValidUuid = uuidRegex.test(rawProductId)
+        const rawProductId = String(item.productId || item.id || '')
+        const cleanProductId = stripProductIdPostfix(rawProductId)
+        const isValidUuid = uuidRegex.test(cleanProductId)
+        const cleanParentId = stripProductIdPostfix(item.parentId || item.parent_id || item.parent_product_id || '')
         const unitPrice = Number(item.unitPrice) || 0
         const quantity = Number(item.quantity) || 1
+        const packQty = Number(item.packQuantity ?? item.pack_quantity ?? 1)
+        const unitMode = item.unitMode || item.unit_mode || (rawProductId.endsWith('-half') ? 'half' : rawProductId.endsWith('-pack') ? 'pack' : 'piece')
         return {
-          productId: isValidUuid ? rawProductId : null,
+          productId: isValidUuid ? cleanProductId : null,
           productName: item.productName || item.name || 'Artículo manual',
-          quantity: quantity,
-          unitPrice: unitPrice,
-          totalPrice: unitPrice * quantity,
-          parentId: (item.parentId && uuidRegex.test(item.parentId)) ? item.parentId : null,
-          packQuantity: Number(item.packQuantity) || 1
+          quantity,
+          unitPrice,
+          totalPrice: Math.round(unitPrice * quantity * 100) / 100,
+          parentId: uuidRegex.test(cleanParentId) ? cleanParentId : null,
+          packQuantity: Number.isFinite(packQty) && packQty > 0 ? packQty : 1,
+          unitMode
         }
       })
 
@@ -2587,16 +2608,168 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
         p_items: sanitizedItems,
         p_options: {
           skip_stock_deduction: Boolean(options?.skipStockDeduction),
+          reserved_order_ids: options?.reservedOrderIds || [],
           client_mutation_id: insertPayload.client_mutation_id
         }
       })
 
       if (rpcError) throw rpcError
       if (!rpcData?.sale_id) throw new Error('La transacción de venta no devolvió un identificador de venta')
+      this.invalidateRetailCatalogCache(orgId)
       return rpcData.sale_id
     } catch (error) {
       logger.error('supabase', 'Error creating retail sale', error as any)
       throw error
+    }
+  }
+
+  /**
+   * ✏️ Corrección atómica de un ticket ya impreso (Solo Admin y Gerencia).
+   * Aplica únicamente el DELTA exacto de inventario y guarda snapshot ANTES/DESPUÉS en audit_logs.
+   */
+  async amendRetailSale(
+    saleId: string,
+    updates: {
+      paymentMethod?: string
+      discounts?: number
+      tax?: number
+      notes?: string
+      referenceId?: string
+    },
+    items: Array<{
+      productId?: string | null
+      parentId?: string | null
+      productName: string
+      quantity: number
+      packQuantity?: number
+      unitMode?: string
+      unitPrice: number
+      totalPrice?: number
+    }>,
+    reason: string
+  ): Promise<{ sale_id: string; revision: number; previous_total: number; total: number; stock_deltas: any[] }> {
+    try {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+      if (!uuidRegex.test(saleId)) {
+        throw new Error('Identificador de ticket inválido (aún no sincronizado con el servidor).')
+      }
+      const cleanReason = (reason || '').trim()
+      if (!cleanReason) {
+        throw new Error('Debes indicar un motivo para modificar el ticket.')
+      }
+
+      const sanitizedItems = (items || []).map(item => {
+        const cleanProductId = stripProductIdPostfix(item.productId || '')
+        const cleanParentId = stripProductIdPostfix(item.parentId || '')
+        const quantity = Number(item.quantity) || 0
+        const packQty = Number(item.packQuantity ?? 1)
+        const unitPrice = Number(item.unitPrice) || 0
+        return {
+          productId: uuidRegex.test(cleanProductId) ? cleanProductId : null,
+          parentId: uuidRegex.test(cleanParentId) ? cleanParentId : null,
+          productName: (item.productName || 'Artículo manual').trim(),
+          quantity,
+          packQuantity: Number.isFinite(packQty) && packQty > 0 ? packQty : 1,
+          unitMode: item.unitMode || 'piece',
+          unitPrice,
+          totalPrice: Math.round(unitPrice * quantity * 100) / 100
+        }
+      })
+
+      const { data, error } = await supabase.rpc('amend_retail_sale_transaction', {
+        p_sale_id: saleId,
+        p_updates: {
+          payment_method: updates.paymentMethod,
+          discounts: updates.discounts ?? 0,
+          tax: updates.tax ?? 0,
+          notes: updates.notes,
+          reference_id: updates.referenceId
+        },
+        p_items: sanitizedItems,
+        p_reason: cleanReason
+      })
+
+      if (error) throw error
+      this.invalidateRetailCatalogCache()
+      return data
+    } catch (error) {
+      logger.error('supabase', 'Error amending retail sale', error as any)
+      throw error
+    }
+  }
+
+  /**
+   * 🚫 Anulación atómica de un ticket completo (Solo Admin y Gerencia).
+   * Reintegra el 100% de las piezas exactas al inventario y deja registro en audit_logs.
+   */
+  async voidRetailSale(saleId: string, reason: string): Promise<{ sale_id: string; status: string; restored_stock: any[] }> {
+    try {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+      if (!uuidRegex.test(saleId)) {
+        throw new Error('Identificador de ticket inválido.')
+      }
+      const cleanReason = (reason || '').trim()
+      if (!cleanReason) {
+        throw new Error('Debes indicar un motivo para anular el ticket.')
+      }
+
+      const { data, error } = await supabase.rpc('void_retail_sale_transaction', {
+        p_sale_id: saleId,
+        p_reason: cleanReason
+      })
+
+      if (error) throw error
+      this.invalidateRetailCatalogCache()
+      return data
+    } catch (error) {
+      logger.error('supabase', 'Error voiding retail sale', error as any)
+      throw error
+    }
+  }
+
+  /**
+   * Obtiene el último ticket retail completado de la organización (para el botón rápido en POS).
+   */
+  async getLatestCompletedRetailSale(): Promise<any | null> {
+    try {
+      const orgId = this.getCurrentOrgId()
+      const { data, error } = await withOrg(
+        supabase.from('retail_sales').select('*, items:retail_sale_items(*)'),
+        orgId
+      )
+        .neq('status', 'cancelled')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+
+      if (error) throw error
+      if (!data) return null
+
+      return {
+        ...data,
+        tableNumber: data.table_number ?? 1,
+        paymentMethod: data.payment_method,
+        saleBy: data.sale_by,
+        tip: data.tip,
+        status: data.status || 'completed',
+        revision: Number(data.revision || 1),
+        editReason: data.edit_reason || null,
+        items: (data.items || []).map((i: any) => ({
+          ...i,
+          productId: i.product_id,
+          parentId: i.parent_product_id || undefined,
+          productName: i.product_name,
+          unitPrice: Number(i.unit_price),
+          quantity: Number(i.quantity),
+          packQuantity: Number(i.pack_quantity || 1),
+          unitMode: i.unit_mode || 'piece',
+          totalPrice: Number(i.total_price ?? (Number(i.quantity) * Number(i.unit_price)))
+        })),
+        created_at: data.created_at
+      }
+    } catch (error) {
+      logger.error('supabase', 'Error fetching latest completed retail sale', error as any)
+      return null
     }
   }
 

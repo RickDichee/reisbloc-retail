@@ -297,7 +297,7 @@ export default function ModaMielBrandPage() {
             name: i.product.name,
             quantity: i.quantity,
             price: i.product.price,
-            packQuantity: i.product.packQuantity || 6
+            packQuantity: Number(i.product.packQuantity) > 0 ? Number(i.product.packQuantity) : 1
           })),
           total: totalCartPrice,
           status: 'pending',

@@ -1,12 +1,14 @@
 // src/components/reports/SalesHistoryTab.tsx
-import { useEffect, useState, useMemo } from 'react'
-import { Search, Eye, X, User, Clock, Package, Printer, Loader2 } from 'lucide-react'
+import { useEffect, useState, useMemo, useCallback } from 'react'
+import { Search, Eye, X, User, Clock, Package, Printer, Loader2, Pencil } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import supabaseService from '@/services/supabaseService'
 import { useAppStore } from '@/store/appStore'
 import ReceiptTicket from '@/components/pos/ReceiptTicket'
+import TicketEditModal, { EditableSaleRecord } from '@/components/pos/TicketEditModal'
 import printService from '@/services/printService'
 import { BRANDING } from '@/config/branding'
+import { isAdminOrManagement } from '@/config/roles'
 
 interface SalesHistoryTabProps {
   dateRange: { from: string; to: string }
@@ -14,8 +16,11 @@ interface SalesHistoryTabProps {
 
 interface SaleItem {
   productId?: string
+  parentId?: string
   productName: string
   quantity: number
+  packQuantity?: number
+  unitMode?: string
   unitPrice: number
   totalPrice: number
 }
@@ -29,11 +34,15 @@ interface Sale {
   discounts: number
   tax: number
   total: number
-  paymentMethod: 'cash' | 'digital' | 'clip' | 'mixed'
+  paymentMethod: string
   saleBy: string
   tip?: number
   notes?: string
   client_id?: string
+  status?: string
+  revision?: number
+  editReason?: string | null
+  cancelReason?: string | null
   created_at: string
 }
 
@@ -45,7 +54,7 @@ interface UserInfo {
 
 export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
   const { currentUser, organizationSettings, products, setProducts } = useAppStore()
-  const isAdmin = currentUser?.role === 'admin'
+  const isAdmin = isAdminOrManagement(currentUser?.role)
 
   const [sales, setSales] = useState<Sale[]>([])
   const [users, setUsers] = useState<UserInfo[]>([])
@@ -54,38 +63,40 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
   const [paymentFilter, setPaymentFilter] = useState<'all' | 'cash' | 'digital' | 'clip' | 'mixed'>('all')
   const [employeeFilter, setEmployeeFilter] = useState<'all' | string>('all')
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null)
+  const [editingSale, setEditingSale] = useState<EditableSaleRecord | null>(null)
   const [reprintingId, setReprintingId] = useState<string | null>(null)
 
-  // Asegurar que el catálogo de productos esté disponible para resolución de nombres/SKUs en reimpresión
+  // Asegurar que el catálogo de productos esté disponible para resolución de nombres/SKUs en reimpresión y edición
   useEffect(() => {
     if (products.length === 0) {
-      supabaseService.getProducts().then(prods => {
+      supabaseService.getAllRetailProducts().then(prods => {
         if (prods && prods.length > 0) setProducts(prods)
       }).catch(err => console.warn('Error loading products for ticket reprint:', err))
     }
   }, [products.length, setProducts])
 
+  const loadSales = useCallback(async () => {
+    setLoading(true)
+    try {
+      const start = new Date(dateRange.from + 'T00:00:00')
+      const end = new Date(dateRange.to + 'T23:59:59.999')
+      const [saleData, userData] = await Promise.all([
+        supabaseService.getSalesByDateRange(start, end, { includeCancelled: true }),
+        supabaseService.getAllUsers(),
+      ])
+      setSales(saleData as unknown as Sale[])
+      setUsers(userData as UserInfo[])
+    } catch (e) {
+      console.error('Error loading sales history', e)
+    } finally {
+      setLoading(false)
+    }
+  }, [dateRange])
+
   // Load sales + users when date range changes
   useEffect(() => {
-    const load = async () => {
-      setLoading(true)
-      try {
-        const start = new Date(dateRange.from + 'T00:00:00')
-        const end = new Date(dateRange.to + 'T23:59:59.999')
-        const [saleData, userData] = await Promise.all([
-          supabaseService.getSalesByDateRange(start, end),
-          supabaseService.getAllUsers(),
-        ])
-        setSales(saleData as Sale[])
-        setUsers(userData as UserInfo[])
-      } catch (e) {
-        console.error('Error loading sales history', e)
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-  }, [dateRange])
+    loadSales()
+  }, [loadSales])
 
   const userMap = useMemo(() => {
     const map: Record<string, string> = {}
@@ -97,14 +108,17 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
 
   const filteredSales = useMemo(() => {
     return sales.filter(s => {
-      // payment method filter
-      if (paymentFilter !== 'all' && s.paymentMethod !== paymentFilter) return false
+      const normalizedMethod = (s.paymentMethod || '').toLowerCase()
+      if (paymentFilter === 'cash' && normalizedMethod !== 'cash') return false
+      if (paymentFilter === 'digital' && !['digital', 'transferencia', 'transfer'].includes(normalizedMethod)) return false
+      if (paymentFilter === 'clip' && !['clip', 'tarjeta', 'card'].includes(normalizedMethod)) return false
+      if (paymentFilter === 'mixed' && normalizedMethod !== 'mixed') return false
       // employee filter
       if (employeeFilter !== 'all' && userMap[s.saleBy] !== employeeFilter) return false
-      // search filter (ticket number, client name, product name)
+      // search filter (ticket number, folio, client name, product name)
       if (!search) return true
       const lower = search.toLowerCase()
-      const ticket = `${s.tableNumber ?? s.table_number ?? ''}`.toLowerCase()
+      const ticket = `${s.tableNumber ?? s.table_number ?? ''} ${s.id ?? ''}`.toLowerCase()
       if (ticket.includes(lower)) return true
       // extract client name from notes if present
       const clientMatch = s.notes?.match(/\[Cliente:\s*([^\]\n]+)\]/i)
@@ -116,7 +130,9 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
   }, [sales, paymentFilter, employeeFilter, search, userMap])
 
   const totalAmount = useMemo(() => {
-    return filteredSales.reduce((sum, s) => sum + (s.total ?? 0), 0)
+    return filteredSales
+      .filter(s => s.status !== 'cancelled')
+      .reduce((sum, s) => sum + (s.total ?? 0), 0)
   }, [filteredSales])
 
   const formatDate = (iso: string) => {
@@ -126,18 +142,20 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
 
   // Badge helper
   const paymentBadge = (method: string) => {
-    switch (method) {
-      case 'cash':
-        return <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-xs font-medium">💵 Efectivo</span>
-      case 'digital':
-        return <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">📱 Transferencia</span>
-      case 'clip':
-        return <span className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-medium">💳 Tarjeta</span>
-      case 'mixed':
-        return <span className="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">🔄 Mixto</span>
-      default:
-        return <span className="px-2 py-0.5 bg-gray-100 text-gray-800 rounded-full text-xs font-medium">—</span>
+    const m = (method || '').toLowerCase()
+    if (m === 'cash' || m === 'efectivo') {
+      return <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-xs font-medium">💵 Efectivo</span>
     }
+    if (['digital', 'transferencia', 'transfer'].includes(m)) {
+      return <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">📱 Transferencia</span>
+    }
+    if (['clip', 'tarjeta', 'card'].includes(m)) {
+      return <span className="px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-medium">💳 Tarjeta</span>
+    }
+    if (m === 'mixed' || m === 'mixto') {
+      return <span className="px-2 py-0.5 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">🔄 Mixto</span>
+    }
+    return <span className="px-2 py-0.5 bg-gray-100 text-gray-800 rounded-full text-xs font-medium">—</span>
   }
 
   // Helper para extraer información de cliente (nombre y teléfono) de la venta o notas
@@ -179,10 +197,12 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
       const paymentMap: Record<string, string> = {
         cash: 'Efectivo',
         digital: 'Transferencia',
+        transferencia: 'Transferencia',
         clip: 'Tarjeta / Clip',
+        tarjeta: 'Tarjeta',
         mixed: 'Mixto'
       }
-      const mappedPayment = paymentMap[sale.paymentMethod] || sale.paymentMethod || 'Efectivo'
+      const mappedPayment = paymentMap[(sale.paymentMethod || '').toLowerCase()] || sale.paymentMethod || 'Efectivo'
 
       const ticketHTML = renderToStaticMarkup(
         <ReceiptTicket
@@ -222,6 +242,8 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
           organizationId={currentUser?.organizationId}
           date={sale.created_at}
           isReprint={true}
+          revision={sale.revision}
+          editReason={sale.editReason || undefined}
         />
       )
 
@@ -301,94 +323,149 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
-            {filteredSales.map(s => (
-              <tr key={s.id} className="hover:bg-slate-50">
-                <td className="px-4 py-2 text-sm text-slate-800">
-                  {s.tableNumber ?? s.table_number ?? '—'}
-                </td>
-                <td className="px-4 py-2 text-sm text-slate-600">
-                  {formatDate(s.created_at)}
-                </td>
-                <td className="px-4 py-2 text-sm text-slate-800">
-                  {userMap[s.saleBy] ?? '—'}
-                </td>
-                <td className="px-4 py-2 text-sm text-slate-700">
-                  {s.items?.length || 0} artículo(s)
-                </td>
-                <td className="px-4 py-2 text-right font-semibold text-emerald-600">
-                  ${s.total?.toFixed(2)}
-                </td>
-                <td className="px-4 py-2 text-sm">{paymentBadge(s.paymentMethod)}</td>
-                <td className="px-4 py-2 text-center">
-                  <div className="inline-flex items-center gap-2 justify-center">
-                    <button
-                      onClick={() => setSelectedSale(s)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-                      title="Ver desglose completo de la venta"
-                    >
-                      <Eye size={14} /> Detalle
-                    </button>
-                    {isAdmin && (
+            {filteredSales.map(s => {
+              const isCancelled = s.status === 'cancelled'
+              const isAmended = Number(s.revision || 1) > 1
+              return (
+                <tr key={s.id} className={isCancelled ? 'bg-rose-50/50 opacity-75' : 'hover:bg-slate-50'}>
+                  <td className="px-4 py-2 text-sm text-slate-800">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className={isCancelled ? 'line-through text-slate-500' : 'font-semibold'}>
+                        {s.tableNumber ?? s.table_number ?? '—'}
+                      </span>
+                      {isAmended && !isCancelled && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-black uppercase rounded bg-amber-100 text-amber-800 border border-amber-200">
+                          Rev. {s.revision}
+                        </span>
+                      )}
+                      {isCancelled && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-black uppercase rounded bg-rose-100 text-rose-700 border border-rose-200">
+                          Anulado
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-4 py-2 text-sm text-slate-600">
+                    {formatDate(s.created_at)}
+                  </td>
+                  <td className="px-4 py-2 text-sm text-slate-800">
+                    {userMap[s.saleBy] ?? '—'}
+                  </td>
+                  <td className="px-4 py-2 text-sm text-slate-700">
+                    {s.items?.length || 0} artículo(s)
+                  </td>
+                  <td className={`px-4 py-2 text-right font-semibold ${isCancelled ? 'line-through text-rose-500' : 'text-emerald-600'}`}>
+                    ${s.total?.toFixed(2)}
+                  </td>
+                  <td className="px-4 py-2 text-sm">{paymentBadge(s.paymentMethod)}</td>
+                  <td className="px-4 py-2 text-center">
+                    <div className="inline-flex items-center gap-1.5 justify-center">
                       <button
-                        onClick={() => handleReprintTicket(s)}
-                        disabled={reprintingId === s.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors disabled:opacity-50"
-                        title="Reimprimir ticket de venta (Función exclusiva Admin)"
+                        onClick={() => setSelectedSale(s)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                        title="Ver desglose completo de la venta"
                       >
-                        {reprintingId === s.id ? (
-                          <Loader2 size={13} className="animate-spin text-emerald-600" />
-                        ) : (
-                          <Printer size={13} />
-                        )}
-                        <span>Reimprimir</span>
+                        <Eye size={14} /> Detalle
                       </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {isAdmin && !isCancelled && (
+                        <button
+                          onClick={() => setEditingSale(s as EditableSaleRecord)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors"
+                          title="Corregir o anular ticket (Solo Admin y Gerencia)"
+                        >
+                          <Pencil size={13} /> Editar
+                        </button>
+                      )}
+                      {isAdmin && !isCancelled && (
+                        <button
+                          onClick={() => handleReprintTicket(s)}
+                          disabled={reprintingId === s.id}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors disabled:opacity-50"
+                          title="Reimprimir ticket de venta"
+                        >
+                          {reprintingId === s.id ? (
+                            <Loader2 size={13} className="animate-spin text-emerald-600" />
+                          ) : (
+                            <Printer size={13} />
+                          )}
+                          <span>Reimprimir</span>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
 
       {/* Card list for mobile */}
       <div className="md:hidden space-y-4">
-        {filteredSales.map(s => (
-          <div key={s.id} className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-            <div className="flex justify-between items-start mb-2">
-              <div>
-                <p className="text-sm font-medium text-slate-800">Ticket #{s.tableNumber ?? s.table_number ?? '—'}</p>
-                <p className="text-xs text-slate-500">{formatDate(s.created_at)}</p>
+        {filteredSales.map(s => {
+          const isCancelled = s.status === 'cancelled'
+          const isAmended = Number(s.revision || 1) > 1
+          return (
+            <div key={s.id} className={`rounded-xl border shadow-sm p-4 ${isCancelled ? 'bg-rose-50/50 border-rose-200 opacity-80' : 'bg-white border-slate-200'}`}>
+              <div className="flex justify-between items-start mb-2">
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <p className={`text-sm font-medium ${isCancelled ? 'line-through text-slate-500' : 'text-slate-800'}`}>
+                      Ticket #{s.tableNumber ?? s.table_number ?? '—'}
+                    </p>
+                    {isAmended && !isCancelled && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-black uppercase rounded bg-amber-100 text-amber-800">
+                        Rev. {s.revision}
+                      </span>
+                    )}
+                    {isCancelled && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-black uppercase rounded bg-rose-100 text-rose-700">
+                        Anulado
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500">{formatDate(s.created_at)}</p>
+                </div>
+                <div className="text-right">
+                  <p className={`font-semibold ${isCancelled ? 'line-through text-rose-500' : 'text-emerald-600'}`}>
+                    ${s.total?.toFixed(2)}
+                  </p>
+                  {paymentBadge(s.paymentMethod)}
+                </div>
               </div>
-              <div className="text-right">
-                <p className="font-semibold text-emerald-600">${s.total?.toFixed(2)}</p>
-                {paymentBadge(s.paymentMethod)}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 mt-3 pt-2 border-t border-slate-100">
-              <button
-                onClick={() => setSelectedSale(s)}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
-              >
-                <Eye size={14} /> Ver detalle
-              </button>
-              {isAdmin && (
+              <div className="flex items-center gap-2 mt-3 pt-2 border-t border-slate-100">
                 <button
-                  onClick={() => handleReprintTicket(s)}
-                  disabled={reprintingId === s.id}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors disabled:opacity-50"
+                  onClick={() => setSelectedSale(s)}
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
                 >
-                  {reprintingId === s.id ? (
-                    <Loader2 size={14} className="animate-spin text-emerald-600" />
-                  ) : (
-                    <Printer size={14} />
-                  )}
-                  <span>Reimprimir</span>
+                  <Eye size={14} /> Detalle
                 </button>
-              )}
+                {isAdmin && !isCancelled && (
+                  <button
+                    onClick={() => setEditingSale(s as EditableSaleRecord)}
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-colors"
+                  >
+                    <Pencil size={14} /> Editar
+                  </button>
+                )}
+                {isAdmin && !isCancelled && (
+                  <button
+                    onClick={() => handleReprintTicket(s)}
+                    disabled={reprintingId === s.id}
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-colors disabled:opacity-50"
+                  >
+                    {reprintingId === s.id ? (
+                      <Loader2 size={14} className="animate-spin text-emerald-600" />
+                    ) : (
+                      <Printer size={14} />
+                    )}
+                    <span>Reimprimir</span>
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Detail Modal */}
@@ -464,20 +541,34 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
 
             {/* Modal Actions */}
             <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              {isAdmin && (
-                <button
-                  onClick={() => handleReprintTicket(selectedSale)}
-                  disabled={reprintingId === selectedSale.id}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                  title="Reimprimir ticket oficial térmico"
-                >
-                  {reprintingId === selectedSale.id ? (
-                    <Loader2 size={16} className="animate-spin" />
-                  ) : (
-                    <Printer size={16} />
-                  )}
-                  <span>Reimprimir Ticket</span>
-                </button>
+              {isAdmin && selectedSale.status !== 'cancelled' && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => {
+                      const target = selectedSale
+                      setSelectedSale(null)
+                      setEditingSale(target as EditableSaleRecord)
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm rounded-xl shadow-sm transition-all cursor-pointer"
+                    title="Modificar o anular este ticket"
+                  >
+                    <Pencil size={16} />
+                    <span>Corregir Ticket</span>
+                  </button>
+                  <button
+                    onClick={() => handleReprintTicket(selectedSale)}
+                    disabled={reprintingId === selectedSale.id}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                    title="Reimprimir ticket oficial térmico"
+                  >
+                    {reprintingId === selectedSale.id ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                      <Printer size={16} />
+                    )}
+                    <span>Reimprimir Ticket</span>
+                  </button>
+                </div>
               )}
               <button
                 onClick={() => setSelectedSale(null)}
@@ -488,6 +579,22 @@ export default function SalesHistoryTab({ dateRange }: SalesHistoryTabProps) {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Modal de Edición / Anulación Atómica (Admin y Gerencia) */}
+      {editingSale && (
+        <TicketEditModal
+          sale={editingSale}
+          products={products}
+          onClose={() => setEditingSale(null)}
+          onSaved={async () => {
+            await loadSales()
+            try {
+              const freshProds = await supabaseService.getAllRetailProducts(undefined, { forceRefresh: true })
+              if (freshProds && freshProds.length > 0) setProducts(freshProds)
+            } catch { /* ignore */ }
+          }}
+        />
       )}
     </div>
   )

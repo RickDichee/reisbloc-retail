@@ -8,7 +8,7 @@ import {
 import printService from '@/services/printService'
 import supabaseService from '@/services/supabaseService'
 import { useAppStore } from '@/store/appStore'
-import { parseProductDescription } from '@/utils/priceParser'
+import { resolveProductPackPricing } from '@/utils/packPricing'
 import { tenantHasFeature } from '@/config/tenantFeatures'
 import {
   BRANDING,
@@ -43,43 +43,12 @@ const statusWorkflow: { id: Order['status']; label: string; icon: any; color: st
  * el precio por pieza en paquete y la cantidad de piezas por lote.
  */
 function getProductPricing(product: Product) {
-  const parsedDesc = parseProductDescription(product.description || '')
-  const rawPrice = Number(product.price || 0)
-  const explicitPackQty = Number(product.packQuantity || (product as any).pack_quantity || (product as any).wholesale_min_qty || parsedDesc.packQty || 0)
-  const packQty = explicitPackQty > 1 ? explicitPackQty : 10
-
-  let extractedPriceFromName: number | null = null
-  const nameStr = product.name || ''
-  if (nameStr.includes('$')) {
-    const afterDollar = nameStr.split('$')[1] || ''
-    const pNum = parseFloat(afterDollar)
-    if (!isNaN(pNum) && pNum > 0) extractedPriceFromName = pNum
-  }
-
-  const wholesalePrice = Number(product.wholesalePrice || (product as any).wholesale_price || parsedDesc.wholesalePrice || 0)
-  const rawPackPrice = Number((product as any).packPrice || (product as any).pack_price || parsedDesc.packPrice || 0)
-
-  // Precio unitario por pieza
-  let unitPiecePrice = rawPrice
-  if (extractedPriceFromName !== null && extractedPriceFromName > 0) {
-    unitPiecePrice = extractedPriceFromName
-  } else if (rawPackPrice > 0) {
-    unitPiecePrice = rawPackPrice > rawPrice * 2 && explicitPackQty > 1 ? rawPackPrice / packQty : rawPackPrice
-  } else if (wholesalePrice > 0) {
-    unitPiecePrice = wholesalePrice
-  }
-
-  // 📦 PRECIO POR PAQUETE COMPLETO (El más usado en Moda Miel)
-  let fullPackagePrice = rawPackPrice > 0 ? rawPackPrice : Math.round(unitPiecePrice * packQty)
-  if (rawPrice > 200 && rawPrice > unitPiecePrice * 2) {
-    fullPackagePrice = Math.round(rawPrice)
-  }
-
+  const pricing = resolveProductPackPricing(product)
   return {
-    unitPiecePrice,
-    fullPackagePrice,
-    packQty,
-    hasExplicitPack: explicitPackQty > 1 || rawPackPrice > 0
+    unitPiecePrice: pricing.unitPiecePrice,
+    fullPackagePrice: pricing.fullPackagePrice,
+    packQty: pricing.packQty,
+    hasExplicitPack: pricing.hasConfiguredPackQty
   }
 }
 

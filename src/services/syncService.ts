@@ -9,10 +9,21 @@ import logger from '@/utils/logger'
 
 class SyncService {
     private isSyncing = false
+    private lastSyncedResults = new Map<string, any>()
 
     // ⛑️ FIX EGRESS: límite de reintentos por operación. Sin esto, una op
     // fallida queda pendiente para SIEMPRE y dispara syncs eternos cada 15s.
     private static readonly MAX_RETRIES = 5
+
+    /**
+     * Obtiene (y limpia) el resultado devuelto por el servidor para una operación recién sincronizada
+     * (por ejemplo, el UUID real de retail_sales devuelto por CREATE_RETAIL_SALE).
+     */
+    consumeOperationResult(operationId: string): any {
+        const res = this.lastSyncedResults.get(operationId)
+        this.lastSyncedResults.delete(operationId)
+        return res
+    }
 
     /**
      * Agrega una operación a la cola. Si hay internet, intenta sincronizar de inmediato.
@@ -62,7 +73,10 @@ class SyncService {
                 logger.info('sync', `⏳ [Background Sync] Procesando ${op.action} (ID: ${op.id})`)
                 try {
                     // Despachador de acciones (Router)
-                    await this.executeOperation(op)
+                    const opResult = await this.executeOperation(op)
+                    if (opResult !== undefined) {
+                        this.lastSyncedResults.set(op.id, opResult)
+                    }
 
                     // Marcar como exitoso borrándolo de la cola
                     await offlineStorage.removeSyncOperation(op.id)
@@ -112,16 +126,17 @@ class SyncService {
     /**
      * Router interno que mapea la acción del string guardado a la función real de Supabase.
      */
-    private async executeOperation(op: SyncOperation): Promise<void> {
+    private async executeOperation(op: SyncOperation): Promise<any> {
         switch (op.action) {
-            case 'CREATE_RETAIL_SALE':
-                await supabaseService.createRetailSale(op.payload.sale, op.payload.items, {
+            case 'CREATE_RETAIL_SALE': {
+                const saleId = await supabaseService.createRetailSale(op.payload.sale, op.payload.items, {
                     ...op.payload.options,
                     // The mutation id belongs to the business intent, not to a
                     // particular sync attempt. Older queued records use op.id.
                     clientMutationId: op.payload.sale?.clientMutationId || op.id
                 })
-                break
+                return { saleId }
+            }
             case 'CREATE_ORDER':
                 await supabaseService.createOrder(op.payload.order)
                 break

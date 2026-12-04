@@ -24,29 +24,13 @@ import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
 import { tenantHasFeature } from '@/config/tenantFeatures'
 import { sanitizeHTML } from '@/utils/sanitize'
 import { playCashRegisterSound } from '@/utils/audioAlerts'
-import { PlusCircle, Search, Printer, DollarSign, LayoutGrid, AlertTriangle, Share2, Plus, Edit2, X, User, Users, Save, Loader2, SlidersHorizontal, ShoppingBag, ChevronUp, ChevronDown, RotateCcw, ArrowLeftRight, CreditCard } from 'lucide-react'
+import { PlusCircle, Search, Printer, DollarSign, LayoutGrid, AlertTriangle, Share2, Plus, Edit2, X, User, Users, Save, Loader2, SlidersHorizontal, ShoppingBag, ChevronUp, ChevronDown, RotateCcw, ArrowLeftRight, CreditCard, Pencil } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 import { useTerminalSession } from '@/hooks/useTerminalSession'
 import { TerminalLockModal } from '@/components/pos/TerminalLockModal'
-
-function parseProductDescription(descriptionText: string | null) {
-  if (!descriptionText) return { description: '', packPrice: undefined, bulkPrice: undefined, packQty: 6, bulkQty: 12 }
-  try {
-    if (descriptionText.startsWith('{') && descriptionText.endsWith('}')) {
-      const parsed = JSON.parse(descriptionText)
-      return {
-        description: parsed.description || '',
-        packPrice: parsed.packPrice,
-        bulkPrice: parsed.bulkPrice,
-        packQty: parsed.packQty || 6,
-        bulkQty: parsed.bulkQty || 12
-      }
-    }
-  } catch (e) {
-    // ignore
-  }
-  return { description: descriptionText, packPrice: undefined, bulkPrice: undefined, packQty: 6, bulkQty: 12 }
-}
+import TicketEditModal, { EditableSaleRecord } from '@/components/pos/TicketEditModal'
+import { isAdminOrManagement } from '@/config/roles'
+import { resolveProductPackPricing, stripProductIdPostfix } from '@/utils/packPricing'
 
 export default function POS() {
   const {
@@ -116,6 +100,10 @@ export default function POS() {
     paymentMethod: string
     clientName?: string
   } | null>(null)
+  const [lastCompletedSaleRecord, setLastCompletedSaleRecord] = useState<EditableSaleRecord | null>(null)
+  const [editingTicketSale, setEditingTicketSale] = useState<EditableSaleRecord | null>(null)
+  const [loadingLastTicket, setLoadingLastTicket] = useState(false)
+  const canEditPrintedTickets = isAdminOrManagement(currentUser?.role)
 
   const [searchTerm, setSearchTerm] = useState('')
   const [showManualItemModal, setShowManualItemModal] = useState(false)
@@ -726,23 +714,26 @@ export default function POS() {
       return
     }
 
-    const parsedDesc = parseProductDescription(product.description || '')
+    // 📦 MODO PAQUETE (Exclusivo Moda Miel): Usar el packQuantity REAL del producto (6, 10, 12, 15, etc.).
+    // NUNCA inventar 10 ni dividir entre 10 si el producto no está configurado.
+    const basePricing = resolveProductPackPricing(product)
+    let packQty = basePricing.packQty
+    let unitPackPrice = basePricing.unitPiecePrice
 
-    let namePrice: number | null = null
-    if (product.name && product.name.includes('$')) {
-      const afterDollar = product.name.split('$')[1] || ''
-      const pNum = parseFloat(afterDollar)
-      if (!isNaN(pNum) && pNum > 0) namePrice = pNum
+    if (!basePricing.hasConfiguredPackQty) {
+      const rawInput = window.prompt(
+        `⚠️ "${product.name}" no tiene configuradas sus piezas por paquete en inventario.\n\nIngresa el número EXACTO de piezas de este paquete (ej. 6, 10, 12, 15) para evitar cobros o desfases de stock:`,
+        ''
+      )
+      if (rawInput === null) return
+      const parsedQty = parseInt(rawInput.trim(), 10)
+      if (!Number.isFinite(parsedQty) || parsedQty <= 0) {
+        alert('Cantidad inválida. Ingresa un número entero mayor a 0.')
+        return
+      }
+      packQty = parsedQty
+      unitPackPrice = resolveProductPackPricing(product, packQty).unitPiecePrice
     }
-
-    const rawPrice = Number(product.price || 0)
-    const wholesalePrice = Number(product.wholesalePrice || (product as any).wholesale_price || parsedDesc.wholesalePrice || 0)
-    const packPrice = Number((product as any).packPrice || (product as any).pack_price || parsedDesc.packPrice || 0)
-    const unitPackPrice = namePrice || (packPrice > 0 ? (packPrice > rawPrice * 2 ? packPrice / 10 : packPrice) : (wholesalePrice > 0 ? wholesalePrice : rawPrice))
-
-    // 📦 MODO PAQUETE (Exclusivo Moda Miel): Agregar paquete completo de piezas a precio por pieza en paquete
-    const explicitPackQty = Number(product.packQuantity || (product as any).pack_quantity || (product as any).wholesale_min_qty || parsedDesc.packQty || 1)
-    const packQty = explicitPackQty > 1 ? explicitPackQty : 10
 
     const computedProduct = {
       ...product,
@@ -848,14 +839,15 @@ export default function POS() {
         await supabaseService.updateRetailStockBatch(stockToDeduct)
       }
 
-      // Actualizar existencias en la UI local inmediatamente
+      // Actualizar existencias en la UI local inmediatamente (sumando todas las líneas del mismo producto)
       const updatedProds = products.map(p => {
-        const itemMatch = items.find(i => (i.productId || i.id) === p.id)
-        if (itemMatch && p.hasInventory) {
-          const qty = (Number(itemMatch.quantity) || 1) * (itemMatch.packQuantity || 1)
+        const totalDeducted = items
+          .filter(i => stripProductIdPostfix(i.parentId || i.productId || i.id) === p.id)
+          .reduce((sum, i) => sum + (Number(i.quantity) || 1) * (Number(i.packQuantity) || 1), 0)
+        if (totalDeducted > 0 && p.hasInventory) {
           return {
             ...p,
-            currentStock: Math.max(0, (Number(p.currentStock) || 0) - qty)
+            currentStock: Math.max(0, (Number(p.currentStock) || 0) - totalDeducted)
           }
         }
         return p
@@ -1221,8 +1213,13 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
         }
       }, { processImmediately: false })
 
+      let syncedSaleId: string | null = null
       if (navigator.onLine) {
         await syncService.processQueue()
+        const syncRes = syncService.consumeOperationResult(syncOperationId)
+        if (syncRes?.saleId) {
+          syncedSaleId = String(syncRes.saleId)
+        }
       }
 
       const pendingSaleOperation = await offlineStorage.getSyncOperation(syncOperationId)
@@ -1244,15 +1241,16 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
         logger.info('pos', 'Pedido pendiente se conserva abierto hasta confirmar la venta sincronizada.')
       }
 
-      // Descontar inventario en memoria para actualización visual instantánea
+      // Descontar inventario en memoria para actualización visual instantánea (sumando todas las líneas del mismo producto)
       if (!isCheckingOutPendingOrder) {
         const updatedProds = products.map(p => {
-          const itemMatch = allItems.find(i => (i.productId || i.id) === p.id)
-          if (itemMatch && p.hasInventory) {
-            const qty = (Number(itemMatch.quantity) || 1) * (itemMatch.packQuantity || 1)
+          const totalDeducted = allItems
+            .filter(i => stripProductIdPostfix(i.parentId || i.productId || i.id) === p.id)
+            .reduce((sum, i) => sum + (Number(i.quantity) || 1) * (Number(i.packQuantity) || 1), 0)
+          if (totalDeducted > 0 && p.hasInventory) {
             return {
               ...p,
-              currentStock: Math.max(0, (Number(p.currentStock) || 0) - qty)
+              currentStock: Math.max(0, (Number(p.currentStock) || 0) - totalDeducted)
             }
           }
           return p
@@ -1261,9 +1259,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
         imageCacheService.saveCachedProducts(updatedProds).catch(console.error)
       }
 
-      // Generar ticket HTML y enviar a la impresora de forma inmediata
-      const saleId = `sale-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-      const shortFolio = saleId.slice(-6).toUpperCase()
+      // Usar el UUID real de retail_sales cuando se sincronizó en línea para que el folio y la edición rápida coincidan 100%
+      const saleId = syncedSaleId || `sale-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      const shortFolio = saleId.replace(/^ticket-/, '').replace(/^sale-/, '').slice(0, 8).toUpperCase()
+      const saleCreatedAt = new Date().toISOString()
 
       try {
         const ticketHTML = renderToStaticMarkup(
@@ -1287,7 +1286,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
           />
         )
 
-        // Guardar para reimpresión opcional sin modal bloqueante
+        // Guardar para reimpresión y edición rápida desde POS
         setLastSaleTicket({
           id: saleId,
           folio: shortFolio,
@@ -1296,6 +1295,41 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
           paymentMethod: mappedMethod,
           clientName: selectedClient?.name
         })
+
+        if (syncedSaleId) {
+          const composedSaleNotes = selectedClient?.name
+            ? `${baseNotes}\n[Cliente: ${selectedClient.name}${selectedClient.phone ? ` (Tel: ${selectedClient.phone})` : ''}]`.trim()
+            : baseNotes
+          setLastCompletedSaleRecord({
+            id: syncedSaleId,
+            tableNumber,
+            items: allItems.map(it => ({
+              productId: stripProductIdPostfix(it.productId || it.id) || null,
+              parentId: stripProductIdPostfix(it.parentId || '') || null,
+              productName: it.productName || (it as any).name || 'Artículo',
+              quantity: Number(it.quantity || 1),
+              packQuantity: Number(it.packQuantity || 1),
+              unitMode: (it as any).unitMode || 'piece',
+              unitPrice: Number(it.unitPrice || 0),
+              totalPrice: Math.round(Number(it.quantity || 1) * Number(it.unitPrice || 0) * 100) / 100,
+              sku: (it as any).sku || ''
+            })),
+            subtotal: paymentPanel.orderTotal || result.total,
+            discounts: 0,
+            tax: 0,
+            total: result.total,
+            paymentMethod: mappedMethod,
+            saleBy: currentUser.id,
+            notes: composedSaleNotes,
+            status: 'completed',
+            revision: 1,
+            created_at: saleCreatedAt,
+            clientName: selectedClient?.name,
+            clientPhone: selectedClient?.phone
+          })
+        } else {
+          setLastCompletedSaleRecord(null)
+        }
 
         // Lanzar impresión térmica de inmediato
         printService.printReceipt(ticketHTML, {
@@ -1316,6 +1350,32 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
     } catch (error: any) {
       logger.error('pos', 'Error recording sale', error)
       alert(`Error: ${error.message}`)
+    }
+  }
+
+  // ✏️ Botón rápido en POS para corregir el último ticket impreso (Solo Admin y Gerencia)
+  const handleOpenEditLastTicket = async () => {
+    if (!canEditPrintedTickets) {
+      alert('🔒 Acceso Restringido: Solo Administración y Gerencia pueden modificar o anular tickets impresos.')
+      return
+    }
+    if (lastCompletedSaleRecord && lastCompletedSaleRecord.status !== 'cancelled') {
+      setEditingTicketSale(lastCompletedSaleRecord)
+      return
+    }
+    setLoadingLastTicket(true)
+    try {
+      const latest = await supabaseService.getLatestCompletedRetailSale()
+      if (!latest) {
+        alert('No se encontró ningún ticket reciente activo para corregir.')
+        return
+      }
+      setLastCompletedSaleRecord(latest as EditableSaleRecord)
+      setEditingTicketSale(latest as EditableSaleRecord)
+    } catch (err: any) {
+      alert('Error al cargar el último ticket: ' + (err?.message || err))
+    } finally {
+      setLoadingLastTicket(false)
     }
   }
 
@@ -1863,6 +1923,22 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                     <div />
                   )}
                 </div>
+                {canEditPrintedTickets && (
+                  <button
+                    type="button"
+                    onClick={handleOpenEditLastTicket}
+                    disabled={loadingLastTicket}
+                    className="w-full mt-1.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 font-black rounded-xl flex items-center justify-center gap-1.5 border border-amber-300 text-xs transition-all disabled:opacity-50 cursor-pointer"
+                    title="Corregir o anular el último ticket impreso sin duplicar ventas ni afectar el inventario (Solo Admin y Gerencia)"
+                  >
+                    {loadingLastTicket ? <Loader2 size={14} className="animate-spin" /> : <Pencil size={13} />}
+                    <span>
+                      {lastCompletedSaleRecord
+                        ? `Corregir último ticket (#${lastCompletedSaleRecord.id.slice(0, 8).toUpperCase()})`
+                        : 'Corregir último ticket'}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -2074,6 +2150,20 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                       <div />
                     )}
                   </div>
+                  {canEditPrintedTickets && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowMobileCartDrawer(false)
+                        handleOpenEditLastTicket()
+                      }}
+                      disabled={loadingLastTicket}
+                      className="w-full mt-2 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 font-black rounded-xl text-xs flex items-center justify-center gap-1.5 border border-amber-300 disabled:opacity-50"
+                    >
+                      {loadingLastTicket ? <Loader2 size={14} className="animate-spin" /> : <Pencil size={14} />}
+                      <span>Corregir último ticket</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -2494,6 +2584,60 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
           competingTerminal={competingTerminal}
           onClaimControl={handleClaimTerminalControl}
         />
+
+        {editingTicketSale && (
+          <TicketEditModal
+            sale={editingTicketSale}
+            products={products}
+            onClose={() => setEditingTicketSale(null)}
+            onSaved={async (result) => {
+              if (result.action === 'amended' && result.updatedSale) {
+                setLastCompletedSaleRecord(result.updatedSale)
+                if (result.ticketHtml) {
+                  const folio = result.saleId.slice(0, 8).toUpperCase()
+                  setLastSaleTicket({
+                    id: result.saleId,
+                    folio,
+                    html: result.ticketHtml,
+                    total: result.newTotal ?? result.updatedSale.total,
+                    paymentMethod: result.updatedSale.paymentMethod || 'cash',
+                    clientName: result.updatedSale.clientName
+                  })
+                }
+              } else if (result.action === 'voided') {
+                setLastCompletedSaleRecord(null)
+                if (lastSaleTicket?.id === result.saleId) {
+                  setLastSaleTicket(null)
+                }
+              }
+
+              // Aplicar delta de inventario en memoria inmediatamente y refrescar catálogo desde servidor
+              if (result.stockDeltas && result.stockDeltas.length > 0) {
+                const deltaMap = new Map<string, number>()
+                result.stockDeltas.forEach(d => {
+                  deltaMap.set(d.product_id, (deltaMap.get(d.product_id) || 0) + Number(d.stock_change || 0))
+                })
+                const adjusted = products.map(p => {
+                  const change = deltaMap.get(p.id)
+                  if (change && p.hasInventory) {
+                    return { ...p, currentStock: Math.max(0, Number(p.currentStock || 0) + change) }
+                  }
+                  return p
+                })
+                setProducts(adjusted)
+                imageCacheService.saveCachedProducts(adjusted).catch(console.error)
+              }
+
+              try {
+                const freshProds = await supabaseService.getAllRetailProducts(undefined, { forceRefresh: true })
+                if (freshProds && freshProds.length > 0) {
+                  setProducts(freshProds)
+                  imageCacheService.saveCachedProducts(freshProds).catch(console.error)
+                }
+              } catch { /* ignore */ }
+            }}
+          />
+        )}
 
       </div>
     </DashboardLayout>
