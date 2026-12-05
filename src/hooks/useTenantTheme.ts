@@ -5,10 +5,12 @@ import {
   checkIsModaMiel,
   checkIsLosChunches,
   checkIsJuguetes,
+  checkIsCombosCafe,
   isSanJudasUserEmail,
   MODA_MIEL_THEME,
   LOS_CHUNCHES_THEME,
   JUGUETES_THEME,
+  COMBOS_CAFE_THEME,
   DEFAULT_THEME,
   TenantThemeConfig
 } from '@/config/branding'
@@ -51,6 +53,7 @@ export function useTenantTheme(): {
   isModaMiel: boolean
   isLosChunches: boolean
   isJuguetes: boolean
+  isCombosCafe: boolean
   theme: TenantThemeConfig
 } {
   const location = useLocation()
@@ -59,6 +62,7 @@ export function useTenantTheme(): {
   const [isModaMielActive, setIsModaMielActive] = useState<boolean>(false)
   const [isLosChunchesActive, setIsLosChunchesActive] = useState<boolean>(false)
   const [isJuguetesActive, setIsJuguetesActive] = useState<boolean>(false)
+  const [isCombosCafeActive, setIsCombosCafeActive] = useState<boolean>(false)
 
   useEffect(() => {
     // 🛡️ REGLA DE SEGURIDAD MULTI-TENANT ESTRICTA:
@@ -66,6 +70,7 @@ export function useTenantTheme(): {
     let isMM = false
     let isLC = false
     let isJG = false
+    let isCC = false
 
     // Validar que organizationSettings coincida exactamente con currentUser.organizationId para evitar settings residuales
     const isSettingsMatchingUser = Boolean(
@@ -133,6 +138,8 @@ export function useTenantTheme(): {
              checkIsLosChunches('', '', '', userOrgSlug || userOrgId)
       isJG = (userOrgId === '324fd41f-b8af-4aef-9ea6-2f954350775a') ||
              checkIsJuguetes('', '', '', userOrgSlug || userOrgId, currentUser.email)
+      isCC = (userOrgId === 'c0b05caf-e000-4a11-9000-202612050001') ||
+             checkIsCombosCafe('', '', '', userOrgSlug || userOrgId)
     } else {
       // Visitante público o desarrollador en localhost con ?brand= -> Evaluar por hostname / query string
       const userEmail = currentUser?.email || ''
@@ -153,15 +160,28 @@ export function useTenantTheme(): {
         '',
         userEmail
       )
+      isCC = checkIsCombosCafe(
+        window.location.hostname,
+        currentQuery,
+        location.hash || (typeof window !== 'undefined' ? window.location.hash : '')
+      )
     }
 
     // 🎨 Soporte para temas personalizados definidos en validSettings.theme
-    const baseTheme = isMM ? MODA_MIEL_THEME : isJG ? JUGUETES_THEME : (isLC ? LOS_CHUNCHES_THEME : DEFAULT_THEME)
+    const baseTheme = isMM
+      ? MODA_MIEL_THEME
+      : isJG
+      ? JUGUETES_THEME
+      : isLC
+      ? LOS_CHUNCHES_THEME
+      : isCC
+      ? COMBOS_CAFE_THEME
+      : DEFAULT_THEME
     const customTheme = (validSettings?.theme as Partial<TenantThemeConfig>) || {}
     const selectedTheme: TenantThemeConfig = {
       ...baseTheme,
       ...customTheme,
-      id: isMM ? 'modamiel' : isJG ? 'juguetes' : (isLC ? 'los-chunches' : (validSettings?.slug || customTheme.id || baseTheme.id)),
+      id: isMM ? 'modamiel' : isJG ? 'juguetes' : isLC ? 'los-chunches' : isCC ? 'combos-cafe' : (validSettings?.slug || customTheme.id || baseTheme.id),
       name: validSettings?.businessName || customTheme.name || baseTheme.name
     }
 
@@ -169,6 +189,7 @@ export function useTenantTheme(): {
     setIsModaMielActive(isMM)
     setIsLosChunchesActive(isLC)
     setIsJuguetesActive(isJG)
+    setIsCombosCafeActive(isCC)
 
     // 1. Inyectar Google Fonts si aún no existen
     const fontLinkId = 'google-fonts-tenant-theme'
@@ -186,8 +207,8 @@ export function useTenantTheme(): {
     const body = document.body
 
     // Limpiar todas las clases de tema primero
-    root.classList.remove('theme-modamiel', 'theme-chunches', 'theme-juguetes')
-    body.classList.remove('theme-modamiel', 'theme-chunches', 'theme-juguetes')
+    root.classList.remove('theme-modamiel', 'theme-chunches', 'theme-juguetes', 'theme-comboscafe')
+    body.classList.remove('theme-modamiel', 'theme-chunches', 'theme-juguetes', 'theme-comboscafe')
 
     if (isMM) {
       root.classList.add('theme-modamiel')
@@ -198,6 +219,9 @@ export function useTenantTheme(): {
     } else if (isLC) {
       root.classList.add('theme-chunches')
       body.classList.add('theme-chunches')
+    } else if (isCC) {
+      root.classList.add('theme-comboscafe')
+      body.classList.add('theme-comboscafe')
     }
 
     root.style.setProperty('--primary', selectedTheme.primaryColor)
@@ -223,6 +247,8 @@ export function useTenantTheme(): {
       ? 'Juguetes y Novedades San Judas Tadeo'
       : isLC
       ? 'Los Chunches de Cons'
+      : isCC
+      ? 'Combos + Café'
       : (validSettings?.businessName || currentUser?.businessName || 'Reisbloc Store')
     document.title = appTitle
 
@@ -232,6 +258,8 @@ export function useTenantTheme(): {
       ? `${window.location.origin}/images/juguetes-san-judas-logo.jpeg`
       : isLC
       ? `${window.location.origin}/images/los_chunches.jpeg`
+      : isCC
+      ? `${window.location.origin}/images/combos-cafe/logo.jpeg`
       : `${window.location.origin}/images/logoNew.jpg`
 
     const setMetaTag = (selector: string, content: string) => {
@@ -252,6 +280,8 @@ export function useTenantTheme(): {
         ? '/images/juguetes-san-judas-logo.jpeg'
         : isLC
         ? '/images/los_chunches.jpeg'
+        : isCC
+        ? '/images/combos-cafe/logo.jpeg'
         : (customLogo || '/icon.svg')
     }
   }, [location.search, location.hash, location.pathname, organizationSettings, currentUser])
@@ -260,6 +290,7 @@ export function useTenantTheme(): {
     isModaMiel: isModaMielActive,
     isLosChunches: isLosChunchesActive,
     isJuguetes: isJuguetesActive,
+    isCombosCafe: isCombosCafeActive,
     theme: activeTheme
   }
 }

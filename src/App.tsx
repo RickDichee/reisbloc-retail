@@ -37,6 +37,8 @@ const TermsOfService = lazy(() => import('@/pages/TermsOfService'))
 const ModaMielBrandPage = lazy(() => import('@/pages/ModaMielBrandPage'))
 const LosChunchesBrandPage = lazy(() => import('@/pages/LosChunchesBrandPage'))
 const JuguetesBrandPage = lazy(() => import('@/pages/JuguetesBrandPage'))
+const CombosCafeBrandPage = lazy(() => import('@/pages/CombosCafeBrandPage'))
+const Kitchen = lazy(() => import('@/pages/Kitchen'))
 const Pricing = lazy(() => import('@/pages/Pricing'))
 const Branches = lazy(() => import('@/pages/Branches'))
 const Schedules = lazy(() => import('@/pages/Schedules'))
@@ -59,7 +61,7 @@ function PageLoader() {
 function AppLayout() {
   const { pathname } = useLocation()
   const { accessibility, currentUser } = useAppStore()
-  const { isModaMiel, isLosChunches, isJuguetes } = useTenantTheme() // 🎨 Inyección dinámica de tema y tipografía multi-tenant
+  const { isModaMiel, isLosChunches, isJuguetes, isCombosCafe } = useTenantTheme() // 🎨 Inyección dinámica de tema y tipografía multi-tenant
 
   // Ocultar NavBar en landing, login, registro, invitaciones, legales y portada de tienda
   const isPublicPage = 
@@ -76,6 +78,8 @@ function AppLayout() {
     pathname === '/los-chunches' || 
     pathname === '/juguetes' || 
     pathname === '/sanjudastadeo' || 
+    pathname === '/comboscafe' || 
+    pathname === '/combos-cafe' || 
     pathname.startsWith('/p/')
   const hideNavBar = isPublicPage
 
@@ -116,6 +120,8 @@ function AppLayout() {
                 <JuguetesBrandPage />
               ) : isLosChunches ? (
                 <LosChunchesBrandPage />
+              ) : isCombosCafe ? (
+                <CombosCafeBrandPage />
               ) : (
                 <LandingPage />
               )
@@ -134,13 +140,16 @@ function AppLayout() {
           <Route path="/los-chunches" element={<LosChunchesBrandPage />} />
           <Route path="/juguetes" element={<JuguetesBrandPage />} />
           <Route path="/sanjudastadeo" element={<JuguetesBrandPage />} />
+          <Route path="/comboscafe" element={<CombosCafeBrandPage />} />
+          <Route path="/combos-cafe" element={<CombosCafeBrandPage />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/upgrade" element={<Pricing />} />
           <Route path="/onboarding" element={<Onboarding />} />
 
-          {/* 🛒 Operación del POS Retail */}
+          {/* 🛒 Operación del POS Retail y KDS */}
           <Route path="/pos" element={<POS />} />
+          <Route path="/kitchen" element={<Kitchen />} />
 
           {/* ⚙️ Administración */}
           <Route path="/admin" element={<Admin />} />

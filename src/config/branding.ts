@@ -213,6 +213,45 @@ export const checkIsJuguetes = (hostname?: string, search?: string, hash?: strin
 }
 
 // ---------------------------------------------------------------------------
+// DETECCIÓN: Combos + Café (Dark Kitchen & Plaza Texticuitzeo Local #26)
+// ---------------------------------------------------------------------------
+export const checkIsCombosCafe = (hostname?: string, search?: string, hash?: string, orgSlug?: string): boolean => {
+  const host = (hostname !== undefined ? hostname : (typeof window !== 'undefined' ? window.location.hostname : '')).toLowerCase()
+  if (host.includes('comboscafe') || host.includes('combos-cafe')) {
+    return true
+  }
+
+  const effectiveOrg = (typeof orgSlug === 'string' && orgSlug.trim() !== '')
+    ? orgSlug
+    : (hostname === undefined && search === undefined && hash === undefined ? getActiveSessionOrgHint() : '')
+
+  if (effectiveOrg) {
+    const slug = effectiveOrg.toLowerCase()
+    return (
+      slug === 'combos-cafe' ||
+      slug === 'comboscafe' ||
+      slug === 'c0b05caf-e000-4a11-9000-202612050001' ||
+      slug.includes('combos+cafe') ||
+      slug.includes('combos-cafe') ||
+      slug.includes('comboscafe')
+    )
+  }
+
+  const query = (search !== undefined ? search : (typeof window !== 'undefined' ? window.location.search : '')).toLowerCase()
+  const fragment = (hash !== undefined ? hash : (typeof window !== 'undefined' ? window.location.hash : '')).toLowerCase()
+  const pathname = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : ''
+
+  return (
+    pathname.startsWith('/comboscafe') ||
+    pathname.startsWith('/combos-cafe') ||
+    query.includes('brand=comboscafe') ||
+    query.includes('brand=combos-cafe') ||
+    query.includes('org=combos-cafe') ||
+    fragment.includes('brand=comboscafe')
+  )
+}
+
+// ---------------------------------------------------------------------------
 // INTERFACE DE TEMA
 // ---------------------------------------------------------------------------
 export interface TenantThemeConfig {
@@ -350,6 +389,37 @@ export const JUGUETES_THEME: TenantThemeConfig = {
   ticketLogoUrl: '/images/sanjudas-ticket-logo.png'
 }
 
+export const COMBOS_CAFE_THEME: TenantThemeConfig = {
+  id: 'combos-cafe',
+  name: 'Combos + Café',
+  // Pantone oficial extraído del logo e identidad gráfica de Combos + Café
+  primaryColor: '#4A2511',       // Café Espresso Tostado (Pantone 4625C / Espresso)
+  primaryHoverColor: '#361A0B',  // Espresso Profundo hover
+  secondaryColor: '#C87D1E',     // Ámbar Dorado / Caramelo (Pantone 7556C)
+  accentColor: '#C8323E',        // Rojo Pepperoni / Acento Combo (Pantone 186C)
+  bgCanvas: '#FAF3E8',           // Crema Kraft Cálido
+  bgSurface: '#FFFFFF',
+  textMain: '#1E140E',           // Carbón Café
+  textSecondary: '#6B4F3B',      // Café Medio
+  borderColor: '#EADBC8',        // Borde Crema Tostada
+  fontSerif: "'Playfair Display', Georgia, serif",
+  fontScript: "'Dancing Script', cursive",
+  fontSans: "'Outfit', sans-serif",
+  badgeText: 'DARK KITCHEN · TEXTICUITZEO',
+  onPrimarySoft: '#FCD34D',
+  loadingBg: 'linear-gradient(135deg, #4A2511 0%, #6D371A 50%, #2C1509 100%)',
+  loginAccent: '#C87D1E',
+  loginAccentHover: '#A86513',
+  tagline: 'Buen Café + Combos Accesibles · Pizzas, Baguettes y Antojos',
+  locationBadge: 'PLAZA TEXTICUITZEO (FRENTE AL PASILLO 7) · LOCAL #26',
+  mascotEmoji: '☕',
+  mascotName: 'Combos+Café',
+  subdomain: 'comboscafe.reisbloc.com',
+  receiptWhatsappPlaceholder: '+52 1 445 195 1630',
+  receiptNoReturnsPolicy: 'HORARIO TIANGUIS: LUN 7PM-MAR 2PM · SÁB 7AM-1PM · ¡GRACIAS POR TU PREFERENCIA!',
+  ticketLogoUrl: '/images/combos-cafe/logo.jpeg'
+}
+
 export const DEFAULT_THEME: TenantThemeConfig = {
   id: 'default',
   name: 'Reisbloc Store',
@@ -379,9 +449,10 @@ export const DEFAULT_THEME: TenantThemeConfig = {
 // ---------------------------------------------------------------------------
 // getBranding() - helper para componentes que reciben flags como props
 // ---------------------------------------------------------------------------
-export function getBranding(isMM: boolean = false, customSettings?: any, isLC: boolean = false, isJG: boolean = false) {
+export function getBranding(isMM: boolean = false, customSettings?: any, isLC: boolean = false, isJG: boolean = false, isCC: boolean = false) {
   const isJuguetes = isJG || checkIsJuguetes()
   const isChunches = isLC || checkIsLosChunches()
+  const isCombosCafe = isCC || checkIsCombosCafe()
 
   const theme = isMM
     ? MODA_MIEL_THEME
@@ -389,6 +460,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
     ? JUGUETES_THEME
     : isChunches
     ? LOS_CHUNCHES_THEME
+    : isCombosCafe
+    ? COMBOS_CAFE_THEME
     : DEFAULT_THEME
 
   const appName = isMM
@@ -397,6 +470,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
     ? 'Juguetes y Novedades San Judas Tadeo'
     : isChunches
     ? 'Los Chunches de Cons'
+    : isCombosCafe
+    ? 'Combos + Café'
     : (customSettings?.businessName || customSettings?.name || 'Reisbloc Store')
 
   const whiteLabel = isMM
@@ -405,12 +480,15 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
     ? 'Juguetes San Judas'
     : isChunches
     ? 'Los Chunches'
+    : isCombosCafe
+    ? 'Combos + Café'
     : (customSettings?.businessName || 'Reisbloc')
 
   return {
     isModaMiel: isMM,
     isLosChunches: isChunches,
     isJuguetes,
+    isCombosCafe,
     appName,
     whiteLabelName: whiteLabel,
     appWithBrand: isMM
@@ -419,6 +497,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
       ? 'Juguetes y Novedades San Judas Tadeo'
       : isChunches
       ? 'Los Chunches de Cons'
+      : isCombosCafe
+      ? 'Combos + Café'
       : (customSettings?.businessName || 'Reisbloc Store'),
     poweredBy: 'POWERED BY REISBLOC',
     poweredByUrl: 'Visítanos en: store.reisbloc.com',
@@ -429,6 +509,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
       ? '/images/juguetes-san-judas-logo.jpeg'
       : isChunches
       ? '/images/los_chunches.jpeg'
+      : isCombosCafe
+      ? '/images/combos-cafe/logo.jpeg'
       : (customSettings?.logoUrl || '/images/logoNew.jpg'),
     ticketLogoUrl: isMM
       ? '/images/moda-miel-mx-logo.jpeg'
@@ -436,6 +518,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
       ? '/images/sanjudas-ticket-logo.png'
       : isChunches
       ? '/images/los_chunches.jpeg'
+      : isCombosCafe
+      ? '/images/combos-cafe/logo.jpeg'
       : (customSettings?.ticketLogoUrl || customSettings?.logoUrl || '/images/logoNew.jpg'),
     bannerUrl: isMM
       ? '/images/moda-miel-mx-banner.jpeg'
@@ -448,6 +532,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
       ? '¡Bienvenido al POS de Juguetes San Judas Tadeo!'
       : isChunches
       ? 'Accede al POS de Los Chunches de Cons'
+      : isCombosCafe
+      ? 'Accede a tu POS y Cocina de Combos + Café'
       : 'Accede a tu punto de venta',
     loadingTitle: isMM
       ? 'Moda Miel MX'
@@ -455,6 +541,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
       ? 'Juguetes San Judas Tadeo'
       : isChunches
       ? 'Los Chunches de Cons'
+      : isCombosCafe
+      ? 'Combos + Café'
       : (customSettings?.businessName || 'Reisbloc Store'),
     receiptTagline: isMM
       ? MODA_MIEL_THEME.tagline
@@ -462,6 +550,8 @@ export function getBranding(isMM: boolean = false, customSettings?: any, isLC: b
       ? JUGUETES_THEME.tagline
       : isChunches
       ? LOS_CHUNCHES_THEME.tagline
+      : isCombosCafe
+      ? COMBOS_CAFE_THEME.tagline
       : (customSettings?.tagline || DEFAULT_THEME.tagline),
     theme
   }
@@ -485,22 +575,28 @@ export const BRANDING = {
   get isJuguetes() {
     return checkIsJuguetes()
   },
+  get isCombosCafe() {
+    return checkIsCombosCafe()
+  },
   get appName() {
     if (checkIsModaMiel()) return 'Moda Miel MX'
     if (checkIsJuguetes()) return 'Juguetes y Novedades San Judas Tadeo'
     if (checkIsLosChunches()) return 'Los Chunches de Cons'
+    if (checkIsCombosCafe()) return 'Combos + Café'
     return 'Reisbloc Store'
   },
   get whiteLabelName() {
     if (checkIsModaMiel()) return 'Moda Miel MX'
     if (checkIsJuguetes()) return 'Juguetes San Judas'
     if (checkIsLosChunches()) return 'Los Chunches'
+    if (checkIsCombosCafe()) return 'Combos + Café'
     return 'Reisbloc'
   },
   get appWithBrand() {
     if (checkIsModaMiel()) return 'Moda Miel MX'
     if (checkIsJuguetes()) return 'Juguetes y Novedades San Judas Tadeo'
     if (checkIsLosChunches()) return 'Los Chunches de Cons'
+    if (checkIsCombosCafe()) return 'Combos + Café'
     return 'Reisbloc Store'
   },
   get poweredBy() {
@@ -516,12 +612,14 @@ export const BRANDING = {
     if (checkIsModaMiel()) return '/images/moda-miel-mx-logo.jpeg'
     if (checkIsJuguetes()) return '/images/juguetes-san-judas-logo.jpeg'
     if (checkIsLosChunches()) return '/images/los_chunches.jpeg'
+    if (checkIsCombosCafe()) return '/images/combos-cafe/logo.jpeg'
     return '/images/logoNew.jpg'
   },
   get ticketLogoUrl() {
     if (checkIsModaMiel()) return '/images/moda-miel-mx-logo.jpeg'
     if (checkIsJuguetes()) return '/images/sanjudas-ticket-logo.png'
     if (checkIsLosChunches()) return '/images/los_chunches.jpeg'
+    if (checkIsCombosCafe()) return '/images/combos-cafe/logo.jpeg'
     return '/images/logoNew.jpg'
   },
   get bannerUrl() {
@@ -533,18 +631,21 @@ export const BRANDING = {
     if (checkIsModaMiel()) return 'Accede a tu sistema POS de Moda Miel MX'
     if (checkIsJuguetes()) return '¡Bienvenido al POS de Juguetes San Judas Tadeo!'
     if (checkIsLosChunches()) return 'Accede al POS de Los Chunches de Cons'
+    if (checkIsCombosCafe()) return 'Accede a tu POS y Cocina de Combos + Café'
     return 'Accede a tu punto de venta'
   },
   get loadingTitle() {
     if (checkIsModaMiel()) return 'Moda Miel MX'
     if (checkIsJuguetes()) return 'Juguetes San Judas Tadeo'
     if (checkIsLosChunches()) return 'Los Chunches de Cons'
+    if (checkIsCombosCafe()) return 'Combos + Café'
     return 'Reisbloc Store'
   },
   get receiptTagline() {
     if (checkIsModaMiel()) return MODA_MIEL_THEME.tagline
     if (checkIsJuguetes()) return JUGUETES_THEME.tagline
     if (checkIsLosChunches()) return LOS_CHUNCHES_THEME.tagline
+    if (checkIsCombosCafe()) return COMBOS_CAFE_THEME.tagline
     return DEFAULT_THEME.tagline
   },
   get ticketQrUrl() {
@@ -563,6 +664,7 @@ export const BRANDING = {
     if (checkIsModaMiel()) return MODA_MIEL_THEME
     if (checkIsJuguetes()) return JUGUETES_THEME
     if (checkIsLosChunches()) return LOS_CHUNCHES_THEME
+    if (checkIsCombosCafe()) return COMBOS_CAFE_THEME
     return DEFAULT_THEME
   }
 }

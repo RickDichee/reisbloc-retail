@@ -6,9 +6,11 @@ import {
   checkIsModaMiel,
   checkIsLosChunches,
   checkIsJuguetes,
+  checkIsCombosCafe,
   MODA_MIEL_THEME,
   LOS_CHUNCHES_THEME,
   JUGUETES_THEME,
+  COMBOS_CAFE_THEME,
   DEFAULT_THEME
 } from '@/config/branding'
 
@@ -85,6 +87,11 @@ export default function ReceiptTicket({
       ? checkIsModaMiel('', '', '', activeOrgHint)
       : BRANDING.isModaMiel
   )
+  const isCombosCafeTenant = !isJuguetesTenant && !isLosChunchesTenant && !isModaMielTenant && (
+    activeOrgHint
+      ? checkIsCombosCafe('', '', '', activeOrgHint)
+      : BRANDING.isCombosCafe
+  )
 
   const resolvedTheme = isModaMielTenant
     ? MODA_MIEL_THEME
@@ -92,6 +99,8 @@ export default function ReceiptTicket({
     ? JUGUETES_THEME
     : isLosChunchesTenant
     ? LOS_CHUNCHES_THEME
+    : isCombosCafeTenant
+    ? COMBOS_CAFE_THEME
     : DEFAULT_THEME
 
   const defaultName = (
@@ -101,6 +110,8 @@ export default function ReceiptTicket({
       ? 'JUGUETES Y NOVEDADES SAN JUDAS TADEO'
       : isLosChunchesTenant
       ? 'LOS CHUNCHES DE CONS'
+      : isCombosCafeTenant
+      ? 'COMBOS + CAFÉ'
       : BRANDING.appName
   ).toUpperCase()
 

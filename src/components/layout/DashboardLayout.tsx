@@ -21,7 +21,8 @@ import {
     Megaphone,
     Bot,
     TrendingUp,
-    Building2
+    Building2,
+    ChefHat
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePlanLimits } from '@/hooks/usePlanLimits';
@@ -54,10 +55,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     const userRole = currentUser?.role || 'employee';
     const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null;
     const isJuguetesTenant = BRANDING.isJuguetes || activeOrgId === '324fd41f-b8af-4aef-9ea6-2f954350775a' || isSanJudasUserEmail(currentUser?.email) || (typeof window !== 'undefined' && window.location.hostname.includes('sanjudas'));
-    const isBrandedTenant = BRANDING.isModaMiel || isJuguetesTenant || BRANDING.isLosChunches;
+    const isBrandedTenant = BRANDING.isModaMiel || isJuguetesTenant || BRANDING.isLosChunches || BRANDING.isCombosCafe;
     const isPosPage = location.pathname === '/pos' || location.pathname.startsWith('/pos');
     const canShowOnlineStore = !isJuguetesTenant && (activeOrgId ? tenantHasFeature(activeOrgId, 'onlineStoreModule') : false);
     const canShowAiModules = tenantHasFeature(activeOrgId, 'aiModules');
+    const canShowKds = tenantHasFeature(activeOrgId, 'kdsModule');
 
     const sections = [
         {
@@ -65,6 +67,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
             roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'],
             items: [
                 { label: 'Punto de Venta', desc: 'Cobro, tickets y apartados', icon: Banknote, path: '/pos', color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'] },
+                { label: 'Cocina (KDS)', desc: 'Comandas en tiempo real', icon: ChefHat, path: '/kitchen', color: 'bg-amber-50 text-amber-700 border-amber-200', roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'] },
                 { label: 'Cierre de Caja', desc: 'Arqueo y balance de turno', icon: DollarSign, path: '/closing', color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin', 'manager', 'cashier', 'supervisor'] },
                 { label: 'Tienda en Línea', desc: 'Catálogo y pedidos web', icon: Store, path: '/ecommerce', color: 'bg-cyan-50 text-cyan-600 border-cyan-200', roles: ['admin', 'manager'] }
             ]
@@ -108,6 +111,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     const finalMenuItems = visibleSections.flatMap(sec => {
         const visibleItems = sec.items.filter(item => {
             if (item.path === '/ecommerce' && !canShowOnlineStore) return false;
+            if (item.path === '/kitchen') return canShowKds;
             if ((item.path === '/marketing' || item.path === '/agent' || item.path === '/analytics') && !canShowAiModules) return false;
             if (item.path === '/admin' || item.path === '/settings') return true;
             const favSidebar = organizationSettings?.favorites?.sidebar || ['/pos', '/inventory', '/clients', '/reports', '/purchases', '/closing'];
