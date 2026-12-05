@@ -130,13 +130,23 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
         navigate('/');
     };
 
-    // 5 core mobile bottom items
-    const mobileBottomItems = [
-        { label: 'POS', icon: Banknote, path: '/pos' },
-        { label: 'Stock', icon: Package, path: '/inventory' },
-        { label: 'Clientes', icon: Users, path: '/clients' },
-        { label: 'Cierre', icon: DollarSign, path: '/closing' },
-    ];
+    // 4 core mobile bottom items (+ botón Menú)
+    const mobileBottomItems = canShowKds
+        ? [
+            { label: 'POS', icon: Banknote, path: '/pos' },
+            { label: 'Cocina', icon: ChefHat, path: '/kitchen' },
+            { label: 'Stock', icon: Package, path: '/inventory' },
+            { label: 'Cierre', icon: DollarSign, path: '/closing' },
+        ]
+        : [
+            { label: 'POS', icon: Banknote, path: '/pos' },
+            { label: 'Stock', icon: Package, path: '/inventory' },
+            { label: 'Clientes', icon: Users, path: '/clients' },
+            { label: 'Cierre', icon: DollarSign, path: '/closing' },
+        ];
+
+    // En móvil/drawer abierto NUNCA colapsar labels (isMini solo aplica en desktop)
+    const isCollapsed = isMini && !isSidebarOpen;
 
     return (
         <div className="flex h-dvh bg-[var(--bg-canvas)] overflow-hidden transition-colors duration-200 pt-[calc(3.25rem+env(safe-area-inset-top,0px))] sm:pt-[calc(3.75rem+env(safe-area-inset-top,0px))]">
@@ -155,7 +165,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                 } ${isMini ? 'md:w-20' : 'md:w-64'}`}
             >
                 {/* Logo Area / Mobile Header */}
-                <div className={`px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-3 ${isMini ? 'justify-center px-2 overflow-hidden' : ''}`}>
+                <div className={`px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-3 ${isCollapsed ? 'justify-center px-2 overflow-hidden' : ''}`}>
                     <div className="flex items-center gap-3 min-w-0">
                         <div className={`p-0.5 rounded-xl text-white shadow-sm shrink-0 flex items-center justify-center w-10 h-10 overflow-hidden border ${
                             isBrandedTenant ? 'bg-[var(--primary)] border-[var(--primary)]/20' : 'bg-slate-900 border-amber-500/30'
@@ -166,7 +176,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                 <img src={BRANDING.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-lg" />
                             )}
                         </div>
-                        {!isMini && (
+                        {!isCollapsed && (
                             <div className="animate-fadeIn min-w-0">
                                 <h1 className="text-sm font-black text-slate-900 tracking-tight truncate leading-tight">
                                     {organizationSettings?.businessName || BRANDING.appName}
@@ -193,8 +203,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                         {finalMenuItems.map((item, idx) => {
                             if (item.isHeader) {
                                 return (
-                                    <div key={idx} className={`px-2.5 pt-4 first:pt-1 pb-1.5 ${isMini ? 'flex justify-center px-0' : ''}`}>
-                                        {isMini ? (
+                                    <div key={idx} className={`px-2.5 pt-4 first:pt-1 pb-1.5 ${isCollapsed ? 'flex justify-center px-0' : ''}`}>
+                                        {isCollapsed ? (
                                             <div className="h-px bg-slate-200 w-8" />
                                         ) : (
                                             <p className="text-[10.5px] font-black font-mono text-slate-400 uppercase tracking-widest">
@@ -250,7 +260,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                             <item.icon size={17} />
                                         </div>
                                     )}
-                                    {!isMini && (
+                                    {!isCollapsed && (
                                         <div className="flex-1 text-left min-w-0">
                                             <div className="flex items-center justify-between gap-1.5">
                                                 <span className={`text-[13.5px] font-extrabold truncate leading-snug transition-colors ${
@@ -285,7 +295,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
 
                 {/* User Footer & Actions */}
                 <div className="mt-auto p-3 border-t border-slate-200/80 bg-slate-50/70">
-                    <div className={`flex items-center gap-2.5 px-2.5 py-2 mb-2 rounded-xl bg-white border border-slate-200/70 shadow-2xs ${isMini ? 'justify-center px-0' : ''}`}>
+                    <div className={`flex items-center gap-2.5 px-2.5 py-2 mb-2 rounded-xl bg-white border border-slate-200/70 shadow-2xs ${isCollapsed ? 'justify-center px-0' : ''}`}>
                         <div className={`h-8 w-8 rounded-lg flex items-center justify-center font-black text-xs shadow-2xs shrink-0 border ${
                             isBrandedTenant 
                                 ? 'bg-[var(--primary)] text-white border-[var(--primary)]' 
@@ -293,7 +303,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                         }`}>
                             {currentUser?.username?.charAt(0).toUpperCase() || 'U'}
                         </div>
-                        {!isMini && (
+                        {!isCollapsed && (
                             <div className="overflow-hidden animate-fadeIn min-w-0">
                                 <p className="text-xs font-black text-slate-900 truncate">{currentUser?.username || 'Usuario'}</p>
                                 <div className="flex items-center gap-1.5 mt-0.5">
@@ -304,7 +314,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                         )}
                     </div>
 
-                    {!isMini && !isBrandedTenant && (
+                    {!isCollapsed && !isBrandedTenant && (
                         <button
                             type="button"
                             onClick={() => setShowOrgSwitcher(true)}
@@ -319,11 +329,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                         type="button"
                         onClick={handleLogout}
                         className={`w-full flex items-center rounded-xl text-red-600 bg-white hover:bg-red-50 transition-all text-xs font-bold border border-slate-200/80 hover:border-red-200 ${
-                            isMini ? 'justify-center p-2' : 'gap-2.5 px-3 py-2'
+                            isCollapsed ? 'justify-center p-2' : 'gap-2.5 px-3 py-2'
                         }`}
                     >
                         <LogOut size={15} className="shrink-0" />
-                        {!isMini && <span className="animate-fadeIn">Cerrar Sesión</span>}
+                        {!isCollapsed && <span className="animate-fadeIn">Cerrar Sesión</span>}
                     </button>
 
                     {/* Collapse Toggle Button (Desktop Only) */}
