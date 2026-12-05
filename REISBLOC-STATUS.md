@@ -1,7 +1,7 @@
 # REISBLOC-STATUS.md — Estado Operativo del Sistema
 
-**Versión:** 4.2.0  
-**Fecha de actualización:** 6 de Noviembre de 2026  
+**Versión:** 4.3.0  
+**Fecha de actualización:** 5 de Diciembre de 2026  
 **Ambiente Activo en Desarrollo:** Supabase DEV (`jnyyaclrelqcqzjummwe`)  
 **Ambiente de Producción Protegido:** Supabase PROD (`nmovxyaibnixvxtepbod`)
 
@@ -26,7 +26,8 @@
 |---|---|---|---|---|---|
 | **Moda Miel MX** | `modamielmx.reisbloc.com` | `1b498fa6-aca5-428c-9bdd-01e6fea30316` | Activo / En Producción | `#D4386C` (Rose Berry) | Venta por paquete (`packLabel`), Tienda Web (`onlineStoreModule`), Catálogo Mayorista (`wholesaleModule`) |
 | **Los Chunches de Cons** | `loschunchesdecons.com`<br>`www.loschunchesdecons.com` | `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d` | Listo para Producción (DEV verificado) | `#C83E74` (Berry Rose) | Costo unitario privado (`unitCost`), Referencia web ML (`webReference`), Tienda Web (`onlineStoreModule`), Terminal Bancaria BBVA/Clip (`cardTerminal`) |
-| **Juguetes San Judas Tadeo** | `sanjudastadeo.reisbloc.com` | `324fd41f-b8af-4aef-9ea6-2f954350775a` | En Configuración | `#C8323E` (San Judas Red) | POS Básico / Retail Estándar Aislado |
+| **Juguetes San Judas Tadeo** | `sanjudastadeo.reisbloc.com` | `324fd41f-b8af-4aef-9ea6-2f954350775a` | Activo / En Producción | `#C8323E` (San Judas Red) | POS Básico / Retail Estándar Aislado |
+| **Combos + Café** | `comboscafe.reisbloc.com`<br>`/comboscafe` | `c0b05caf-e000-4a11-9000-202612050001` | Activo / En Producción | `#4A2511` (Espresso) | KDS (`/kitchen`), Agente IA (`fnb-order-agent` con Gemini), Menú Digital, Tianguis Texticuitzeo + Dark Kitchen |
 | **Reisbloc Store Base** | `store.reisbloc.com` | *Global* | Activo / SaaS Core | `#0D9488` (Teal) | Ecosistema B2B Mayorista + Minorista |
 
 ---
@@ -35,7 +36,9 @@
 
 | Ruta | Nombre del Módulo | Descripción | Roles con Acceso |
 |---|---|---|---|
-| `/pos` | Punto de Venta | Cobro ágil, apartados, tickets y lectores | admin, manager, supervisor, cashier, employee |
+| `/pos` | Punto de Venta | Cobro ágil, apartados, tickets, corrección último ticket | admin, manager, supervisor, cashier, employee |
+| `/kitchen` | Cocina (KDS) | Monitor de comandas en tiempo real (F&B / Dark Kitchen) | admin, manager, supervisor, cashier, employee (con `kdsModule`) |
+| `/comboscafe` | Menú Combos + Café | Tienda y auto-pedido público directo a cocina / WhatsApp | Público |
 | `/inventory` | Inventario Central | Stock central, códigos de barra, costos e importación | admin, manager, supervisor, cashier |
 | `/clients` | Clientes & Crédito | Historial de clientes, saldos pendientes y apartados | admin, manager, supervisor, cashier |
 | `/closing` | Cierre de Caja | Arqueo de caja, corte de turno y balances | admin, manager, supervisor, cashier |

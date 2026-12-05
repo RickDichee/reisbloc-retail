@@ -8,7 +8,7 @@ Este archivo sirve como referencia principal de contexto técnico, arquitectóni
 
 - **Nombre:** Reisbloc Retail POS & SaaS Multi-Tenant
 - **Descripción:** Plataforma de Punto de Venta, inventario, reportes, proyecciones analíticas y catálogo en línea para comercios minoristas y mayoristas.
-- **Modelo:** Base de código única (monolito frontend) que atiende a múltiples clientes (Moda Miel MX, Los Chunches de Cons, Juguetes San Judas Tadeo, y Reisbloc Store estándar) con personalización de identidad, temas, y funcionalidades aisladas.
+- **Modelo:** Base de código única (monolito frontend) que atiende a múltiples clientes (Moda Miel MX, Los Chunches de Cons, Juguetes San Judas Tadeo, Combos + Café, y Reisbloc Store estándar) con personalización de identidad, temas, y funcionalidades aisladas.
 
 ---
 
@@ -49,6 +49,10 @@ Toda funcionalidad que no sea universal para todos los clientes se controla medi
   - `wholesaleModule`: Módulo de catálogo mayorista y ventas por volumen (Moda Miel).
   - `invoicingModule`: Facturación electrónica CFDI 4.0.
   - `branchesModule`: Módulo de gestión multi-sucursal.
+  - `ticketPriceAdjustment`: Ajustes rápidos de precio en ticket con auditoría.
+  - `kdsModule`: Monitor de Cocina en Tiempo Real (`/kitchen`) para giros Food & Beverage / Dark Kitchen.
+  - `agentOrdering`: Toma de pedidos autónoma vía Edge Function (`fnb-order-agent` con Gemini 2.5 Flash).
+  - `modifiersModule`: Soporte para notas/modificadores de preparación en comandas.
 - **Uso en componentes:**
   ```tsx
   import { tenantHasFeature } from '@/config/tenantFeatures'
@@ -69,6 +73,7 @@ Toda funcionalidad que no sea universal para todos los clientes se controla medi
   - `?brand=modamiel`
   - `?brand=loschunches`
   - `?brand=juguetes`
+  - `?brand=comboscafe`
 
 ---
 
@@ -88,7 +93,9 @@ src/
 ├── hooks/               # Custom hooks (useTenantTheme, usePermissions, etc.)
 ├── pages/               # Vistas principales de la aplicación
 │   ├── Analytics.tsx    # Métricas y proyecciones predictivas
+│   ├── CombosCafeBrandPage.tsx # Menú digital y auto-pedido de Combos + Café
 │   ├── Inventory.tsx    # Catálogo de stock central
+│   ├── Kitchen.tsx      # Monitor de Cocina KDS en tiempo real (F&B)
 │   ├── POS.tsx          # Punto de Venta
 │   └── Settings.tsx     # Configuración y preferencias del negocio
 ├── services/            # Servicios de API, Supabase, tickets y sincronización

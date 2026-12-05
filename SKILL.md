@@ -30,6 +30,7 @@ El proyecto opera bajo una **única base de código compartida** para múltiples
 | **Moda Miel MX** | `1b498fa6-aca5-428c-9bdd-01e6fea30316` | `modamielmx.reisbloc.com` | `#D4386C` (Rose Berry) | `packLabel: true`, `onlineStoreModule: true`, `wholesaleModule: true`, `aiModules: false`, `cardTerminal: false` |
 | **Los Chunches de Cons** | `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d` | `loschunchesdecons.com`<br>`www.loschunchesdecons.com`<br>`loschunchesdecons.reisbloc.com` | `#C83E74` (Berry Rose) | `unitCost: true`, `webReference: true`, `onlineStoreModule: true`, `cardTerminal: true`, `aiModules: false` |
 | **Juguetes San Judas Tadeo** | `324fd41f-b8af-4aef-9ea6-2f954350775a` | `sanjudastadeo.reisbloc.com` | `#C8323E` (Carmesí Suave) | Retail estándar aislado: todas las flags en `false` |
+| **Combos + Café** | `c0b05caf-e000-4a11-9000-202612050001` | `comboscafe.reisbloc.com`<br>`/comboscafe` | `#4A2511` (Espresso) | `kdsModule: true`, `agentOrdering: true`, `modifiersModule: true`, `onlineStoreModule: true`, `aiModules: true`, `unitCost: true`, `ticketPriceAdjustment: true` |
 | **Reisbloc Store (Default)** | *Global / Base* | `store.reisbloc.com` | `#0D9488` (Teal) / `#1F293B` | Base SaaS estándar |
 
 ### Detección y Tematización
@@ -118,9 +119,19 @@ Remove-Item .vercel\project.json.bak -Force
 7. **Variable `--primary` de Moda Miel en `globals.css`:**
    - Corregida a `#D4386C` con hover `#B52656` para evitar que los elementos de acción se mostraran en negro carbón.
 8. **Mitigación de Egress y Caché de Imágenes en Supabase:**
-   - Throttle de 5 minutos en sincronización de catálogo.
+   - Throttle de 5 minutos en sincronización de catálogo (`POS.tsx` y `supabaseService.ts`).
+   - Compresión de imágenes a ~100 KB (`compressImageToTarget`) y fallback micro-Base64 ≤ 12 KB en `storageService.ts`.
    - Manejo offline con backoff y cuarentena tras 5 reintentos en `syncService`.
    - Precarga de imágenes resiliente en `imageCacheService.ts` evitando conflictos de modo opaco con el Service Worker de Workbox.
+9. **Hardening SOC 2 de RLS & Auditoría Inmutable (`20261204120000_harden_rls_and_ticket_amendments.sql`):**
+   - Limpieza de políticas permisivas en 16 tablas y buckets de Storage (`authenticated` requerido para escritura; `anon` revocado).
+   - `audit_logs` estrictamente *append-only* (sin `UPDATE`/`DELETE` para usuarios autenticados) y anti-escalación de privilegios en `public.users`.
+10. **Edición y Anulación Atómica de Tickets + `packQuantity` Exacto:**
+    - RPCs `amend_retail_sale_transaction` y `void_retail_sale_transaction` (exclusivos para Admin y Gerencia) con cálculo de delta de inventario en piezas reales (`quantity * pack_quantity`), snapshot `ANTES`/`DESPUÉS` en `audit_logs` y reimpresión `*** TICKET CORREGIDO (REV. X) ***`.
+    - Botón rápido **"Corregir último ticket"** directo en `POS.tsx` y edición/anulación desde `SalesHistoryTab.tsx`.
+    - Fuente única de verdad en `src/utils/packPricing.ts` sin fallbacks hardcoded de `10`/`6`/`12` piezas.
+11. **Vertical F&B / Dark Kitchen (`Combos + Café`):**
+    - Tenant `combos-cafe` con menú digital en `/comboscafe` (`CombosCafeBrandPage.tsx`), Monitor de Cocina KDS en tiempo real en `/kitchen` (`Kitchen.tsx`) y Edge Function `fnb-order-agent` con `GEMINI_API_KEY` (`gemini-2.5-flash`) y detección automática de horario Tianguis Texticuitzeo vs Dark Kitchen.
 
 ---
 
