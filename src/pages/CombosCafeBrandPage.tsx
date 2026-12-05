@@ -16,6 +16,10 @@ import {
   LogIn,
   ChevronRight,
   Flame,
+  QrCode,
+  Download,
+  Copy,
+  X,
 } from 'lucide-react'
 import supabaseService from '@/services/supabaseService'
 import { COMBOS_CAFE_ORG_ID } from '@/config/tenantFeatures'
@@ -130,6 +134,8 @@ export default function CombosCafeBrandPage() {
   const [deliveryLocation, setDeliveryLocation] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [orderSuccess, setOrderSuccess] = useState<string | null>(null)
+  const [showQrModal, setShowQrModal] = useState(false)
+  const [copiedLink, setCopiedLink] = useState(false)
 
   useEffect(() => {
     supabaseService
@@ -307,6 +313,15 @@ export default function CombosCafeBrandPage() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowQrModal(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-amber-200 text-xs font-bold transition-colors cursor-pointer"
+              title="Ver QR y compartir menú"
+            >
+              <QrCode size={14} />
+              <span className="hidden sm:inline">QR Menú</span>
+            </button>
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"
@@ -784,6 +799,60 @@ export default function CombosCafeBrandPage() {
             </span>
             <span className="text-sm font-black text-amber-300">${cartTotal.toFixed(2)} MXN</span>
           </a>
+        </div>
+      )}
+
+      {/* Modal QR para compartir e imprimir */}
+      {showQrModal && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-[#E7D6C1]">
+            <div className="bg-[#2B1409] text-white px-5 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <QrCode size={18} className="text-[#E89B3C]" />
+                <h3 className="font-black text-sm">QR Menú · Combos + Café</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                className="p-1 text-amber-200 hover:text-white cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 text-center space-y-4">
+              <div className="bg-[#FAF3E8] p-4 rounded-2xl border border-[#E7D6C1] inline-block">
+                <img
+                  src="/images/combos-cafe/qr-comboscafe.png"
+                  alt="QR Menú Combos + Café"
+                  className="w-52 h-52 mx-auto rounded-xl"
+                />
+              </div>
+              <div>
+                <p className="font-black text-sm text-[#2B1409]">Escanea para ver el menú y pedir</p>
+                <p className="text-xs text-[#6B4F3B] mt-0.5 font-mono">https://comboscafe.reisbloc.com</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href="/images/combos-cafe/qr-comboscafe.png"
+                  download="QR-Combos-Cafe.png"
+                  className="py-2.5 px-3 bg-[#4A2511] hover:bg-[#361A0B] text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5"
+                >
+                  <Download size={14} /> Descargar QR
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText('https://comboscafe.reisbloc.com')
+                    setCopiedLink(true)
+                    setTimeout(() => setCopiedLink(false), 2000)
+                  }}
+                  className="py-2.5 px-3 bg-[#FAF3E8] hover:bg-amber-100 text-[#4A2511] border border-[#E7D6C1] rounded-xl text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Copy size={14} /> {copiedLink ? '¡Copiado!' : 'Copiar Link'}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
