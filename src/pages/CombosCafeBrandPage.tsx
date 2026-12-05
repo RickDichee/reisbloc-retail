@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Coffee,
   MapPin,
@@ -12,6 +13,7 @@ import {
   CheckCircle2,
   Sparkles,
   Utensils,
+  LogIn,
 } from 'lucide-react'
 import supabaseService from '@/services/supabaseService'
 import { COMBOS_CAFE_ORG_ID } from '@/config/tenantFeatures'
@@ -281,15 +283,25 @@ export default function CombosCafeBrandPage() {
               </span>
             </div>
           </div>
-          <a
-            href={`https://wa.me/${WHATSAPP_NUMBER}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs flex items-center gap-2 shadow-lg shrink-0"
-          >
-            <MessageCircle size={16} />
-            +52 1 445 195 1630
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs flex items-center gap-2 shadow-lg"
+            >
+              <MessageCircle size={16} />
+              +52 1 445 195 1630
+            </a>
+            <Link
+              to="/login?brand=comboscafe"
+              className="px-3.5 py-2.5 bg-black/30 hover:bg-black/50 border border-[#C87D1E]/50 text-amber-200 rounded-xl font-black text-xs flex items-center gap-1.5 transition-colors"
+              title="Acceso al Punto de Venta y Cocina (KDS)"
+            >
+              <LogIn size={15} />
+              Acceso POS
+            </Link>
+          </div>
         </div>
       </header>
 
