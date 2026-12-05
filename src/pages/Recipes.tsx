@@ -202,6 +202,21 @@ export default function Recipes() {
     }
   }
 
+  const handleDeleteIngredient = async (ing: Ingredient) => {
+    if (!canEdit) return
+    const ok = window.confirm(`¿Eliminar el insumo "${ing.name}"?\nSe desactivará del inventario y dejará de descontarse en futuras ventas.`)
+    if (!ok) return
+    const { error } = await supabase
+      .from('ingredients')
+      .update({ active: false, updated_at: new Date().toISOString() })
+      .eq('id', ing.id)
+    if (error) {
+      alert('Error eliminando insumo: ' + error.message)
+      return
+    }
+    await loadAll()
+  }
+
   const openRecipeEditor = (prod: Product) => {
     const existing = recipeItems
       .filter(r => r.product_id === prod.id)
@@ -453,6 +468,14 @@ export default function Recipes() {
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
+                                onClick={() => handleQuickStockAdjust(ing, ing.unit === 'g' || ing.unit === 'ml' ? -100 : -1)}
+                                className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-black cursor-pointer"
+                                title="Merma / salida rápida"
+                              >
+                                -{ing.unit === 'g' || ing.unit === 'ml' ? '100' : '1'}
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => handleQuickStockAdjust(ing, ing.unit === 'g' || ing.unit === 'ml' ? 500 : 10)}
                                 className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-black cursor-pointer"
                                 title="Entrada rápida de stock"
@@ -466,6 +489,14 @@ export default function Recipes() {
                                 title="Editar insumo"
                               >
                                 <Pencil size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteIngredient(ing)}
+                                className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer"
+                                title="Eliminar insumo"
+                              >
+                                <Trash2 size={14} />
                               </button>
                             </div>
                           )}
@@ -551,6 +582,16 @@ export default function Recipes() {
                     className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold"
                   />
                 </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">Proveedor (opcional)</label>
+                <input
+                  type="text"
+                  value={ingredientModal.supplier || ''}
+                  onChange={e => setIngredientModal({ ...ingredientModal, supplier: e.target.value })}
+                  placeholder="Ej. Costco, Central de Abastos, Panadería..."
+                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
