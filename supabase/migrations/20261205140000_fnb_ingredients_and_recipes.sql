@@ -120,6 +120,7 @@ DECLARE
     {"name": "Pan Dulce del Día", "unit": "pz", "stock": 30, "min": 8, "cost": 10}
   ]'::jsonb;
   v_row jsonb;
+  v_rec record;
   v_prod_id uuid;
   v_ing_id uuid;
 BEGIN
@@ -146,7 +147,7 @@ BEGIN
   END LOOP;
 
   -- Vincular recetas base de los 6 combos
-  FOR v_row IN
+  FOR v_rec IN
     SELECT * FROM (VALUES
       ('COMBO-1', 'Base Pizza Personal', 1::numeric),
       ('COMBO-1', 'Queso Mozzarella', 80::numeric),
@@ -173,14 +174,14 @@ BEGIN
     ) AS t(sku, ing_name, qty)
   LOOP
     SELECT id INTO v_prod_id FROM public.retail_products
-    WHERE organization_id = v_org_id AND sku = v_row.sku LIMIT 1;
+    WHERE organization_id = v_org_id AND sku = v_rec.sku LIMIT 1;
 
     SELECT id INTO v_ing_id FROM public.ingredients
-    WHERE organization_id = v_org_id AND lower(name) = lower(v_row.ing_name) LIMIT 1;
+    WHERE organization_id = v_org_id AND lower(name) = lower(v_rec.ing_name) LIMIT 1;
 
     IF v_prod_id IS NOT NULL AND v_ing_id IS NOT NULL THEN
       INSERT INTO public.recipe_items (organization_id, product_id, ingredient_id, quantity)
-      VALUES (v_org_id, v_prod_id, v_ing_id, v_row.qty)
+      VALUES (v_org_id, v_prod_id, v_ing_id, v_rec.qty)
       ON CONFLICT (product_id, ingredient_id) DO NOTHING;
     END IF;
   END LOOP;
