@@ -7,6 +7,7 @@ const corsHeaders = {
 }
 
 const COMBOS_CAFE_ORG_ID = 'c0b05caf-e000-4a11-9000-202612050001'
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash'
 
 function getOperatingContext(now = new Date()) {
   // Hora local Centro de México (UTC-6 aproximado)
@@ -41,7 +42,11 @@ async function getMenu(supabase: any, orgId: string) {
   return (data || []).filter((p: any) => !p.has_inventory || Number(p.current_stock || 0) > 0)
 }
 
-async function quoteOrder(supabase: any, orgId: string, requestedItems: Array<{ productId?: string; sku?: string; quantity: number; notes?: string }>) {
+async function quoteOrder(
+  supabase: any,
+  orgId: string,
+  requestedItems: Array<{ productId?: string; sku?: string; quantity: number; notes?: string }>
+) {
   const menu = await getMenu(supabase, orgId)
   const resolvedItems: any[] = []
   let total = 0
@@ -49,7 +54,9 @@ async function quoteOrder(supabase: any, orgId: string, requestedItems: Array<{ 
   for (const req of requestedItems || []) {
     const qty = Math.max(1, Math.round(Number(req.quantity) || 1))
     const match = menu.find(
-      (p: any) => p.id === req.productId || (req.sku && String(p.sku || '').toLowerCase() === String(req.sku).toLowerCase())
+      (p: any) =>
+        p.id === req.productId ||
+        (req.sku && String(p.sku || '').toLowerCase() === String(req.sku).toLowerCase())
     )
     if (!match) {
       throw new Error(`Producto no encontrado o no disponible: ${req.productId || req.sku}`)
@@ -132,6 +139,112 @@ async function createAgentOrder(
   }
 }
 
+async function runGeminiAgent(
+  supabase: any,
+  orgId: string,
+  geminiApiKey: string,
+  systemPrompt: string,
+  history: any[],
+  userMessage: string
+): Promise<string> {
+  const model = Deno.env.get('GEMINI_MODEL') || DEFAULT_GEMINI_MODEL
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiApiKey}`
+
+  const contents: any[] = [
+    ...(Array.isArray(history)
+      ? history.map((h: any) => ({
+          role: h.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: String(h.content || '') }],
+        }))
+      : []),
+    { role: 'user', parts: [{ text: userMessage }] },
+  ]
+
+  const tools = [
+    {
+      functionDeclarations: [
+        {
+          name: 'get_menu',
+          description: 'Obtiene el menú activo y precios reales desde la base de datos.',
+          parameters: { type: 'OBJECT', properties: {} },
+        },
+        {
+          name: 'create_agent_order',
+          description: 'Registra un pedido confirmado directamente en la cocina (KDS).',
+          parameters: {
+            type: 'OBJECT',
+            properties: {
+              customerName: { type: 'STRING' },
+              customerPhone: { type: 'STRING' },
+              deliveryMode: { type: 'STRING', description: 'tianguis_local | tianguis_pasillo | dark_kitchen' },
+              deliveryAddress: { type: 'STRING' },
+              notes: { type: 'STRING' },
+              items: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    sku: { type: 'STRING' },
+                    quantity: { type: 'NUMBER' },
+                    notes: { type: 'STRING' },
+                  },
+                  required: ['sku', 'quantity'],
+                },
+              },
+            },
+            required: ['customerName', 'deliveryMode', 'items'],
+          },
+        },
+      ],
+    },
+  ]
+
+  const callGemini = async (conv: any[]) => {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: conv,
+        tools,
+        generationConfig: { temperature: 0.2 },
+      }),
+    })
+    return await res.json()
+  }
+
+  let data = await callGemini(contents)
+  const modelContent = data?.candidates?.[0]?.content
+  const functionCalls = (modelContent?.parts || []).filter((p: any) => p.functionCall)
+
+  if (functionCalls.length > 0) {
+    contents.push(modelContent)
+    const responseParts: any[] = []
+    for (const part of functionCalls) {
+      const { name, args } = part.functionCall
+      let result: any
+      if (name === 'get_menu') {
+        result = await getMenu(supabase, orgId)
+      } else if (name === 'create_agent_order') {
+        result = await createAgentOrder(supabase, orgId, args || {})
+      }
+      responseParts.push({
+        functionResponse: {
+          name,
+          response: { result },
+        },
+      })
+    }
+    contents.push({ role: 'user', parts: responseParts })
+    data = await callGemini(contents)
+  }
+
+  const textParts = (data?.candidates?.[0]?.content?.parts || [])
+    .map((p: any) => p.text)
+    .filter(Boolean)
+  return textParts.join('\n') || '¡Gracias por escribir a Combos + Café!'
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -168,24 +281,7 @@ serve(async (req) => {
       })
     }
 
-    // Modo conversacional con Tool Calling estricto (OpenAI-compatible)
-    const openAiKey = Deno.env.get('OPENAI_API_KEY')
     const menu = await getMenu(supabase, orgId)
-
-    if (!openAiKey) {
-      return new Response(
-        JSON.stringify({
-          reply: `¡Hola! Soy el asistente de Combos + Café ☕\nUbicación: ${opContext.location}\nHorario Tianguis: ${opContext.schedule}\n\nMenú disponible:\n${menu
-            .slice(0, 8)
-            .map((m: any) => `• ${m.name} - $${m.price} MXN`)
-            .join('\n')}\n\n(Configura OPENAI_API_KEY en Supabase Secrets para activar el modo conversacional autónomo).`,
-          context: opContext,
-          menu,
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
-    }
-
     const systemPrompt = `Eres el asistente de pedidos de "Combos + Café" (Buen Café + Combos accesibles).
 Ubicación física en tianguis: ${opContext.location}.
 Horario Tianguis: ${opContext.schedule}.
@@ -195,107 +291,61 @@ REGLAS ESTRICTAS:
 2. Para Combo Sopa / Maruchan pregunta si quiere Camarón o Pollo.
 3. Antes de llamar create_agent_order, confirma: nombre del cliente, modalidad (recoger en Local #26, entrega en pasillo/local de Texticuitzeo, o envío), y resumen con total exacto.`
 
-    const tools = [
-      {
-        type: 'function',
-        function: {
-          name: 'get_menu',
-          description: 'Obtiene el menú activo y precios reales desde la base de datos.',
-          parameters: { type: 'object', properties: {} },
-        },
-      },
-      {
-        type: 'function',
-        function: {
-          name: 'create_agent_order',
-          description: 'Registra un pedido confirmado directamente en la cocina (KDS).',
-          parameters: {
-            type: 'object',
-            properties: {
-              customerName: { type: 'string' },
-              customerPhone: { type: 'string' },
-              deliveryMode: { type: 'string', enum: ['tianguis_local', 'tianguis_pasillo', 'dark_kitchen'] },
-              deliveryAddress: { type: 'string' },
-              notes: { type: 'string' },
-              items: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    sku: { type: 'string' },
-                    quantity: { type: 'number' },
-                    notes: { type: 'string' },
-                  },
-                  required: ['sku', 'quantity'],
-                },
-              },
-            },
-            required: ['customerName', 'deliveryMode', 'items'],
-          },
-        },
-      },
-    ]
+    // 1. Prioridad: GEMINI_API_KEY (Free tier Google AI Studio, ya usado en todo Reisbloc)
+    const geminiApiKey = Deno.env.get('GEMINI_API_KEY')
+    if (geminiApiKey) {
+      const reply = await runGeminiAgent(
+        supabase,
+        orgId,
+        geminiApiKey,
+        systemPrompt,
+        body.history || [],
+        String(body.message || 'Hola')
+      )
+      return new Response(JSON.stringify({ reply, provider: 'gemini', context: opContext }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
 
-    const messages: any[] = [
-      { role: 'system', content: systemPrompt },
-      ...(Array.isArray(body.history) ? body.history : []),
-      { role: 'user', content: String(body.message || 'Hola') },
-    ]
-
-    let llmRes = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${openAiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: Deno.env.get('OPENAI_MODEL') || 'gpt-4o-mini',
-        messages,
-        tools,
-        temperature: 0.2,
-      }),
-    })
-
-    let llmData = await llmRes.json()
-    let choice = llmData.choices?.[0]?.message
-
-    if (choice?.tool_calls?.length) {
-      messages.push(choice)
-      for (const tc of choice.tool_calls) {
-        const args = JSON.parse(tc.function.arguments || '{}')
-        let toolOutput: any
-        if (tc.function.name === 'get_menu') {
-          toolOutput = await getMenu(supabase, orgId)
-        } else if (tc.function.name === 'create_agent_order') {
-          toolOutput = await createAgentOrder(supabase, orgId, args)
-        }
-        messages.push({
-          role: 'tool',
-          tool_call_id: tc.id,
-          content: JSON.stringify(toolOutput),
-        })
-      }
-
-      llmRes = await fetch('https://api.openai.com/v1/chat/completions', {
+    // 2. Alternativa: Endpoint OpenAI-compatible (Groq free tier, Ollama en Ryzen 7 vía Tunnel, etc.)
+    const llmApiKey = Deno.env.get('LLM_API_KEY') || Deno.env.get('GROQ_API_KEY') || ''
+    const llmApiUrl = Deno.env.get('LLM_API_URL') || 'https://api.groq.com/openai/v1/chat/completions'
+    if (llmApiKey) {
+      const llmRes = await fetch(llmApiUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${openAiKey}`,
+          Authorization: `Bearer ${llmApiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: Deno.env.get('OPENAI_MODEL') || 'gpt-4o-mini',
-          messages,
+          model: Deno.env.get('LLM_MODEL') || 'llama-3.3-70b-versatile',
+          messages: [
+            { role: 'system', content: `${systemPrompt}\n\nMenú:\n${JSON.stringify(menu)}` },
+            ...(Array.isArray(body.history) ? body.history : []),
+            { role: 'user', content: String(body.message || 'Hola') },
+          ],
           temperature: 0.2,
         }),
       })
-      llmData = await llmRes.json()
-      choice = llmData.choices?.[0]?.message
+      const llmData = await llmRes.json()
+      return new Response(
+        JSON.stringify({
+          reply: llmData?.choices?.[0]?.message?.content || '¡Gracias por escribir a Combos + Café!',
+          provider: 'openai-compatible',
+          context: opContext,
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
     return new Response(
       JSON.stringify({
-        reply: choice?.content || '¡Gracias por escribir a Combos + Café!',
+        reply: `¡Hola! Soy el asistente de Combos + Café ☕\nUbicación: ${opContext.location}\nHorario Tianguis: ${opContext.schedule}\n\nMenú disponible:\n${menu
+          .slice(0, 8)
+          .map((m: any) => `• ${m.name} - $${m.price} MXN`)
+          .join('\n')}\n\n(Configura GEMINI_API_KEY en Supabase Secrets para activar el modo conversacional autónomo).`,
         context: opContext,
+        menu,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
