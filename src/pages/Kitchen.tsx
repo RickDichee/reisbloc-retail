@@ -279,12 +279,17 @@ export default function Kitchen() {
                     }`}
                   >
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-black text-base text-slate-900">#{shortId}</span>
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border ${channel.cls}`}>
                           <ChannelIcon size={11} />
                           {channel.label}
                         </span>
+                        {(order.isPaid || order.is_paid || order.payment_status === 'paid') && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white">
+                            ✓ PAGADO
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-slate-600 font-semibold flex items-center gap-1 mt-0.5">
                         <Clock size={11} /> Hace {formatElapsed(order.createdAt || order.created_at)}

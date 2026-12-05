@@ -1345,6 +1345,34 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
         logger.error('pos', 'No se pudo generar ticket', printErr as any)
       }
 
+      // 🍳 En tenants F&B con KDS (ej. Combos + Café): al cobrar directo en mostrador,
+      // enviar automáticamente la comanda pagada al Monitor de Cocina (/kitchen)
+      if (hasKds && !isCheckingOutPendingOrder && allItems.length > 0) {
+        const kdsLabel = selectedClient?.name
+          ? `[Mostrador · PAGADO] ${selectedClient.name}${selectedClient.phone ? ` (${selectedClient.phone})` : ''}`
+          : `[Mostrador · PAGADO] Folio #${shortFolio} · Caja ${tableNumber}`
+        supabaseService.createOrder({
+          tableNumber,
+          items: allItems.map(i => ({
+            id: i.id,
+            productId: i.productId,
+            productName: i.productName || (i as any).name || 'Producto',
+            quantity: i.quantity,
+            unitPrice: i.unitPrice,
+            notes: (i as any).notes || ''
+          })),
+          total: result.total,
+          notes: kdsLabel,
+          status: 'pending_surtir',
+          createdBy: currentUser.id,
+          organizationId: currentUser.organizationId,
+          paidAmount: result.total,
+          pendingBalance: 0,
+          paymentStatus: 'paid',
+          isPaid: true
+        } as any).catch(err => logger.warn('pos', 'No se pudo enviar comanda automática al KDS:', err))
+      }
+
       // Dejar la pantalla lista para el siguiente cliente de inmediato (cero fricción)
       setSelectedClient(null)
       clearDraftForTicket(tableNumber)
