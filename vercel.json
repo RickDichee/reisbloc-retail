@@ -1,5 +1,17 @@
 {
   "rewrites": [
+    {
+      "source": "/((?!api/|assets/|images/|.*\\..*).*)",
+      "has": [
+        { "type": "host", "value": "comboscafe.reisbloc.com" },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Applebot|iMessage).*"
+        }
+      ],
+      "destination": "/api/og-comboscafe"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [

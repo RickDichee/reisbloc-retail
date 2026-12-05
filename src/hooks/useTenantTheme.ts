@@ -259,7 +259,7 @@ export function useTenantTheme(): {
       : isLC
       ? `${window.location.origin}/images/los_chunches.jpeg`
       : isCC
-      ? `${window.location.origin}/images/combos-cafe/logo.jpeg`
+      ? `${window.location.origin}/images/combos-cafe/og-image.jpg`
       : `${window.location.origin}/images/logoNew.jpg`
 
     const setMetaTag = (selector: string, content: string) => {
