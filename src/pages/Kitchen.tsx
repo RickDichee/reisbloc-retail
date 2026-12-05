@@ -135,17 +135,19 @@ export default function Kitchen() {
   const filteredOrders = useMemo(() => {
     return orders.filter((o: any) => {
       const st = String(o.status || 'pending').toLowerCase()
-      if (st === 'completed' || st === 'cancelled') return false
+      if (st === 'completed' || st === 'cancelled' || st === 'entregado') return false
       if (filterTab === 'active') return ['pending', 'pending_surtir', 'preparing', 'apartado'].includes(st)
       if (filterTab === 'ready') return ['ready', 'listo_entrega', 'pendiente_entrega'].includes(st)
       return true
     })
   }, [orders, filterTab])
 
-  const handleStatusChange = async (orderId: string, nextStatus: KdsStatus) => {
+  const handleStatusChange = async (order: any, nextStatus: KdsStatus | 'completed') => {
+    const isAlreadyPaid = Boolean(order.isPaid || order.is_paid || order.payment_status === 'paid')
+    const finalStatus = nextStatus === 'entregado' && isAlreadyPaid ? 'completed' : nextStatus
     try {
-      setOrders(prev => prev.map(o => (o.id === orderId ? { ...o, status: nextStatus as any } : o)))
-      await supabaseService.updateOrder(orderId, { status: nextStatus as any })
+      setOrders(prev => prev.map(o => (o.id === order.id ? { ...o, status: finalStatus as any } : o)))
+      await supabaseService.updateOrder(order.id, { status: finalStatus as any })
     } catch (err: any) {
       alert('No se pudo actualizar estado de comanda: ' + (err?.message || err))
       void loadOrders(false)
@@ -343,7 +345,7 @@ export default function Kitchen() {
                     {!isPreparing && !isReady && (
                       <button
                         type="button"
-                        onClick={() => handleStatusChange(order.id, 'preparing')}
+                        onClick={() => handleStatusChange(order, 'preparing')}
                         className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs rounded-xl flex items-center justify-center gap-1.5"
                       >
                         <Flame size={14} /> Preparar
@@ -352,7 +354,7 @@ export default function Kitchen() {
                     {isPreparing && (
                       <button
                         type="button"
-                        onClick={() => handleStatusChange(order.id, 'ready')}
+                        onClick={() => handleStatusChange(order, 'ready')}
                         className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle2 size={14} /> Marcar Listo
@@ -361,10 +363,10 @@ export default function Kitchen() {
                     {isReady && (
                       <button
                         type="button"
-                        onClick={() => handleStatusChange(order.id, 'entregado')}
+                        onClick={() => handleStatusChange(order, 'entregado')}
                         className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5"
                       >
-                        <CheckCircle2 size={14} /> Entregado
+                        <CheckCircle2 size={14} /> Entregado y Cerrar
                       </button>
                     )}
                   </div>
