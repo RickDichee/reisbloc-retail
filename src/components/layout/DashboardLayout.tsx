@@ -52,14 +52,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
         localStorage.setItem('sidebar_mini', String(newState));
     };
 
-    const userRole = currentUser?.role || 'employee';
+    const rawRole = (currentUser?.role || 'employee').toLowerCase();
+    const userRole = ['superadmin', 'owner'].includes(rawRole) ? 'admin' : rawRole;
     const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null;
     const isJuguetesTenant = BRANDING.isJuguetes || activeOrgId === '324fd41f-b8af-4aef-9ea6-2f954350775a' || isSanJudasUserEmail(currentUser?.email) || (typeof window !== 'undefined' && window.location.hostname.includes('sanjudas'));
     const isBrandedTenant = BRANDING.isModaMiel || isJuguetesTenant || BRANDING.isLosChunches || BRANDING.isCombosCafe;
     const isPosPage = location.pathname === '/pos' || location.pathname.startsWith('/pos');
     const canShowOnlineStore = !isJuguetesTenant && (activeOrgId ? tenantHasFeature(activeOrgId, 'onlineStoreModule') : false);
     const canShowAiModules = tenantHasFeature(activeOrgId, 'aiModules');
-    const canShowKds = tenantHasFeature(activeOrgId, 'kdsModule');
+    const canShowKds = tenantHasFeature(activeOrgId, 'kdsModule') || BRANDING.isCombosCafe;
 
     const sections = [
         {

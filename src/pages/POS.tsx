@@ -25,7 +25,7 @@ import { tenantHasFeature } from '@/config/tenantFeatures'
 import { sanitizeHTML } from '@/utils/sanitize'
 import { playCashRegisterSound } from '@/utils/audioAlerts'
 import { PlusCircle, Search, Printer, DollarSign, LayoutGrid, AlertTriangle, Share2, Plus, Edit2, X, User, Users, Save, Loader2, SlidersHorizontal, ShoppingBag, ChevronUp, ChevronDown, RotateCcw, ArrowLeftRight, CreditCard, Pencil } from 'lucide-react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useTerminalSession } from '@/hooks/useTerminalSession'
 import { TerminalLockModal } from '@/components/pos/TerminalLockModal'
 import TicketEditModal, { EditableSaleRecord } from '@/components/pos/TicketEditModal'
@@ -103,7 +103,9 @@ export default function POS() {
   const [lastCompletedSaleRecord, setLastCompletedSaleRecord] = useState<EditableSaleRecord | null>(null)
   const [editingTicketSale, setEditingTicketSale] = useState<EditableSaleRecord | null>(null)
   const [loadingLastTicket, setLoadingLastTicket] = useState(false)
+  const navigate = useNavigate()
   const canEditPrintedTickets = isAdminOrManagement(currentUser?.role)
+  const hasKds = tenantHasFeature(currentUser?.organizationId || organizationSettings?.id || null, 'kdsModule') || BRANDING.isCombosCafe
 
   const [searchTerm, setSearchTerm] = useState('')
   const [showManualItemModal, setShowManualItemModal] = useState(false)
@@ -775,9 +777,8 @@ export default function POS() {
   const handleCreatePendingOrder = async () => {
     if (items.length === 0 || !currentUser) return
 
-    // 🔒 RESTRICCIÓN DE SEGURIDAD: Solo Admin y Gerencia pueden crear pedidos sin cobrar
-    const userRole = (currentUser?.role || '').toLowerCase()
-    const isAuthorized = userRole === 'admin' || userRole === 'manager' || userRole === 'supervisor' || userRole === 'gerente'
+    // 🔒 En retail normal solo Admin/Gerencia crea apartados sin cobrar; en F&B/KDS cualquier operador puede enviar pedidos a cocina
+    const isAuthorized = hasKds || isAdminOrManagement(currentUser?.role) || (currentUser?.role || '').toLowerCase() === 'supervisor'
     
     if (!isAuthorized) {
       alert('🔒 Acceso Restringido:\nLa creación de pedidos y apartados sin cobrar está reservada únicamente para Gerencia y Administradores.')
@@ -786,7 +787,7 @@ export default function POS() {
 
     const clientInfo = selectedClient 
       ? `${selectedClient.name} ${selectedClient.phone ? `(Tel: ${selectedClient.phone})` : ''}`
-      : prompt('Nombre / Datos del cliente para guardar este pedido/apartado:')
+      : prompt(hasKds ? 'Nombre del cliente / Pasillo o referencia para Cocina:' : 'Nombre / Datos del cliente para guardar este pedido/apartado:')
 
     if (!clientInfo || !clientInfo.trim()) return
 
@@ -858,7 +859,11 @@ export default function POS() {
       clearDraftForTicket(tableNumber)
       setSelectedClient(null)
 
-      alert(`✅ Pedido/Apartado #${(orderId || '').slice(0, 8).toUpperCase()} creado por ${currentUser.username || 'Gerencia'} y registrado en Auditoría. Stock reservado.`)
+      alert(
+        hasKds
+          ? `🍳 Pedido #${(orderId || '').slice(0, 8).toUpperCase()} enviado a Cocina (KDS) correctamente.`
+          : `✅ Pedido/Apartado #${(orderId || '').slice(0, 8).toUpperCase()} creado por ${currentUser.username || 'Gerencia'} y registrado en Auditoría. Stock reservado.`
+      )
       const updatedList = await supabaseService.getActiveOrders()
       setActiveOrdersList(updatedList || [])
     } catch (err: any) {
@@ -1892,23 +1897,35 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                     onClick={handleCreatePendingOrder}
                     disabled={currentTotal === 0}
                     className="py-2.5 bg-amber-400 hover:bg-amber-500 active:scale-[0.98] text-slate-950 font-black rounded-xl flex items-center justify-center gap-1 border border-amber-300 shadow-xs transition-all disabled:opacity-40 uppercase text-[11px] tracking-wide cursor-pointer"
+                    title={hasKds ? 'Enviar pedido a Cocina (KDS)' : 'Guardar como apartado pendiente'}
                   >
                     <ShoppingBag size={15} />
-                    <span>Apartado</span>
+                    <span>{hasKds ? 'Pedido' : 'Apartado'}</span>
                   </button>
                 </div>
 
-                {/* Fila Auxiliar: Pre-cuenta y Reimpresión rápida */}
+                {/* Fila Auxiliar: Pre-cuenta (o acceso directo a Cocina en F&B) y Reimpresión rápida */}
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handlePrintAccount(tableNumber)}
-                    disabled={currentTotal === 0}
-                    className="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl flex items-center justify-center gap-1.5 border border-slate-300 text-xs transition-all disabled:opacity-40 cursor-pointer"
-                  >
-                    <Printer size={15} />
-                    <span>Pre-cuenta</span>
-                  </button>
+                  {hasKds ? (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/kitchen')}
+                      className="py-2 bg-[#4A2511] hover:bg-[#361A0B] text-amber-200 font-black rounded-xl flex items-center justify-center gap-1.5 border border-[#C87D1E]/40 text-xs transition-all cursor-pointer"
+                      title="Abrir Monitor de Cocina (KDS)"
+                    >
+                      <span>🍳 Ver Cocina</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handlePrintAccount(tableNumber)}
+                      disabled={currentTotal === 0}
+                      className="py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl flex items-center justify-center gap-1.5 border border-slate-300 text-xs transition-all disabled:opacity-40 cursor-pointer"
+                    >
+                      <Printer size={15} />
+                      <span>Pre-cuenta</span>
+                    </button>
+                  )}
                   {lastSaleTicket ? (
                     <button
                       type="button"
@@ -2119,23 +2136,36 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                       className="py-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-black rounded-xl text-xs uppercase flex items-center justify-center gap-1 shadow-xs disabled:opacity-40"
                     >
                       <ShoppingBag size={15} />
-                      <span>Apartado</span>
+                      <span>{hasKds ? 'Pedido' : 'Apartado'}</span>
                     </button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowMobileCartDrawer(false)
-                        handlePrintAccount(tableNumber)
-                      }}
-                      disabled={currentTotal === 0}
-                      className="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-300 disabled:opacity-40"
-                    >
-                      <Printer size={16} />
-                      <span>Pre-cuenta</span>
-                    </button>
+                    {hasKds ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMobileCartDrawer(false)
+                          navigate('/kitchen')
+                        }}
+                        className="py-2.5 bg-[#4A2511] hover:bg-[#361A0B] text-amber-200 font-black rounded-xl text-xs flex items-center justify-center gap-1.5 border border-[#C87D1E]/40"
+                      >
+                        <span>🍳 Ver Cocina</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowMobileCartDrawer(false)
+                          handlePrintAccount(tableNumber)
+                        }}
+                        disabled={currentTotal === 0}
+                        className="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-300 disabled:opacity-40"
+                      >
+                        <Printer size={16} />
+                        <span>Pre-cuenta</span>
+                      </button>
+                    )}
 
                     {lastSaleTicket ? (
                       <button

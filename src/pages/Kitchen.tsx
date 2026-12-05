@@ -21,6 +21,7 @@ import { supabase } from '@/config/supabase'
 import supabaseService from '@/services/supabaseService'
 import printService from '@/services/printService'
 import { tenantHasFeature } from '@/config/tenantFeatures'
+import { BRANDING } from '@/config/branding'
 import { Order } from '@/types/index'
 
 type KdsStatus = 'pending_surtir' | 'pending' | 'preparing' | 'ready' | 'entregado'
@@ -70,7 +71,7 @@ function playNewOrderChime() {
 export default function Kitchen() {
   const { currentUser, organizationSettings } = useAppStore()
   const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null
-  const hasKds = tenantHasFeature(activeOrgId, 'kdsModule')
+  const hasKds = tenantHasFeature(activeOrgId, 'kdsModule') || BRANDING.isCombosCafe
 
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
