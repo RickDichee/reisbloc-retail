@@ -22,7 +22,8 @@ import {
     Bot,
     TrendingUp,
     Building2,
-    ChefHat
+    ChefHat,
+    UtensilsCrossed
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePlanLimits } from '@/hooks/usePlanLimits';
@@ -61,6 +62,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     const canShowOnlineStore = !isJuguetesTenant && (activeOrgId ? tenantHasFeature(activeOrgId, 'onlineStoreModule') : false);
     const canShowAiModules = tenantHasFeature(activeOrgId, 'aiModules');
     const canShowKds = tenantHasFeature(activeOrgId, 'kdsModule') || BRANDING.isCombosCafe;
+    const canShowRecipes = tenantHasFeature(activeOrgId, 'recipesModule') || BRANDING.isCombosCafe;
 
     const sections = [
         {
@@ -78,6 +80,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
             roles: ['admin', 'manager', 'supervisor', 'cashier'],
             items: [
                 { label: 'Inventario', desc: 'Stock y códigos de barra', icon: Package, path: '/inventory', color: 'bg-blue-50 text-blue-600 border-blue-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
+                { label: 'Recetas e Insumos', desc: 'Materia prima y costos', icon: UtensilsCrossed, path: '/recipes', color: 'bg-amber-50 text-amber-700 border-amber-200', roles: ['admin', 'manager', 'supervisor'] },
                 { label: 'Compras', desc: 'Entradas y proveedores', icon: Coins, path: '/purchases', color: 'bg-orange-50 text-orange-600 border-orange-200', roles: ['admin', 'manager'] }
             ]
         },
@@ -113,6 +116,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
         const visibleItems = sec.items.filter(item => {
             if (item.path === '/ecommerce' && !canShowOnlineStore) return false;
             if (item.path === '/kitchen') return canShowKds;
+            if (item.path === '/recipes') return canShowRecipes;
             if ((item.path === '/marketing' || item.path === '/agent' || item.path === '/analytics') && !canShowAiModules) return false;
             if (item.path === '/admin' || item.path === '/settings') return true;
             const favSidebar = organizationSettings?.favorites?.sidebar || ['/pos', '/inventory', '/clients', '/reports', '/purchases', '/closing'];

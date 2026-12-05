@@ -22,6 +22,7 @@ export type TenantFeature =
   | 'kdsModule'
   | 'agentOrdering'
   | 'modifiersModule'
+  | 'recipesModule'
 
 const TENANT_FEATURES: Record<string, Record<string, boolean>> = {
   [MODA_MIEL_ORG_ID]: {
@@ -71,7 +72,8 @@ const TENANT_FEATURES: Record<string, Record<string, boolean>> = {
     ticketPriceAdjustment: true,
     kdsModule: true,
     agentOrdering: true,
-    modifiersModule: true
+    modifiersModule: true,
+    recipesModule: true
   }
 }
 

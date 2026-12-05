@@ -39,6 +39,7 @@ const LosChunchesBrandPage = lazy(() => import('@/pages/LosChunchesBrandPage'))
 const JuguetesBrandPage = lazy(() => import('@/pages/JuguetesBrandPage'))
 const CombosCafeBrandPage = lazy(() => import('@/pages/CombosCafeBrandPage'))
 const Kitchen = lazy(() => import('@/pages/Kitchen'))
+const Recipes = lazy(() => import('@/pages/Recipes'))
 const Pricing = lazy(() => import('@/pages/Pricing'))
 const Branches = lazy(() => import('@/pages/Branches'))
 const Schedules = lazy(() => import('@/pages/Schedules'))
@@ -150,6 +151,7 @@ function AppLayout() {
           {/* 🛒 Operación del POS Retail y KDS */}
           <Route path="/pos" element={<POS />} />
           <Route path="/kitchen" element={<Kitchen />} />
+          <Route path="/recipes" element={<Recipes />} />
 
           {/* ⚙️ Administración */}
           <Route path="/admin" element={<Admin />} />
