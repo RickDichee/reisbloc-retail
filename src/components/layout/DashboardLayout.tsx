@@ -62,7 +62,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     const canShowOnlineStore = !isJuguetesTenant && (activeOrgId ? tenantHasFeature(activeOrgId, 'onlineStoreModule') : false);
     const canShowAiModules = tenantHasFeature(activeOrgId, 'aiModules');
     const canShowKds = tenantHasFeature(activeOrgId, 'kdsModule') || BRANDING.isCombosCafe;
-    const canShowRecipes = tenantHasFeature(activeOrgId, 'recipesModule') || BRANDING.isCombosCafe;
+    const canShowRecipes = tenantHasFeature(activeOrgId, 'recipesModule');
 
     const sections = [
         {

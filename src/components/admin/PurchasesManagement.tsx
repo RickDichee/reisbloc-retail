@@ -13,9 +13,13 @@ import supabaseService from '@/services/supabaseService'
 import logger from '@/utils/logger'
 import { useAppStore } from '@/store/appStore'
 import { Supplier, PurchaseOrder } from '@/types'
+import { tenantHasFeature } from '@/config/tenantFeatures'
+import GeneralPurchasesComparison from '@/components/purchases/GeneralPurchasesComparison'
 
 export default function PurchasesManagement() {
-  useAppStore()
+  const { currentUser, organizationSettings } = useAppStore()
+  const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null
+  const hasGeneralPurchases = tenantHasFeature(activeOrgId, 'generalPurchases')
   const [activeView, setActiveView] = useState<'orders' | 'providers'>('orders')
   const [loading, setLoading] = useState(true)
   const [orders, setOrders] = useState<PurchaseOrder[]>([])
@@ -119,6 +123,30 @@ export default function PurchasesManagement() {
     }
   }
 
+  if (hasGeneralPurchases && activeView === 'orders') {
+    return (
+      <div className="space-y-6 animate-fadeIn">
+        <div className="flex justify-end">
+          <div className="bg-slate-100 p-1 rounded-xl flex border border-slate-200">
+            <button
+              onClick={() => setActiveView('orders')}
+              className="px-5 py-2 rounded-lg text-sm font-black transition-all bg-white text-slate-900 shadow-sm"
+            >
+              Compras y Cotejo
+            </button>
+            <button
+              onClick={() => setActiveView('providers')}
+              className="px-5 py-2 rounded-lg text-sm font-black transition-all text-slate-500 hover:text-slate-700"
+            >
+              Proveedores
+            </button>
+          </div>
+        </div>
+        <GeneralPurchasesComparison />
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* Header & Actions */}
@@ -133,7 +161,7 @@ export default function PurchasesManagement() {
               onClick={() => setActiveView('orders')}
               className={`px-6 py-2 rounded-lg text-sm font-black transition-all ${activeView === 'orders' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              Órdenes
+              {hasGeneralPurchases ? 'Compras y Cotejo' : 'Órdenes'}
             </button>
             <button
               onClick={() => setActiveView('providers')}

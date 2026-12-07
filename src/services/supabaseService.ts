@@ -2132,19 +2132,24 @@ class SupabaseService {
         this.getCurrentOrgId()
       )
       .is('deleted_at', null)
+      .order('date', { ascending: false })
       .order('created_at', { ascending: false })
 
       if (error) throw error
-      return (data || []).map((o: any) => ({
-        ...o,
-        supplier: o.supplier ? {
-          ...o.supplier,
-          contactName: o.supplier.contact_name,
-          taxId: o.supplier.tax_id
-        } : null,
-        date: new Date(o.date),
-        createdAt: new Date(o.created_at)
-      }))
+      return (data || []).map((o: any) => {
+        const rawDate = typeof o.date === 'string' ? o.date.slice(0, 10) : new Date(o.created_at).toLocaleDateString('en-CA')
+        return {
+          ...o,
+          dateRaw: rawDate,
+          supplier: o.supplier ? {
+            ...o.supplier,
+            contactName: o.supplier.contact_name,
+            taxId: o.supplier.tax_id
+          } : null,
+          date: /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? new Date(`${rawDate}T12:00:00`) : new Date(o.date),
+          createdAt: new Date(o.created_at)
+        }
+      })
     } catch (error) {
       logger.error('supabase', 'Error getting purchase orders', error as any)
       return []
@@ -2207,43 +2212,103 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
     }
   }
 
-  async createPurchaseOrder(order: any, items: any[]): Promise<void> {
+  async createPurchaseOrder(order: any, items: any[] = []): Promise<any> {
     try {
       const orgId = this.getCurrentOrgId()
+      if (!orgId) throw new Error('No Organization ID')
+      const totalAmount = Number(order.total ?? 0)
+      const payload = {
+        organization_id: orgId,
+        supplier_id: order.supplierId || order.supplier_id || null,
+        folio: order.folio ? String(order.folio).trim() : null,
+        date: order.date ? String(order.date).slice(0, 10) : new Date().toLocaleDateString('en-CA'),
+        subtotal: Number(order.subtotal ?? totalAmount),
+        tax: Number(order.tax ?? 0),
+        total: totalAmount,
+        status: order.status || 'received',
+        notes: order.notes ? String(order.notes).trim() : null
+      }
+
       const { data: po, error: poError } = await supabase
         .from('purchase_orders')
-        .insert([{
-          ...order,
-          supplier_id: order.supplierId,
-          organization_id: orgId
-        }])
-        .select('id')
+        .insert([payload])
+        .select('*')
         .single()
 
       if (poError) throw poError
 
-      const itemsPayload = items.map(item => ({
-        purchase_order_id: po.id,
-        product_id: item.productId,
-        quantity: item.quantity,
-        unit_price: item.unitPrice,
-        total: item.total
-      }))
+      if (Array.isArray(items) && items.length > 0) {
+        const itemsPayload = items.map(item => ({
+          purchase_order_id: po.id,
+          product_id: item.productId,
+          quantity: item.quantity,
+          unit_price: item.unitPrice,
+          total: item.total
+        }))
 
-      const { error: itemsError } = await supabase.from('purchase_order_items').insert(itemsPayload)
-      if (itemsError) throw itemsError
+        const { error: itemsError } = await supabase.from('purchase_order_items').insert(itemsPayload)
+        if (itemsError) throw itemsError
+      }
+      return po
     } catch (error) {
       logger.error('supabase', 'Error creating purchase order', error as any)
       throw error
     }
   }
 
+  async updatePurchaseOrder(id: string, updates: {
+    supplierId?: string | null
+    folio?: string | null
+    date?: string
+    subtotal?: number
+    tax?: number
+    total?: number
+    status?: string
+    notes?: string | null
+  }): Promise<any> {
+    try {
+      const orgId = this.getCurrentOrgId()
+      const payload: Record<string, any> = {
+        updated_at: new Date().toISOString()
+      }
+      if ('supplierId' in updates) payload.supplier_id = updates.supplierId || null
+      if ('folio' in updates) payload.folio = updates.folio ? String(updates.folio).trim() : null
+      if ('date' in updates && updates.date) payload.date = String(updates.date).slice(0, 10)
+      if ('total' in updates && updates.total !== undefined) {
+        const totalAmount = Number(updates.total)
+        payload.total = totalAmount
+        payload.subtotal = updates.subtotal !== undefined ? Number(updates.subtotal) : totalAmount
+      } else if ('subtotal' in updates && updates.subtotal !== undefined) {
+        payload.subtotal = Number(updates.subtotal)
+      }
+      if ('tax' in updates && updates.tax !== undefined) payload.tax = Number(updates.tax)
+      if ('status' in updates && updates.status) payload.status = updates.status
+      if ('notes' in updates) payload.notes = updates.notes ? String(updates.notes).trim() : null
+
+      const { data, error } = await withOrg(
+        supabase.from('purchase_orders').update(payload).eq('id', id),
+        orgId
+      )
+        .select('*')
+        .single()
+
+      if (error) throw error
+      return data
+    } catch (error) {
+      logger.error('supabase', 'Error updating purchase order', error as any)
+      throw error
+    }
+  }
+
   async deletePurchaseOrder(id: string): Promise<void> {
     try {
-      const { error } = await supabase
-        .from('purchase_orders')
-        .update({ deleted_at: new Date().toISOString() })
-        .eq('id', id)
+      const { error } = await withOrg(
+        supabase
+          .from('purchase_orders')
+          .update({ deleted_at: new Date().toISOString() })
+          .eq('id', id),
+        this.getCurrentOrgId()
+      )
       if (error) throw error
     } catch (error) {
       logger.error('supabase', 'Error deleting purchase order', error as any)

@@ -42,6 +42,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout'
 import { useTokens } from '@/hooks/useTokens'
 import { usePlanLimits } from '@/hooks/usePlanLimits'
 import SalesHistoryTab from '@/components/reports/SalesHistoryTab'
+import GeneralPurchasesComparison from '@/components/purchases/GeneralPurchasesComparison'
 import { tenantHasFeature } from '@/config/tenantFeatures'
 
 type ReportTab = 'sales' | 'tickets' | 'inventory' | 'employees' | 'goals' | 'purchases' | 'tokens'
@@ -54,6 +55,7 @@ export default function Reports() {
   const canViewEmployeeMetrics = permissions.canViewEmployeeMetrics || currentUser?.role === 'admin' || currentUser?.role === 'supervisor'
   const isReadOnly = permissions.isReadOnly
   const canUseAiFeatures = tenantHasFeature(currentUser?.organizationId || null, 'aiModules')
+  const hasGeneralPurchases = tenantHasFeature(currentUser?.organizationId || null, 'generalPurchases')
 
   const [activeTab, setActiveTab] = useState<ReportTab>('sales')
   const [loading, setLoading] = useState(false)
@@ -243,7 +245,7 @@ export default function Reports() {
             { id: 'inventory' as const, label: '📦 Inventario', enabled: true },
             { id: 'employees' as const, label: '👥 Empleados', enabled: canViewEmployeeMetrics },
             { id: 'goals' as const, label: '🎯 Metas', enabled: true },
-            { id: 'purchases' as const, label: '🛍️ Compras', enabled: true },
+            { id: 'purchases' as const, label: hasGeneralPurchases ? '🛍️ Compras vs Ventas' : '🛍️ Compras', enabled: true },
             { id: 'tokens' as const, label: '⚡ Tokens', enabled: canUseAiFeatures },
           ]
             .filter(t => t.enabled)
@@ -501,16 +503,20 @@ export default function Reports() {
 
         {/* Purchases Report */}
         {activeTab === 'purchases' && (
-          <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center py-24 text-center">
-            <div className="p-6 bg-white rounded-full mb-6 shadow-sm border border-slate-100">
-              <ShoppingBag size={48} className="text-slate-300" />
+          hasGeneralPurchases ? (
+            <GeneralPurchasesComparison externalDateRange={dateRange} readOnly={isReadOnly} />
+          ) : (
+            <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center py-24 text-center">
+              <div className="p-6 bg-white rounded-full mb-6 shadow-sm border border-slate-100">
+                <ShoppingBag size={48} className="text-slate-300" />
+              </div>
+              <h3 className="text-2xl font-black text-slate-900 uppercase">Módulo de Compras</h3>
+              <p className="text-slate-400 max-w-md mt-2 font-medium">
+                Próximamente podrás gestionar proveedores, órdenes de compra y costos detallados aquí.
+              </p>
+              <span className="mt-6 px-4 py-1.5 bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-black uppercase tracking-widest border border-emerald-200">En Desarrollo</span>
             </div>
-            <h3 className="text-2xl font-black text-slate-900 uppercase">Módulo de Compras</h3>
-            <p className="text-slate-400 max-w-md mt-2 font-medium">
-              Próximamente podrás gestionar proveedores, órdenes de compra y costos detallados aquí.
-            </p>
-            <span className="mt-6 px-4 py-1.5 bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-black uppercase tracking-widest border border-emerald-200">En Desarrollo</span>
-        </div>
+          )
         )}
 
         {/* Tokens Report */}
