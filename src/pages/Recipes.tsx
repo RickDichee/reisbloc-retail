@@ -19,7 +19,6 @@ import { useAppStore } from '@/store/appStore'
 import { supabase } from '@/config/supabase'
 import supabaseService from '@/services/supabaseService'
 import { tenantHasFeature } from '@/config/tenantFeatures'
-import { BRANDING } from '@/config/branding'
 import { isAdminOrManagement } from '@/config/roles'
 import { Product } from '@/types/index'
 
@@ -45,7 +44,7 @@ interface RecipeItemRow {
 export default function Recipes() {
   const { currentUser, organizationSettings } = useAppStore()
   const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null
-  const hasRecipes = tenantHasFeature(activeOrgId, 'recipesModule') || BRANDING.isCombosCafe
+  const hasRecipes = tenantHasFeature(activeOrgId, 'recipesModule')
   const canEdit = isAdminOrManagement(currentUser?.role)
 
   const [tab, setTab] = useState<'ingredients' | 'recipes'>('recipes')

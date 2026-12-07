@@ -30,7 +30,7 @@ El proyecto opera bajo una **única base de código compartida** para múltiples
 | **Moda Miel MX** | `1b498fa6-aca5-428c-9bdd-01e6fea30316` | `modamielmx.reisbloc.com` | `#D4386C` (Rose Berry) | `packLabel: true`, `onlineStoreModule: true`, `wholesaleModule: true`, `aiModules: false`, `cardTerminal: false` |
 | **Los Chunches de Cons** | `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d` | `loschunchesdecons.com`<br>`www.loschunchesdecons.com`<br>`loschunchesdecons.reisbloc.com` | `#C83E74` (Berry Rose) | `unitCost: true`, `webReference: true`, `onlineStoreModule: true`, `cardTerminal: true`, `aiModules: false` |
 | **Juguetes San Judas Tadeo** | `324fd41f-b8af-4aef-9ea6-2f954350775a` | `sanjudastadeo.reisbloc.com` | `#C8323E` (Carmesí Suave) | Retail estándar aislado: todas las flags en `false` |
-| **Combos + Café** | `c0b05caf-e000-4a11-9000-202612050001` | `comboscafe.reisbloc.com`<br>`/comboscafe` | `#4A2511` (Espresso) | `kdsModule: true`, `agentOrdering: true`, `modifiersModule: true`, `onlineStoreModule: true`, `aiModules: true`, `unitCost: true`, `ticketPriceAdjustment: true` |
+| **Combos + Café** | `c0b05caf-e000-4a11-9000-202612050001` | `comboscafe.reisbloc.com`<br>`/comboscafe` | `#4A2511` (Espresso) | `kdsModule: true`, `agentOrdering: true`, `modifiersModule: true`, `onlineStoreModule: true`, `aiModules: true`, `unitCost: true`, `ticketPriceAdjustment: true`, `recipesModule: false`, `generalPurchases: true` |
 | **Reisbloc Store (Default)** | *Global / Base* | `store.reisbloc.com` | `#0D9488` (Teal) / `#1F293B` | Base SaaS estándar |
 
 ### Detección y Tematización

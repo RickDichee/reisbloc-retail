@@ -51,7 +51,8 @@ export default function ProductModal({
     onSuccess
 }: ProductModalProps) {
     const { currentUser, organizationSettings } = useAppStore()
-    const isAdminOrManager = currentUser?.role === 'admin' || currentUser?.role === 'manager'
+    const normalizedRole = (currentUser?.role || '').toLowerCase()
+    const isAdminOrManager = ['admin', 'superadmin', 'owner', 'manager'].includes(normalizedRole)
     const parsedDesc = parseProductDescription(product?.description || '')
     const initialPackPrice = Number(parsedDesc.packPrice || product?.price || 0)
     // Usar el valor real configurado en el producto (sin inventar 10 ni 12)
@@ -76,7 +77,7 @@ export default function ProductModal({
         packQty: initialPackQty,
         unitCost: (product as any)?.unitCost !== null && (product as any)?.unitCost !== undefined ? Number((product as any).unitCost) : undefined,
     })
-    const isAdminOnly = currentUser?.role === 'admin'
+    const isAdminOnly = ['admin', 'superadmin', 'owner'].includes(normalizedRole)
     const showCostFields = tenantHasFeature(currentUser?.organizationId as any, 'unitCost') && isAdminOnly
     const [loading, setLoading] = useState(false)
     const [showPricingOptions, setShowPricingOptions] = useState<boolean>(() => !!(product?.wholesalePrice || product?.wholesaleMinQty))

@@ -19,8 +19,9 @@ export default function Inventory() {
   const { isModaMiel, isLosChunches, isJuguetes } = useTenantTheme()
   const isBrandedTenant = isModaMiel || isLosChunches || isJuguetes
   const { hasAnyRole } = usePermissions()
-  const isAdminOrManager = currentUser?.role === 'admin' || currentUser?.role === 'manager'
-  const isAdmin = currentUser?.role === 'admin'
+  const normalizedRole = (currentUser?.role || '').toLowerCase()
+  const isAdminOrManager = ['admin', 'superadmin', 'owner', 'manager'].includes(normalizedRole)
+  const isAdmin = ['admin', 'superadmin', 'owner'].includes(normalizedRole)
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [filterLowStock, setFilterLowStock] = useState(false)
