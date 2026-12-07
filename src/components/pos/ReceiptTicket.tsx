@@ -126,6 +126,8 @@ export default function ReceiptTicket({
     ? '(442) 600-3500'
     : isLosChunchesTenant
     ? '(443) 124-4490'
+    : isCombosCafeTenant
+    ? '+52 1 445 195 1630'
     : ''
   const rawTicketPhone = phone || organizationSettings?.ticketPhone || defaultPhone
   const ticketPhone = rawTicketPhone.toLowerCase().includes('por configurar') ? defaultPhone : rawTicketPhone
@@ -160,6 +162,12 @@ export default function ReceiptTicket({
     }
     if (isModaMielTenant) {
       return candidate || '/images/moda-miel-mx-logo.jpeg'
+    }
+    if (isCombosCafeTenant) {
+      if (candidate && !candidate.includes('sanjudas') && !candidate.includes('chunches') && !candidate.includes('moda-miel')) {
+        return candidate
+      }
+      return '/images/combos-cafe/logo.jpeg'
     }
     return candidate || resolvedTheme.ticketLogoUrl || BRANDING.ticketLogoUrl || BRANDING.logoUrl
   })()
@@ -297,13 +305,15 @@ export default function ReceiptTicket({
             src={resolvedTicketLogo}
             alt={ticketBusinessName}
             style={{
-              width: (isJuguetesTenant || isLosChunchesTenant) ? (is80mm ? '56mm' : '38mm') : (is80mm ? '44mm' : '30mm'),
+              width: (isJuguetesTenant || isLosChunchesTenant) ? (is80mm ? '56mm' : '38mm') : isCombosCafeTenant ? (is80mm ? '42mm' : '28mm') : (is80mm ? '44mm' : '30mm'),
               maxWidth: '90%',
-              height: 'auto',
+              height: isCombosCafeTenant ? (is80mm ? '42mm' : '28mm') : 'auto',
               maxHeight: (isJuguetesTenant || isLosChunchesTenant) ? (is80mm ? '58mm' : '40mm') : (is80mm ? '44mm' : '30mm'),
               marginBottom: '4px',
-              borderRadius: isJuguetesTenant ? '0px' : isLosChunchesTenant ? '50%' : '6px',
-              objectFit: 'contain',
+              borderRadius: isJuguetesTenant ? '0px' : (isLosChunchesTenant || isCombosCafeTenant) ? '50%' : '6px',
+              border: isCombosCafeTenant ? '1.5px solid #000' : undefined,
+              filter: isCombosCafeTenant ? 'contrast(1.3) grayscale(100%)' : undefined,
+              objectFit: isCombosCafeTenant ? 'cover' : 'contain',
               display: 'block',
               margin: '0 auto 4px auto'
             }}
@@ -312,6 +322,22 @@ export default function ReceiptTicket({
         <div style={{ fontWeight: 900, fontSize: is80mm ? '14px' : '11.5px', textTransform: 'uppercase', letterSpacing: '0.2px', color: '#000', wordBreak: 'break-word' }}>
           {ticketBusinessName}
         </div>
+        {isCombosCafeTenant && (
+          <div style={{
+            display: 'inline-block',
+            marginTop: '3px',
+            marginBottom: '2px',
+            padding: '1.5px 6px',
+            border: '1.5px solid #000',
+            borderRadius: '3px',
+            fontSize: is80mm ? '9.5px' : '8px',
+            fontWeight: 900,
+            letterSpacing: '0.4px',
+            textTransform: 'uppercase'
+          }}>
+            ☕ TICKET DE CONSUMO · 80MM
+          </div>
+        )}
         {resolvedTheme.tagline && (
           <div style={{ fontSize: is80mm ? '9.5px' : '8px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#111', marginTop: '1px' }}>
             ★ {resolvedTheme.tagline} ★
@@ -382,6 +408,11 @@ export default function ReceiptTicket({
                   {sku && (
                     <div style={{ fontSize: is80mm ? '9px' : '8px', fontWeight: 800, color: '#333', letterSpacing: '0.2px', marginTop: '1px' }}>
                       SKU: {sku}
+                    </div>
+                  )}
+                  {item.notes && (
+                    <div style={{ fontSize: is80mm ? '9.5px' : '8px', fontWeight: 800, color: '#000', marginTop: '1px', fontStyle: 'italic' }}>
+                      NOTA: {item.notes}
                     </div>
                   )}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: is80mm ? '10px' : '8.5px', color: '#000', marginTop: '1px' }}>
@@ -495,6 +526,53 @@ export default function ReceiptTicket({
             </div>
           )}
         </div>
+
+        {/* 📱 CÓDIGO QR MENÚ DIGITAL (Combos + Café) */}
+        {isCombosCafeTenant && (
+          <div style={{
+            marginTop: '6px',
+            paddingTop: '4px',
+            borderTop: '1.5px dashed #000',
+            width: '100%',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxSizing: 'border-box'
+          }}>
+            <div style={{
+              fontSize: is80mm ? '10px' : '8.5px',
+              fontWeight: 900,
+              textTransform: 'uppercase',
+              letterSpacing: '0.3px',
+              marginBottom: '2px',
+              color: '#000'
+            }}>
+              ☕ ESCANEA Y PIDE EN LÍNEA
+            </div>
+            <img
+              src="/images/combos-cafe/qr-comboscafe.png"
+              alt="QR Menú Combos + Café"
+              style={{
+                width: is80mm ? '28mm' : '23mm',
+                height: is80mm ? '28mm' : '23mm',
+                maxWidth: '70%',
+                objectFit: 'contain',
+                display: 'block',
+                margin: '2px auto'
+              }}
+            />
+            <div style={{
+              fontSize: is80mm ? '8.5px' : '7.5px',
+              fontWeight: 900,
+              letterSpacing: '0.2px',
+              color: '#000'
+            }}>
+              comboscafe.reisbloc.com
+            </div>
+          </div>
+        )}
 
         {/* 📱 CÓDIGO QR TIKTOK (Los Chunches de Cons) */}
         {resolvedTheme.ticketQrUrl && (
