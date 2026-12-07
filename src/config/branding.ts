@@ -215,6 +215,18 @@ export const checkIsJuguetes = (hostname?: string, search?: string, hash?: strin
 // ---------------------------------------------------------------------------
 // DETECCIÓN: Combos + Café (Dark Kitchen & Plaza Texticuitzeo Local #26)
 // ---------------------------------------------------------------------------
+export const isCombosCafeUserEmail = (email?: string | null): boolean => {
+  if (!email) return false
+  const e = email.toLowerCase().trim()
+  return (
+    e === 'karmenvela30@gmail.com' ||
+    e === 'fsantana.pimienta@gmail.com' ||
+    e === 'manuel.gonzalez250725@gmail.com' ||
+    e.includes('comboscafe') ||
+    e.includes('combos-cafe')
+  )
+}
+
 export const checkIsCombosCafe = (hostname?: string, search?: string, hash?: string, orgSlug?: string): boolean => {
   const host = (hostname !== undefined ? hostname : (typeof window !== 'undefined' ? window.location.hostname : '')).toLowerCase()
   if (host.includes('comboscafe') || host.includes('combos-cafe')) {

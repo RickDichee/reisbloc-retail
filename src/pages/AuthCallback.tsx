@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/config/supabase'
 import { logSuccessfulLogin } from '@/services/authService'
 import { ShieldCheck, AlertCircle } from 'lucide-react'
-import { checkIsModaMiel, checkIsLosChunches, checkIsJuguetes, isSanJudasUserEmail } from '@/config/branding'
+import { checkIsModaMiel, checkIsLosChunches, checkIsJuguetes, checkIsCombosCafe, isSanJudasUserEmail, isCombosCafeUserEmail } from '@/config/branding'
 import supabaseService from '@/services/supabaseService'
 import { useAppStore } from '@/store/appStore'
 import { User } from '@/types'
@@ -154,13 +154,16 @@ export function AuthCallback() {
           userEmail.includes('lu.velazquez') || userEmail.includes('modamiel')
         const isLC = checkIsLosChunches(window.location.hostname, window.location.search, window.location.hash) ||
           userEmail.includes('loschunchesdecons') || userEmail.includes('chunches')
+        const isCC = isCombosCafeUserEmail(userEmail) ||
+          checkIsCombosCafe(window.location.hostname, window.location.search, window.location.hash)
         const isJG = isSanJudas
 
-        const hostnameToPass = isMM ? 'modamiel' : isJG ? 'sanjudastadeo' : (isLC ? 'loschunches' : window.location.hostname)
+        const hostnameToPass = isMM ? 'modamiel' : isJG ? 'sanjudastadeo' : isCC ? 'comboscafe' : (isLC ? 'loschunches' : window.location.hostname)
 
         const mmDefaultOrgId = '1b498fa6-aca5-428c-9bdd-01e6fea30316'
         const lcDefaultOrgId = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'
         const jgDefaultOrgId = '324fd41f-b8af-4aef-9ea6-2f954350775a'
+        const ccDefaultOrgId = 'c0b05caf-e000-4a11-9000-202612050001'
         const mgmtOrgId = '8fdd0efd-544a-4624-80a3-a6c26054f639'
 
         // 5. Sincronización atómica backend con handle_auth_callback_sync (RPC SECURITY DEFINER)
@@ -277,16 +280,19 @@ export function AuthCallback() {
           const isDanielle = userEmail === 'ramendanielle@gmail.com'
           const isAmerica = userEmail === 'americahernandez9076@gmail.com'
           const isSanJudasEmailAcc = userEmail === 'sanjudastadeojuguetesynovedade@gmail.com'
+          const isCCAdmin = isCombosCafeUserEmail(userEmail)
           const targetOrgId = isRick
             ? mgmtOrgId
             : (isMM || isLu
               ? mmDefaultOrgId
               : (isJG || isDanielle || isAmerica || isSanJudasEmailAcc
                 ? jgDefaultOrgId
-                : (isLC ? lcDefaultOrgId : (existingUser?.organization_id || mgmtOrgId))))
+                : (isCC || isCCAdmin
+                  ? ccDefaultOrgId
+                  : (isLC ? lcDefaultOrgId : (existingUser?.organization_id || mgmtOrgId)))))
 
-          if (isMM || isLu || isRick || isLC || isJG || isDanielle || isAmerica || isSanJudasEmailAcc) {
-            const roleToAssign = (isLu || isRick || isLC || isDanielle || isSanJudasEmailAcc) ? 'admin' : 'cashier'
+          if (isMM || isLu || isRick || isLC || isJG || isDanielle || isAmerica || isSanJudasEmailAcc || isCC || isCCAdmin) {
+            const roleToAssign = (isLu || isRick || isLC || isDanielle || isSanJudasEmailAcc || isCCAdmin) ? 'admin' : 'cashier'
             if (!existingUser) {
               const { data: newUser } = await supabase
                 .from('users')

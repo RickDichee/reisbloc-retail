@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '@/config/supabase'
-import { BRANDING, isSanJudasUserEmail, JUGUETES_THEME } from '@/config/branding'
+import { BRANDING, isSanJudasUserEmail, isCombosCafeUserEmail, JUGUETES_THEME } from '@/config/branding'
 import { ArrowRight } from 'lucide-react'
 import { useAppStore } from '@/store/appStore'
 
@@ -73,12 +73,16 @@ export default function Login() {
       let brandParam = params.get('brand')
       const errParam = params.get('error')
 
-      // 🛡️ HARDENING: Preservar marca San Judas si el email typed es de su equipo o si se detecta en origen
+      // 🛡️ HARDENING: Preservar marca San Judas o Combos + Café en el callback OAuth
       if (!brandParam) {
         if (isSanJudasUserEmail(email)) {
           brandParam = 'sanjudastadeo'
+        } else if (isCombosCafeUserEmail(email) || BRANDING.isCombosCafe) {
+          brandParam = 'comboscafe'
         } else if (typeof document !== 'undefined' && document.referrer && (document.referrer.includes('sanjudastadeo') || document.referrer.includes('juguetes'))) {
           brandParam = 'sanjudastadeo'
+        } else if (typeof document !== 'undefined' && document.referrer && (document.referrer.includes('comboscafe') || document.referrer.includes('combos-cafe'))) {
+          brandParam = 'comboscafe'
         }
       }
 

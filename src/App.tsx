@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { Loader2 } from 'lucide-react'
 import NavBar from '@/components/layout/NavBar'
 import { supabase, forceAuthHeader } from '@/config/supabase'
-import { BRANDING, checkIsModaMiel, checkIsLosChunches, checkIsJuguetes, isSanJudasUserEmail } from '@/config/branding'
+import { BRANDING, checkIsModaMiel, checkIsLosChunches, checkIsJuguetes, checkIsCombosCafe, isSanJudasUserEmail, isCombosCafeUserEmail } from '@/config/branding'
 import { useAppStore } from '@/store/appStore'
 import supabaseService from '@/services/supabaseService'
 import { getStoredToken } from '@/services/jwtService'
@@ -317,9 +317,11 @@ export default function App() {
                   emailClean.includes('lu.velazquez') || emailClean.includes('modamiel')
                 const isLC = checkIsLosChunches(window.location.hostname, window.location.search, window.location.hash) ||
                   emailClean.includes('loschunchesdecons') || emailClean.includes('chunches')
+                const isCC = isCombosCafeUserEmail(emailClean) ||
+                  checkIsCombosCafe(window.location.hostname, window.location.search, window.location.hash)
                 const isJG = isSanJudas
 
-                const hostnameToPass = isMM ? 'modamiel' : isJG ? 'sanjudastadeo' : (isLC ? 'loschunches' : window.location.hostname)
+                const hostnameToPass = isMM ? 'modamiel' : isJG ? 'sanjudastadeo' : isCC ? 'comboscafe' : (isLC ? 'loschunches' : window.location.hostname)
 
                 const { data: rpcData } = await supabase.rpc('handle_auth_callback_sync', {
                   p_auth_uid: session.user.id,
