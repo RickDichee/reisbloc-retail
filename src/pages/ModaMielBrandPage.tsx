@@ -287,9 +287,10 @@ export default function ModaMielBrandPage() {
     // 📦 Registrar en Supabase en segundo plano para notificar a la caja en el POS
     try {
       const org = await supabaseService.getOrganizationBySlug('modamiel')
-      if (org?.id) {
+      const targetOrgId = org?.id || '1b498fa6-aca5-428c-9bdd-01e6fea30316'
+      if (targetOrgId) {
         await supabaseService.createEcommerceOrder({
-          organization_id: org.id,
+          organization_id: targetOrgId,
           customer_name: 'Cliente Web WhatsApp',
           customer_phone: 'Pendiente WhatsApp',
           items: currentCart.map(i => ({
