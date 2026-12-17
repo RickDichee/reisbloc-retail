@@ -3,21 +3,34 @@
 <head>
   <base href="./">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Reisbloc Store: Plataforma SaaS de punto de venta (POS) para comercios, tiendas minoristas, mayoristas y negocios con múltiples cajas o sucursales. Control de ventas, inventario, facturación CFDI 4.0 y terminales Clip." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF7E2" />
+  <meta name="description" content="Soluciones hechas a la medida humana: comercio con datos blindados, agentes de ventas con memoria, educación asistida con IA y oficio electrónico Kintsugi." />
   <link rel="canonical" href="https://reisbloc.com/" />
   <meta name="facebook-domain-verification" content="ynua512za4lt0ftmh7hr6j28t6rdd2" />
 
-  <!-- Open Graph -->
+  <!-- Open Graph / WhatsApp -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Reisbloc Store · Software POS Retail & Comercios a tu Medida" />
-  <meta property="og:description" content="Reisbloc Store es una plataforma SaaS de punto de venta para comercios y tiendas con múltiples cajas o sucursales. Control de ventas, inventario, clientes, empleados y facturación electrónica CFDI 4.0." />
-  <meta property="og:image" content="https://reisbloc.com/images/logo.png" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="alternate icon" href="./favicon.ico" />
-  <link rel="apple-touch-icon" href="./images/logo.png" />
+  <meta property="og:site_name" content="Reisbloc" />
+  <meta property="og:url" content="https://reisbloc.com/" />
+  <meta property="og:title" content="Reisbloc · Tecnología, Comercio, Educación y Oficio" />
+  <meta property="og:description" content="Soluciones hechas a la medida humana: comercio con datos blindados, agentes de ventas con memoria, educación asistida con IA y oficio electrónico Kintsugi." />
+  <meta property="og:image" content="https://reisbloc.com/images/og-reisbloc.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
 
-  <title>Reisbloc Store · Plataforma POS Retail, Boutiques & Comercios</title>
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Reisbloc · Tecnología, Comercio, Educación y Oficio" />
+  <meta name="twitter:description" content="Soluciones hechas a la medida humana: comercio con datos blindados, agentes de ventas con memoria, educación asistida con IA y oficio electrónico Kintsugi." />
+  <meta name="twitter:image" content="https://reisbloc.com/images/og-reisbloc.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=2" />
+  <link rel="alternate icon" href="./favicon.ico?v=2" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
+
+  <title>Reisbloc · Tecnología, Comercio, Educación y Oficio</title>
 
   <!-- Production Precompiled Tailwind CSS -->
   <link rel="stylesheet" href="./tailwind.min.css" />
@@ -25,752 +38,1180 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400..800&display=swap" rel="stylesheet" />
 
   <style>
-    body {
-      font-family: 'Outfit', sans-serif;
-      background-color: #0B0F19;
-      color: #F8FAFC;
+    @keyframes reisblocMarquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
     }
-    .hero-glow {
-      background: radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.15) 0%, rgba(0, 245, 255, 0.05) 35%, rgba(11, 15, 25, 0) 70%);
+    .reisbloc-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: reisblocMarquee 26s linear infinite;
     }
-    .glass-card {
-      background: rgba(17, 24, 39, 0.75);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: all 0.25s ease;
+    .reisbloc-marquee-track:hover {
+      animation-play-state: paused;
     }
-    .glass-card:hover {
-      transform: translateY(-4px);
-      background: rgba(17, 24, 39, 0.9);
-      border-color: rgba(20, 184, 166, 0.4);
-      box-shadow: 0 16px 32px -10px rgba(20, 184, 166, 0.2);
-    }
-    .btn-gradient-primary {
-      background: linear-gradient(135deg, #14B8A6 0%, #10B981 100%);
-      box-shadow: 0 8px 24px -6px rgba(20, 184, 166, 0.5);
-      transition: all 0.2s ease;
-    }
-    .btn-gradient-primary:hover {
-      transform: scale(1.03);
-      box-shadow: 0 12px 28px -4px rgba(20, 184, 166, 0.7);
-      filter: brightness(1.08);
-    }
-    .btn-wa-gold {
-      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-      box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.4);
-      transition: all 0.2s ease;
-    }
-    .btn-wa-gold:hover {
-      transform: scale(1.03);
-      box-shadow: 0 12px 25px -4px rgba(245, 158, 11, 0.6);
-      filter: brightness(1.08);
-    }
-    .animate-fadeIn {
-      animation: fadeIn 0.25s ease-out forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.97); }
-      to { opacity: 1; transform: scale(1); }
+    @media (prefers-reduced-motion: reduce) {
+      .reisbloc-marquee-track {
+        animation: none;
+      }
     }
   </style>
 </head>
-<body class="selection:bg-teal-500 selection:text-black">
+<body class="min-h-screen bg-[#FFF7E2] text-[#1C2B39] font-['Bricolage_Grotesque','Outfit',sans-serif] selection:bg-[#E67E51] selection:text-white">
 
-  <!-- ========================================================================= -->
-  <!-- NAVBAR -->
-  <!-- ========================================================================= -->
-  <nav class="sticky top-0 z-40 bg-[#0B0F19]/95 backdrop-blur-xl border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-      
-      <!-- Brand Logo -->
-      <a href="https://store.reisbloc.com" class="flex items-center gap-2.5 sm:gap-3 min-w-0 group flex-shrink">
-        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-teal-500/30 via-cyan-500/20 to-emerald-500/30 border border-cyan-500/40 flex-shrink-0 flex items-center justify-center shadow-lg shadow-teal-950/60 group-hover:scale-105 group-hover:border-cyan-400 transition-all overflow-hidden p-0.5">
-          <img
-            src="./images/logo.png"
-            alt="Reisbloc Store"
-            class="w-full h-full object-cover rounded-[12px] sm:rounded-[14px]"
-            onerror="this.onerror=null; this.src='./icon.svg';"
-          />
-        </div>
-        <div class="min-w-0">
-          <span class="font-black text-sm sm:text-xl tracking-tight text-white block leading-none truncate">
-            REISBLOC <span class="text-teal-400 font-light">STORE</span>
-          </span>
-          <span class="text-[8px] sm:text-[10px] font-extrabold tracking-wider sm:tracking-widest text-amber-400 uppercase block truncate mt-0.5">
-            <span class="hidden sm:inline">reisbloc.com &middot; </span>store.reisbloc.com
-          </span>
-        </div>
+  <!-- ===================================================================== -->
+  <!-- ARCHITECTURAL TOP BAR                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#FFF7E2] border-b-2 border-[#1C2B39]">
+    <div class="max-w-[1440px] mx-auto flex items-stretch justify-between h-16 sm:h-20">
+      <a
+        href="./"
+        class="flex items-center gap-3 px-4 sm:px-6 border-r-2 border-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2] transition-colors group"
+      >
+        <img
+          src="./icon.svg?v=2"
+          alt="Reisbloc"
+          class="w-8 h-8 sm:w-9 sm:h-9 object-cover border border-[#1C2B39] group-hover:border-[#FFF7E2]"
+        />
+        <span class="font-extrabold text-xl sm:text-2xl tracking-[-0.04em] uppercase">
+          REISBLOC
+        </span>
       </a>
 
-      <!-- Desktop Nav Links -->
-      <div class="hidden lg:flex items-center gap-7 text-xs font-semibold text-slate-300">
-        <a href="#clip" class="hover:text-teal-400 transition-colors flex items-center gap-1">
-          <span>Terminal Clip Total 3</span>
+      <nav
+        aria-label="Navegación principal"
+        class="hidden md:flex items-stretch text-xs lg:text-sm font-bold uppercase tracking-wider"
+      >
+        <a href="#filosofia" class="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors">
+          Filosofía
         </a>
-        <a href="#personalizado" class="hover:text-amber-400 transition-colors">
-          100% a la Medida
+        <a href="#proyectos" class="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors">
+          4 Frentes
         </a>
-        <a href="#soluciones" class="hover:text-teal-400 transition-colors">
-          Capacidades & IA
+        <a href="#casos-reales" class="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors">
+          En Operación
         </a>
-        <a href="#custom-brands" class="hover:text-pink-400 transition-colors">
-          Casos de Éxito
-        </a>
-        <button onclick="openVideoModal()" class="text-amber-300 hover:text-amber-200 transition-colors flex items-center gap-1.5 font-bold">
-          <svg class="w-3.5 h-3.5 fill-amber-400" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span>Ver Demo</span>
-        </button>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
         <button
-          onclick="openContactModal()"
-          class="hidden md:inline-flex px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-teal-300 border border-teal-500/30 text-xs font-black transition-all hover:scale-105 shadow-sm"
+          type="button"
+          id="open-quote-nav"
+          class="flex items-center gap-2 px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#0E9AA7] hover:text-white transition-colors uppercase font-bold"
         >
-          Diseñar Solución
+          <span>Platicar</span>
         </button>
-
         <a
           href="https://store.reisbloc.com/login"
-          class="btn-gradient-primary px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-slate-950 font-black text-xs flex items-center gap-1.5 sm:gap-2 flex-shrink-0 shadow-lg shadow-teal-900/30 transition-all hover:scale-105 whitespace-nowrap"
+          class="flex items-center gap-1.5 px-6 lg:px-8 border-l-2 border-[#1C2B39] bg-[#1C2B39] text-[#FFF7E2] hover:bg-[#E67E51] hover:text-white transition-colors"
         >
-          <span>Acceso al POS</span>
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+          <span>Acceso POS &#8599;</span>
+        </a>
+      </nav>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        class="md:hidden min-w-[64px] flex items-center justify-center border-l-2 border-[#1C2B39] bg-[#FFF7E2] font-bold text-xl"
+      >
+        &#9776;
+      </button>
+    </div>
+
+    <div id="mobile-menu-drawer" class="hidden md:hidden border-t-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39] uppercase font-bold text-sm">
+      <a href="#filosofia" class="mobile-nav-link block px-5 py-4 hover:bg-[#F5EBD0]">
+        Filosofía Flatland &times; Kintsugi
+      </a>
+      <a href="#proyectos" class="mobile-nav-link block px-5 py-4 hover:bg-[#F5EBD0]">
+        Los 4 Frentes Reisbloc
+      </a>
+      <a href="#casos-reales" class="mobile-nav-link block px-5 py-4 hover:bg-[#F5EBD0]">
+        Proyectos en Operación
+      </a>
+      <div class="grid grid-cols-2 divide-x-2 divide-[#1C2B39]">
+        <button type="button" id="open-quote-mobile" class="py-4 px-4 bg-[#E67E51] text-white font-extrabold uppercase text-center">
+          Platicar
+        </button>
+        <a href="https://store.reisbloc.com/login" class="py-4 px-4 bg-[#1C2B39] text-[#FFF7E2] font-extrabold uppercase text-center">
+          Acceso POS
         </a>
       </div>
-
-    </div>
-  </nav>
-
-  <!-- ========================================================================= -->
-  <!-- HERO SECTION -->
-  <!-- ========================================================================= -->
-  <header class="relative hero-glow overflow-hidden pt-8 sm:pt-14 pb-14 sm:pb-20 md:py-24 border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-      
-      <!-- Text Column -->
-      <div class="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left">
-        
-        <!-- Trust Badge -->
-        <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-[10px] sm:text-xs font-bold max-w-full">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
-          <span>REISBLOC STORE &middot; PLATAFORMA SAAS POS</span>
-          <span class="text-amber-400 font-mono">&middot; STORE.REISBLOC.COM</span>
-        </div>
-
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
-          Software POS Inteligente <br/>
-          <span class="bg-gradient-to-r from-teal-400 via-cyan-400 to-amber-400 bg-clip-text text-transparent">
-            100% Personalizado a tu Medida
-          </span>
-        </h1>
-
-        <p class="text-slate-300 text-sm sm:text-lg leading-relaxed font-normal max-w-2xl mx-auto lg:mx-0">
-          Sin planes rígidos ni suscripciones infladas con funciones que nunca vas a usar. Diseñamos la infraestructura tecnológica exacta de tu negocio (Retail, Mayoreo, Boutiques o Gastronomía) con integración a <strong>Terminal Clip Total 3</strong>, Agentes de IA, Facturación CFDI 4.0 y Modo Offline-First.
-        </p>
-
-        <!-- CTAs -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
-          <button
-            onclick="openContactModal()"
-            class="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-600 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-teal-900/40 hover:scale-105 transition-all flex items-center justify-center gap-2 sm:gap-3"
-          >
-            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-950 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
-            <span>Diseñar Mi Solución a la Medida</span>
-          </button>
-
-          <button
-            onclick="openVideoModal()"
-            class="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 hover:scale-105"
-          >
-            <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-500/20 flex items-center justify-center border border-amber-500/40 flex-shrink-0">
-              <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-amber-400 text-amber-400 ml-0.5" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            </div>
-            <span>Ver Video Demostración</span>
-          </button>
-
-          <a
-            href="https://store.reisbloc.com/login"
-            class="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition-all text-center"
-          >
-            Entrar a store.reisbloc.com &rarr;
-          </a>
-        </div>
-
-        <!-- Quick Badges -->
-        <div class="pt-6 grid grid-cols-3 gap-2 sm:gap-4 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0 text-center sm:text-left">
-          <div>
-            <span class="block text-lg sm:text-xl font-black text-amber-400">0%</span>
-            <span class="text-[10px] sm:text-xs text-slate-400 font-medium">Precios Rígidos</span>
-          </div>
-          <div>
-            <span class="block text-lg sm:text-xl font-black text-teal-400">Clip Total 3</span>
-            <span class="text-[10px] sm:text-xs text-slate-400 font-medium">Auto-Charge API</span>
-          </div>
-          <div>
-            <span class="block text-lg sm:text-xl font-black text-emerald-400">PCI-DSS</span>
-            <span class="text-[10px] sm:text-xs text-slate-400 font-medium">Auditado SAQ A</span>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Hero Visual Dual-Cards -->
-      <div class="lg:col-span-5 space-y-6">
-        
-        <!-- CARD 1: CLIP TOTAL 3 HARDWARE INTEGRATION -->
-        <div id="clip" class="glass-card rounded-3xl p-4 sm:p-6 border border-slate-800 space-y-4 sm:space-y-5 shadow-2xl relative overflow-hidden">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-3 sm:pb-4 gap-2">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 flex-shrink-0">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-extrabold text-white text-xs sm:text-sm truncate">Clip Total 3 + POS Reisbloc</h3>
-                <p class="text-[10px] sm:text-xs text-slate-400 truncate">Cobro Automático sin Digitación</p>
-              </div>
-            </div>
-            <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] sm:text-[10px] font-black uppercase tracking-wider flex-shrink-0">
-              En Línea
-            </span>
-          </div>
-
-          <!-- Sample Live Ticket Calculation -->
-          <div class="bg-slate-950 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-800/90 space-y-2">
-            <div class="flex justify-between text-[11px] sm:text-xs text-slate-400 font-medium">
-              <span>Subtotal Productos / Consumo:</span>
-              <span class="text-slate-200 font-bold">$1,250.00 MXN</span>
-            </div>
-            <div class="flex justify-between text-[11px] sm:text-xs text-amber-400 font-semibold">
-              <span>Comisión de Terminal Transparente:</span>
-              <span>+$38.50 MXN</span>
-            </div>
-            <div class="flex justify-between text-xs sm:text-sm font-black text-white pt-2 border-t border-slate-800">
-              <span>Monto Enviado a Clip:</span>
-              <span class="text-amber-400 text-sm sm:text-base font-extrabold">$1,288.50 MXN</span>
-            </div>
-          </div>
-
-          <div class="space-y-2 text-[11px] sm:text-xs text-slate-300 font-medium">
-            <div class="flex items-center gap-2 text-emerald-400">
-              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-              <span>Transmisión instantánea al presionar "Cobrar".</span>
-            </div>
-            <div class="flex items-center gap-2 text-emerald-400">
-              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-              <span>Cero errores de captura humana por el cajero.</span>
-            </div>
-            <div class="flex items-center gap-2 text-emerald-400">
-              <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-              <span>Descuento de stock en tiempo real y voucher.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- CARD 2: AI AGENT & OFFLINE ENGINE -->
-        <div class="glass-card rounded-3xl p-4 sm:p-5 border border-slate-800 space-y-2.5 sm:space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-lg sm:text-xl flex-shrink-0">🤖</span>
-              <span class="text-xs font-bold text-cyan-300 truncate">Agente de IA Activo</span>
-            </div>
-            <span class="text-[9px] sm:text-[10px] text-emerald-400 font-mono bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800 flex-shrink-0">
-              Offline-First Ready
-            </span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-slate-300 italic bg-slate-950/80 p-2.5 sm:p-3 rounded-xl border border-slate-800 leading-relaxed">
-            "Sugerencia predictiva: La tasa de rotación en paquetes mayoreo aumentó un 24%. Se recomienda lanzar campaña por WhatsApp."
-          </p>
-        </div>
-
-      </div>
-
     </div>
   </header>
 
-  <!-- ========================================================================= -->
-  <!-- SECCIÓN: PROPÓSITO DE LA PLATAFORMA (Google Cloud OAuth & Play Store Compliance) -->
-  <!-- ========================================================================= -->
-  <section id="proposito" class="py-16 bg-slate-900/90 border-b border-slate-800 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-5xl mx-auto space-y-8">
-      
-      <div class="text-center max-w-3xl mx-auto space-y-3">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-bold">
-          <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>Propósito de la Aplicación</span>
-        </div>
-        <h2 class="text-2xl sm:text-4xl font-black text-white">
-          ¿Qué es Reisbloc Store?
-        </h2>
-        <p class="text-teal-400 text-sm sm:text-base font-semibold">
-          Plataforma para control de ventas, inventario y crecimiento desde un solo lugar.
-        </p>
-      </div>
+  <main>
+    <!-- =================================================================== -->
+    <!-- ACT I: BRUTALIST TYPOGRAPHIC POSTER + 4D INTERACTIVE TESSERACT      -->
+    <!-- =================================================================== -->
+    <section class="max-w-[1440px] mx-auto border-b-2 border-[#1C2B39] grid grid-cols-1 lg:grid-cols-12">
+      <div class="lg:col-span-7 p-6 sm:p-10 lg:p-14 xl:p-16 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] flex flex-col justify-between gap-8">
+        <div class="space-y-6">
+          <h1 class="text-[clamp(2.85rem,6.8vw,6.1rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#1C2B39]">
+            NO HACEMOS SOFTWARE DE MOLDE.
+          </h1>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300 leading-relaxed">
-        <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-3">
-          <div class="flex items-center gap-2 text-white font-bold text-base">
-            <span class="text-teal-400">⚡</span> Punto de Venta Rápido y Adaptable
+          <p class="text-lg sm:text-xl text-[#273B4E] font-medium leading-[1.45] max-w-[54ch]">
+            Nos integramos a la medida humana de tu comercio, de tus canales de ventas con agentes inteligentes, de estudiantes que aprenden donde estén y de un taller donde el hardware vuelve a servir mejor.
+          </p>
+        </div>
+
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <button
+              type="button"
+              id="open-quote-hero"
+              class="px-7 py-4 bg-[#E67E51] text-white border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm sm:text-base shadow-[4px_4px_0px_#1C2B39] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] transition-all inline-flex items-center justify-center gap-2"
+            >
+              <span>Platicar tu proyecto &#8599;</span>
+            </button>
+
+            <a
+              href="#proyectos"
+              class="px-7 py-4 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm sm:text-base shadow-[4px_4px_0px_#1C2B39] hover:bg-[#0E9AA7] hover:text-white hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] transition-all inline-flex items-center justify-center gap-2"
+            >
+              <span>Explorar los 4 frentes &rarr;</span>
+            </a>
           </div>
-          <p>
-            <strong>Reisbloc Store</strong> es una plataforma SaaS de punto de venta para comercios, tiendas y negocios con múltiples cajas o sucursales. Permite administrar ventas, inventario, clientes, productos, empleados y operaciones comerciales desde una sola aplicación web y móvil (Google Play: <code class="text-teal-300">com.reisbloclabs.pos</code>).
-          </p>
-          <p>
-            La plataforma incluye un punto de venta rápido y adaptable para computadora, tablet y dispositivos móviles, con búsqueda por nombre, SKU o código de barras, lectura mediante escáner, venta por pieza o paquete, múltiples cajas, tickets digitales e impresión térmica. También permite asociar clientes a las ventas, registrar pedidos pendientes, gestionar apartados, controlar adeudos y consultar el historial comercial.
-          </p>
-        </div>
 
-        <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-3">
-          <div class="flex items-center gap-2 text-white font-bold text-base">
-            <span class="text-amber-400">📦</span> Control Integral de Inventario & Catálogo
-          </div>
-          <p>
-            <strong>Reisbloc Store</strong> integra control de inventario con alertas de stock bajo, movimientos de productos, proveedores, compras, promociones, cupones y catálogo público. Cada negocio puede publicar una tienda digital mediante un enlace o código QR para mostrar sus productos y existencias disponibles.
-          </p>
-          <p>
-            El sistema ofrece administración multiempresa mediante organizaciones independientes, roles y permisos para administradores, gerentes, supervisores, cajeros y empleados. Incluye control de dispositivos autorizados, auditoría de operaciones, cierres de caja, reportes de ventas, métricas de empleados y análisis del desempeño comercial.
-          </p>
-        </div>
-      </div>
-
-      <div class="glass-card p-6 rounded-2xl border border-teal-500/20 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <div class="flex items-center gap-2 text-white font-bold mb-2">
-          <span class="text-cyan-400">🔌</span> Integraciones, Pagos y Arquitectura Confiable
-        </div>
-        <p>
-          También cuenta con integración para pagos digitales, Mercado Pago, terminales Clip (con cobro automático sin digitación manual), facturación electrónica SAT CFDI 4.0, notificaciones de WhatsApp, herramientas de inteligencia artificial y módulos de marketing. Su arquitectura basada en Supabase permite utilizar autenticación segura con Google OAuth, base de datos PostgreSQL, políticas de seguridad RLS (Row Level Security), funciones Edge y sincronización en tiempo real con modo Offline-First.
-        </p>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- SECCIÓN: ¿POR QUÉ NO MOSTRAMOS PRECIOS FIJOS? -->
-  <!-- ========================================================================= -->
-  <section id="personalizado" class="py-20 bg-slate-950/70 border-b border-slate-800/80 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-7xl mx-auto space-y-16">
-      
-      <div class="text-center max-w-3xl mx-auto space-y-4">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-          <span>Modelo de Arquitectura a la Medida</span>
-        </div>
-        
-        <h2 class="text-3xl sm:text-4xl font-black text-white">
-          ¿Por qué no mostramos planes de precios fijos?
-        </h2>
-        
-        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-          Ninguna tienda de ropa, boutique de mayoreo ni restaurante opera con moldes idénticos. En <strong>Reisbloc</strong> eliminamos las suscripciones infladas con módulos innecesarios. Pagas únicamente por la infraestructura que tu operación realmente necesita.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        
-        <!-- Pillar 1 -->
-        <div class="glass-card p-8 rounded-3xl border border-slate-800 space-y-4 hover:border-teal-500/40">
-          <div class="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 font-bold">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-          </div>
-          <h3 class="text-xl font-bold text-white">Módulos a tu Elección</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Activa únicamente los componentes indispensables: POS Multicaja, Control de Inventario y Código de Barras, Mayoreo por Paquete, Comandero de Cocina, Facturación CFDI 4.0 o Reportes Financieros.
-          </p>
-        </div>
-
-        <!-- Pillar 2 -->
-        <div class="glass-card p-8 rounded-3xl border border-slate-800 space-y-4 hover:border-amber-500/40">
-          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-          </div>
-          <h3 class="text-xl font-bold text-white">Reglas Comerciales de Pago</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Configura comisiones transparentes por pago con tarjeta (ej. 3.5%), apartados de mercancía, abonos parciales, cortes ciegos y conexión directa con terminales bancarias Clip sin digitación.
-          </p>
-        </div>
-
-        <!-- Pillar 3 -->
-        <div class="glass-card p-8 rounded-3xl border border-slate-800 space-y-4 hover:border-emerald-500/40">
-          <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          </div>
-          <h3 class="text-xl font-bold text-white">Dominio & Marca Propia</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Despliegue exclusivo bajo tu propio subdominio (<code class="text-teal-300">tu-negocio.reisbloc.com</code> o tu dominio <code class="text-teal-300">tu-tienda.com</code>) con tus logotipos, tipografías y catálogo público.
-          </p>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- SECCIÓN: SOLUCIONES INTEGRADAS Y CAPACIDADES TÉCNICAS -->
-  <!-- ========================================================================= -->
-  <section id="soluciones" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-    
-    <div class="text-center max-w-3xl mx-auto space-y-3">
-      <h2 class="text-3xl sm:text-4xl font-black text-white">
-        Capacidades de Alto Rendimiento
-      </h2>
-      <p class="text-slate-400 text-sm sm:text-base">
-        Arquitectura moderna pensada para negocios que no pueden detenerse ni un minuto.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      
-      <!-- Card 1 -->
-      <div class="glass-card p-6 rounded-3xl border border-slate-800 space-y-3">
-        <div class="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center font-bold">
-          ⚡
-        </div>
-        <h4 class="font-extrabold text-white text-base">Modo Offline-First</h4>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Sigue cobrando, imprimiendo tickets y guardando órdenes incluso si se corta internet. Se sincroniza con Supabase en cuanto vuelve la conexión.
-        </p>
-      </div>
-
-      <!-- Card 2 -->
-      <div class="glass-card p-6 rounded-3xl border border-slate-800 space-y-3">
-        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold">
-          🤖
-        </div>
-        <h4 class="font-extrabold text-white text-base">Agentes IA de Ventas</h4>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Copiloto inteligente que genera campañas de WhatsApp, predice agotamiento de stock y analiza márgenes de ganancia en tiempo real.
-        </p>
-      </div>
-
-      <!-- Card 3 -->
-      <div class="glass-card p-6 rounded-3xl border border-slate-800 space-y-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold">
-          📄
-        </div>
-        <h4 class="font-extrabold text-white text-base">Facturación SAT CFDI 4.0</h4>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Emisión de facturas electrónicas directamente desde la venta con Facturapi. Descarga inmediata de PDF y XML para clientes.
-        </p>
-      </div>
-
-      <!-- Card 4 -->
-      <div class="glass-card p-6 rounded-3xl border border-slate-800 space-y-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">
-          🛡️
-        </div>
-        <h4 class="font-extrabold text-white text-base">Seguridad Bancaria PCI-DSS</h4>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Cumplimiento estricto PCI-DSS v4.0 SAQ A y OWASP ASVS Nivel 2. Datos protegidos con cifrado de grado bancario y Row Level Security.
-        </p>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- SECCIÓN: CASO DE ÉXITO (MODA MIEL MX) -->
-  <!-- ========================================================================= -->
-  <section id="custom-brands" class="py-16 bg-[#0B0F19] border-t border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      
-      <div class="text-center max-w-2xl mx-auto space-y-2">
-        <span class="inline-block px-3 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20 text-xs font-bold uppercase tracking-widest">
-          Caso de Éxito en Producción
-        </span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
-          Potenciando Marcas de Mayoreo & Retail
-        </h2>
-        <p class="text-slate-400 text-xs sm:text-sm">
-          Descubre cómo <strong>Moda Miel MX</strong> opera su e-commerce mayorista por paquete y sus ventas en mostrador físico con Reisbloc.
-        </p>
-      </div>
-
-      <div class="glass-card rounded-3xl p-5 sm:p-8 border border-pink-500/30 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center min-w-0 overflow-hidden relative shadow-xl">
-        <div class="md:col-span-8 space-y-3 min-w-0">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="text-3xl flex-shrink-0">🐞</span>
-            <div class="min-w-0 flex-1">
-              <h3 class="text-lg sm:text-xl font-bold text-white break-words">Moda Miel MX</h3>
-              <p class="text-[10px] sm:text-xs text-pink-400 font-bold uppercase tracking-wider leading-relaxed break-words">Tienda de Importación Mayorista · Pasillo 3 Local 230</p>
+          <div class="pt-5 border-t-2 border-[#1C2B39] grid grid-cols-2 sm:grid-cols-4 gap-4 font-['JetBrains_Mono',monospace] text-[11px] sm:text-xs font-bold uppercase">
+            <div>
+              <span class="block text-[#0E9AA7]">COMERCIO</span>
+              <span>POS &middot; DATOS BLINDADOS</span>
+            </div>
+            <div>
+              <span class="block text-[#E67E51]">AGENTES IA</span>
+              <span>VENTAS &middot; MEMORIA</span>
+            </div>
+            <div>
+              <span class="block text-[#0E9AA7]">EDUCACIÓN</span>
+              <span>MOODLE &middot; IA MÓVIL</span>
+            </div>
+            <div>
+              <span class="block text-[#E67E51]">KINTSUGI</span>
+              <span>TALLER &amp; HARDWARE</span>
             </div>
           </div>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed break-words">
-            Personalización completa con catálogo digital en tiempo real de lotes por paquete, canal directo de pedidos hacia WhatsApp, sincronización de stock multi-caja y conciliación de ventas con terminales automáticas.
+        </div>
+      </div>
+
+      <!-- Right Column: Live Interactive 4D Hypercube Stage -->
+      <div class="lg:col-span-5 flex flex-col h-full min-h-[420px] lg:min-h-[540px] bg-[#F5EBD0] select-none">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b-2 border-[#1C2B39] bg-[#FFF7E2] font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase tracking-wider text-[#1C2B39]">
+          <span>FIG.01 // TESERACTO INTERACTIVO</span>
+          <span id="tesseract-telemetry" class="tabular-nums text-[#0E9AA7]">
+            &theta;_XW:042&deg; &middot; &theta;_ZW:118&deg;
+          </span>
+        </div>
+
+        <div class="relative flex-1 min-h-[310px]">
+          <canvas
+            id="tesseract-canvas"
+            aria-label="Proyección interactiva en 4 dimensiones del hipercubo Reisbloc. Arrastra para rotar."
+            class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
+          ></canvas>
+          <div class="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-['JetBrains_Mono',monospace] font-bold uppercase text-[#1C2B39]/75">
+            <span>[ARRASTRA O HAZ SCROLL]</span>
+            <span>16 VÉRTICES / 32 ARISTAS</span>
+          </div>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Cambiar dimensión de proyección"
+          class="grid grid-cols-3 border-t-2 border-[#1C2B39] divide-x-2 divide-[#1C2B39] bg-[#FFF7E2]"
+        >
+          <button type="button" data-dim="2d" class="dim-btn py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors text-[#1C2B39] hover:bg-[#E6DCC3]">
+            2D &middot; FLATLAND
+          </button>
+          <button type="button" data-dim="3d" class="dim-btn py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors text-[#1C2B39] hover:bg-[#E6DCC3]">
+            3D &middot; CUBO
+          </button>
+          <button type="button" data-dim="4d" class="dim-btn py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors bg-[#E67E51] text-white">
+            4D &middot; HIPERCUBO
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- KINETIC MANIFESTO TICKER                                            -->
+    <!-- =================================================================== -->
+    <div aria-hidden="true" class="overflow-hidden bg-[#1C2B39] text-[#FFF7E2] border-b-2 border-[#1C2B39] py-3.5">
+      <div class="reisbloc-marquee-track font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase tracking-widest">
+        <div class="flex items-center gap-8 pr-8">
+          <span>CIBERSEGURIDAD Y CUIDADO ESTRICTO DE TUS DATOS</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#E67E51]"></span>
+          <span>AGENTES CON PERSISTENCIA N8N + SUPABASE + META API</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#0E9AA7]"></span>
+          <span>FLATLAND: DISTINTAS PERSPECTIVAS CREAN UN ECOSISTEMA MÁS VASTO</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#E67E51]"></span>
+          <span>EDITORIAL ASERTIVA + MOODLE + ESTUDIO ASISTIDO DONDE ESTÉS</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#0E9AA7]"></span>
+        </div>
+        <div class="flex items-center gap-8 pr-8">
+          <span>CIBERSEGURIDAD Y CUIDADO ESTRICTO DE TUS DATOS</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#E67E51]"></span>
+          <span>AGENTES CON PERSISTENCIA N8N + SUPABASE + META API</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#0E9AA7]"></span>
+          <span>FLATLAND: DISTINTAS PERSPECTIVAS CREAN UN ECOSISTEMA MÁS VASTO</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#E67E51]"></span>
+          <span>EDITORIAL ASERTIVA + MOODLE + ESTUDIO ASISTIDO DONDE ESTÉS</span>
+          <span class="inline-block w-2.5 h-2.5 bg-[#0E9AA7]"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ACT II: SCROLL-DRIVEN NARRATIVE                                     -->
+    <!-- =================================================================== -->
+    <section id="filosofia" class="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39] grid grid-cols-1 lg:grid-cols-12">
+      <div class="lg:col-span-5 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] lg:sticky lg:top-20 lg:self-start space-y-6 bg-[#FFF7E2]">
+        <h2 class="text-[clamp(2.3rem,4.8vw,4.4rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em] text-[#1C2B39]">
+          PERSPECTIVAS QUE EXPANDEN EL PLANO.
+        </h2>
+        <p class="text-base text-[#334657] leading-relaxed">
+          Reisbloc significa construir por bloques en comunidad. Cada persona mira desde un ángulo distinto, y juntar esas miradas genera un ecosistema mucho más vasto.
+        </p>
+
+        <div class="pt-4 space-y-2">
+          <div class="flex justify-between font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+            <span>LECTURA DE MANIFIESTO</span>
+            <span id="narrative-pct" class="tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-3 border-2 border-[#1C2B39] bg-[#F5EBD0]">
+            <div id="narrative-bar" class="h-full bg-[#0E9AA7] transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 divide-y-2 divide-[#1C2B39]">
+        <article class="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+          <h3 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
+            Flatland y el valor de mirar distinto
+          </h3>
+          <p class="text-base sm:text-lg text-[#273B4E] leading-relaxed max-w-[62ch]">
+            En <em>Flatland</em>, quien vive en un plano no alcanza a ver el volumen de un cubo; pero que no lo vea no significa que no exista. Además, cada quien observa la realidad desde una perspectiva diferente: cuando sumamos esas perspectivas en lugar de imponer una sola visión, descubrimos soluciones que solos nunca habríamos visto.
+          </p>
+        </article>
+
+        <article class="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+          <h3 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
+            Reparar con oro (Espíritu Kintsugi)
+          </h3>
+          <p class="text-base sm:text-lg text-[#273B4E] leading-relaxed max-w-[62ch]">
+            En Japón reparan lo que se rompe con oro para que quede todavía mejor. En nuestro taller aplicamos esa misma filosofía: nada se desperdicia. Rescatar, reparar y devolverle utilidad a las cosas da una satisfacción y un valor real que comprar algo desechable jamás iguala.
+          </p>
+        </article>
+
+        <article class="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+          <h3 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
+            Cuidado de tus datos y honestidad de calle
+          </h3>
+          <p class="text-base sm:text-lg text-[#273B4E] leading-relaxed max-w-[62ch]">
+            Nos adaptamos a tu presupuesto real &mdash;cuidando tus recursos y blindando la seguridad y privacidad de los datos de tu negocio&mdash;. Y si un reto escapa a lo que dominamos hoy, no inventamos: investigamos o sumamos al especialista correcto.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ACT III: MONUMENTAL INTERACTIVE INDEX OF THE 4 WORLDS               -->
+    <!-- =================================================================== -->
+    <section id="proyectos" class="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39]">
+      <div class="p-6 sm:p-10 lg:px-14 lg:py-12 border-b-2 border-[#1C2B39] bg-[#1C2B39] text-[#FFF7E2] flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <h2 class="text-[clamp(2.2rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em]">
+          CUATRO FRENTES. UN MISMO OFICIO.
+        </h2>
+        <p class="font-['JetBrains_Mono',monospace] text-xs uppercase tracking-wider text-[#5EEAD4]">
+          [TOCA CADA BLOQUE PARA PROBARLO EN VIVO]
+        </p>
+      </div>
+
+      <!-- SLAB 1: COMERCIO -->
+      <div class="border-b-2 border-[#1C2B39]">
+        <button
+          type="button"
+          data-slab="retail"
+          class="slab-toggle w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors bg-[#0E9AA7] text-white"
+        >
+          <div class="space-y-1">
+            <span class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-85">
+              EN PRODUCCIÓN // RETAIL &middot; MAYOREO &middot; COCINA KDS &middot; CIBERSEGURIDAD
+            </span>
+            <span class="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+              COMERCIO A TU MEDIDA
+            </span>
+          </div>
+          <span class="slab-icon w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0 text-2xl font-bold">&minus;</span>
+        </button>
+
+        <div id="slab-panel-retail" class="slab-panel grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+            <p class="text-lg text-[#1C2B39] font-medium leading-relaxed">
+              Punto de venta que sigue cobrando aunque falle el internet, inventario multi-sucursal en vivo, catálogos mayoristas por paquete y monitor de cocina KDS. Todo con aislamiento estricto y ciberseguridad para proteger tus costos, ventas y datos privados.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button
+                type="button"
+                data-need="Comercio / POS a la Medida"
+                class="quote-trigger px-5 py-3 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:bg-[#E67E51] hover:text-white transition-all"
+              >
+                Cotizar mi comercio &#8599;
+              </button>
+              <a
+                href="https://store.reisbloc.com/login"
+                class="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7]"
+              >
+                Entrar al POS &#8599;
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+            <div class="flex items-center justify-between font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+              <span>SIMULADOR EN VIVO: COBRO CLIP SIN DIGITAR</span>
+              <span class="bg-[#1C2B39] text-[#5EEAD4] px-2 py-0.5">DATOS CIFRADOS</span>
+            </div>
+            <div class="space-y-2">
+              <label for="ticket-slider" class="flex justify-between text-sm font-bold uppercase">
+                <span>Monto de venta en mostrador</span>
+                <span id="clip-base-label" class="font-['JetBrains_Mono',monospace] tabular-nums">$1,250.00 MXN</span>
+              </label>
+              <input id="ticket-slider" type="range" min="250" max="5000" step="50" value="1250" class="w-full accent-[#1C2B39] cursor-pointer" />
+            </div>
+            <div class="border-2 border-[#1C2B39] bg-[#FFF7E2] p-4 font-['JetBrains_Mono',monospace] text-sm space-y-2">
+              <div class="flex justify-between">
+                <span>SUBTOTAL MOSTRADOR:</span>
+                <span id="clip-subtotal" class="tabular-nums">$1250.00</span>
+              </div>
+              <div class="flex justify-between text-[#C2552B]">
+                <span>COMISIÓN TERMINAL INTEGRADA:</span>
+                <span id="clip-fee" class="tabular-nums">+$38.50</span>
+              </div>
+              <div class="pt-2 border-t-2 border-[#1C2B39] flex justify-between font-bold text-base text-[#1C2B39]">
+                <span>ENVIADO A TERMINAL:</span>
+                <span id="clip-total" class="tabular-nums">$1288.50 MXN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLAB 2: AGENTES DE VENTAS -->
+      <div class="border-b-2 border-[#1C2B39]">
+        <button
+          type="button"
+          data-slab="agents"
+          class="slab-toggle w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]"
+        >
+          <div class="space-y-1">
+            <span class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-85">
+              EN OPERACIÓN // META WHATSAPP API &middot; N8N &middot; SUPABASE &middot; STRAIGHT LINE
+            </span>
+            <span class="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+              AGENTES DE VENTAS &amp; MEMORIA
+            </span>
+          </div>
+          <span class="slab-icon w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0 text-2xl font-bold">+</span>
+        </button>
+
+        <div id="slab-panel-agents" class="slab-panel hidden grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+            <p class="text-lg text-[#1C2B39] font-medium leading-relaxed">
+              Agentes que contestan, hacen <em>discovery</em>, segmentan prospectos y dan seguimiento con <em>soft skills</em> y técnicas de venta basadas en el <strong>Straight Line System</strong>. Conectados con <strong>n8n</strong> y <strong>Supabase Edge Functions</strong> sobre WhatsApp (API oficial de Meta) o cualquier mensajería para recordar el historial completo: tu cliente jamás vuelve a contar su historia desde cero.
+            </p>
+            <button
+              type="button"
+              data-need="Agentes de Ventas / WhatsApp Meta API + Memoria"
+              class="quote-trigger px-5 py-3 bg-[#E67E51] text-white border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39]"
+            >
+              Implementar agente en mi mensajería &#8599;
+            </button>
+          </div>
+
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+            <div class="grid grid-cols-2 border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+              <button type="button" data-agent="generic" class="agent-btn py-2.5 px-3 bg-[#FFF7E2] text-[#1C2B39]">
+                BOT SIN MEMORIA
+              </button>
+              <button type="button" data-agent="reisbloc" class="agent-btn py-2.5 px-3 border-l-2 border-[#1C2B39] bg-[#0E9AA7] text-white">
+                AGENTE REISBLOC
+              </button>
+            </div>
+
+            <div class="border-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39]">
+              <div class="p-4 space-y-1">
+                <span class="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#4A5B6B]">
+                  CLIENTE REGRESA 4 DÍAS DESPUÉS POR WHATSAPP:
+                </span>
+                <p class="text-sm sm:text-base font-bold text-[#1C2B39]">
+                  &ldquo;Hola, ya platiqué con mi socio sobre lo que vimos la semana pasada.&rdquo;
+                </p>
+              </div>
+              <div id="agent-reply-box" class="p-4 space-y-1 bg-white">
+                <span class="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#0E9AA7]">
+                  MEMORIA SUPABASE + N8N + DISCOVERY STRAIGHT LINE:
+                </span>
+                <p class="text-sm sm:text-base font-medium text-[#1C2B39]">
+                  &ldquo;&iexcl;Qué gusto leerte, Carlos! Teníamos anotadas tus 2 sucursales y la urgencia de controlar traspasos. ¿Qué fue lo que más le hizo sentido a tu socio para arrancar esta semana?&rdquo;
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLAB 3: EDUCACIÓN -->
+      <div class="border-b-2 border-[#1C2B39]">
+        <button
+          type="button"
+          data-slab="education"
+          class="slab-toggle w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]"
+        >
+          <div class="space-y-1">
+            <span class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-85">
+              EDITORIAL ASERTIVA // ESCUELA &middot; TRANSPORTE &middot; CASA &middot; MOODLE
+            </span>
+            <span class="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+              EDUCACIÓN &amp; ESTUDIO ASISTIDO
+            </span>
+          </div>
+          <span class="slab-icon w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0 text-2xl font-bold">+</span>
+        </button>
+
+        <div id="slab-panel-education" class="slab-panel hidden grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+            <p class="text-lg text-[#1C2B39] font-medium leading-relaxed">
+              Digitalizamos libros de inglés de preparatoria con fidelidad total al impreso e integrados con <strong>Moodle</strong>, sumando un agente de estudio asistido que acompaña al alumno <strong>donde sea</strong>: en el colegio, en el transporte o practicando en casa.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <a
+                href="https://asertivaeducation.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7]"
+              >
+                Ver Editorial Asertiva &#8599;
+              </a>
+              <button
+                type="button"
+                data-need="Educación / Digitalización / Moodle"
+                class="quote-trigger px-5 py-3 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39]"
+              >
+                Platicar proyecto educativo &#8599;
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+            <div class="flex items-center justify-between gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+              <span id="edu-context">EN EL TRANSPORTE O EN CASA</span>
+              <button type="button" id="edu-next-btn" class="px-2.5 py-1 bg-[#1C2B39] text-[#FFF7E2] hover:bg-[#E67E51] transition-colors">
+                CAMBIAR ESCENA &#8635;
+              </button>
+            </div>
+
+            <div class="border-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39]">
+              <div class="p-4 space-y-1">
+                <span class="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#4A5B6B]">ESTUDIANTE:</span>
+                <p id="edu-student" class="text-sm sm:text-base font-bold text-[#1C2B39]">
+                  &ldquo;I have 15 minutes on the bus before class. Can we practice the job interview dialogue?&rdquo;
+                </p>
+              </div>
+              <div class="p-4 space-y-1 bg-white">
+                <span class="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#0E9AA7]">AGENTE DE ESTUDIO ASISTIDO (MOODLE + IA):</span>
+                <p id="edu-coach" class="text-sm sm:text-base font-medium text-[#1C2B39]">
+                  &ldquo;&iexcl;Claro! Aprovechemos el trayecto. I’ll be the interviewer: Tell me about a project you enjoyed working on.&rdquo;
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLAB 4: KINTSUGI -->
+      <div>
+        <button
+          type="button"
+          data-slab="kintsugi"
+          class="slab-toggle w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]"
+        >
+          <div class="space-y-1">
+            <span class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-90">
+              EN DESARROLLO // REPARACIÓN &middot; SEGUNDA VIDA &middot; CERO DESPERDICIO
+            </span>
+            <span class="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+              TALLER &amp; RECICLAJE KINTSUGI
+            </span>
+          </div>
+          <span class="slab-icon w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0 text-2xl font-bold">+</span>
+        </button>
+
+        <div id="slab-panel-kintsugi" class="slab-panel hidden grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+            <p class="text-lg text-[#1C2B39] font-medium leading-relaxed">
+              Estamos desarrollando nuestro centro de reciclaje y aprovechamiento electrónico. En lugar de alimentar la cultura de tirar y reemplazar, diagnosticamos, rescatamos componentes y devolvemos equipos listos para seguir trabajando.
+            </p>
+            <button
+              type="button"
+              data-need="Taller / Reciclaje Electrónico / Hardware"
+              class="quote-trigger px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#E67E51]"
+            >
+              Sumar o colaborar en el proyecto &#8599;
+            </button>
+          </div>
+
+          <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+            <div class="grid grid-cols-2 border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+              <button type="button" data-kintsugi="throwaway" class="kintsugi-btn py-2.5 px-3 bg-[#FFF7E2] text-[#1C2B39]">
+                MODELO DESECHABLE
+              </button>
+              <button type="button" data-kintsugi="repair" class="kintsugi-btn py-2.5 px-3 border-l-2 border-[#1C2B39] bg-[#E67E51] text-white">
+                OFICIO KINTSUGI
+              </button>
+            </div>
+
+            <div id="kintsugi-box" class="border-2 border-[#1C2B39] bg-[#FFF7E2] p-5 space-y-2">
+              <p class="font-extrabold uppercase text-base text-[#1C2B39]">
+                Diagnóstico + Rescate + Segunda Vida
+              </p>
+              <p class="text-sm text-[#273B4E] leading-relaxed">
+                Se aprovecha cada pieza útil, se optimiza el equipo para mostrador o aula y se frena la basura electrónica. Lo que tú contribuiste a reparar vale mil veces más.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ACT IV: WORKSHOP LEDGER — REAL DEPLOYMENTS IN OPERATION             -->
+    <!-- =================================================================== -->
+    <section id="casos-reales" class="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39]">
+      <div class="p-6 sm:p-10 lg:px-14 lg:py-12 border-b-2 border-[#1C2B39] flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <h2 class="text-[clamp(2.1rem,4.6vw,4.2rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em]">
+          MANIFIESTO DE PROYECTOS REALES
+        </h2>
+        <p class="text-sm sm:text-base font-medium text-[#334657] max-w-md">
+          Proyectos vivos que puedes abrir y comprobar ahora mismo.
+        </p>
+      </div>
+
+      <div class="divide-y-2 divide-[#1C2B39]">
+        <a
+          href="https://modamielmx.reisbloc.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#D4386C] hover:text-white transition-colors group"
+        >
+          <div class="md:col-span-4">
+            <span class="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">Moda Miel MX</span>
+            <span class="font-['JetBrains_Mono',monospace] text-xs uppercase opacity-80">PASILLO 3 LOCAL 230 &middot; MAYOREO</span>
+          </div>
+          <p class="md:col-span-5 text-sm sm:text-base opacity-90">
+            Venta por paquete con cálculo automático, catálogo público brutalista en vivo y pedidos directos a WhatsApp y caja.
+          </p>
+          <div class="md:col-span-3 flex md:justify-end items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+            <span class="px-3 py-1.5 border-2 border-current group-hover:bg-white group-hover:text-[#D4386C] transition-colors">
+              MODAMIELMX.REISBLOC.COM &#8599;
+            </span>
+          </div>
+        </a>
+
+        <a
+          href="https://asertivaeducation.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#0E9AA7] hover:text-white transition-colors group"
+        >
+          <div class="md:col-span-4">
+            <span class="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">Editorial Asertiva</span>
+            <span class="font-['JetBrains_Mono',monospace] text-xs uppercase opacity-80">EDUCACIÓN &middot; LIBROS DIGITALES &middot; MOODLE + IA</span>
+          </div>
+          <p class="md:col-span-5 text-sm sm:text-base opacity-90">
+            Libros de inglés de preparatoria digitalizados fielmente para responder en línea, con estudio asistido por IA en el colegio, el transporte o en casa.
+          </p>
+          <div class="md:col-span-3 flex md:justify-end items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+            <span class="px-3 py-1.5 border-2 border-current group-hover:bg-white group-hover:text-[#0E9AA7] transition-colors">
+              ASERTIVAEDUCATION.COM &#8599;
+            </span>
+          </div>
+        </a>
+
+        <a
+          href="https://comboscafe.reisbloc.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#4A2511] hover:text-[#FFF7E2] transition-colors group"
+        >
+          <div class="md:col-span-4">
+            <span class="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">Combos + Café</span>
+            <span class="font-['JetBrains_Mono',monospace] text-xs uppercase opacity-80">F&amp;B &middot; DARK KITCHEN &middot; MONITOR KDS</span>
+          </div>
+          <p class="md:col-span-5 text-sm sm:text-base opacity-90">
+            Menú digital con auto-pedido, agente inteligente de órdenes y pantalla de cocina en tiempo real.
+          </p>
+          <div class="md:col-span-3 flex md:justify-end items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+            <span class="px-3 py-1.5 border-2 border-current group-hover:bg-[#FFF7E2] group-hover:text-[#4A2511] transition-colors">
+              COMBOSCAFE.REISBLOC.COM &#8599;
+            </span>
+          </div>
+        </a>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#F5EBD0]">
+          <div class="md:col-span-4">
+            <span class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight block">Los Chunches de Cons &middot; San Judas Tadeo</span>
+            <span class="font-['JetBrains_Mono',monospace] text-xs uppercase text-[#4A5B6B]">DOMINIOS AISLADOS &amp; DATOS PROTEGIDOS</span>
+          </div>
+          <p class="md:col-span-5 text-sm sm:text-base text-[#273B4E]">
+            Ferretería con terminal bancaria integrada y costos privados resguardados, y juguetería minorista operando bajo arquitectura multi-tenant aislada.
+          </p>
+          <div class="md:col-span-3 flex md:justify-end">
+            <button
+              type="button"
+              data-need="Comercio / POS a la Medida"
+              class="quote-trigger px-4 py-2 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase hover:bg-[#0E9AA7] transition-colors"
+            >
+              SUMAR TU PROYECTO &#8599;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ACT V: MONUMENTAL BRUTALIST POSTER CLOSE                            -->
+    <!-- =================================================================== -->
+    <section class="max-w-[1440px] mx-auto bg-[#E67E51] text-[#1C2B39] border-b-2 border-[#1C2B39] p-6 sm:p-12 lg:p-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-8 space-y-4">
+          <h2 class="text-[clamp(2.6rem,6.5vw,5.6rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#1C2B39]">
+            ¿ARMAMOS EL SIGUIENTE BLOQUE?
+          </h2>
+          <p class="text-lg sm:text-xl font-semibold text-[#1C2B39]/90 max-w-[52ch]">
+            Sin paquetes forzados ni letra chiquita. Nos cuentas qué quieres vender, automatizar, enseñar o rescatar y te respondemos directo por WhatsApp.
           </p>
         </div>
-        <div class="md:col-span-4 flex justify-center md:justify-end pt-2 md:pt-0">
-          <a
-            href="https://store.reisbloc.com/login?brand=modamiel"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#D4386C] hover:bg-[#B52656] text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm transition-all shadow-lg hover:scale-105 active:scale-95 text-center"
+
+        <div class="lg:col-span-4 flex flex-col gap-3">
+          <button
+            type="button"
+            id="open-quote-footer"
+            class="w-full px-7 py-5 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase text-base shadow-[6px_6px_0px_#1C2B39] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0px_#1C2B39] transition-all flex items-center justify-between"
           >
-            <span>Ver Experiencia Moda Miel</span>
-            <span>&rarr;</span>
+            <span>Escribir propuesta</span>
+            <span>&#8599;</span>
+          </button>
+
+          <a
+            href="https://wa.me/5214451457252?text=Hola%20equipo%20Reisbloc%2C%20quiero%20platicar%20sobre%20un%20proyecto"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full px-7 py-5 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-extrabold uppercase text-base hover:bg-[#0E9AA7] hover:text-white transition-colors flex items-center justify-between"
+          >
+            <span>WhatsApp directo</span>
+            <span>&#8599;</span>
           </a>
         </div>
       </div>
+    </section>
+  </main>
 
-    </div>
-  </section>
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-[#1C2B39] text-[#FFF7E2]">
+    <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="./icon.svg?v=2" alt="" aria-hidden="true" class="w-7 h-7 border border-white/30" />
+        <span class="font-extrabold text-lg uppercase tracking-tight">REISBLOC</span>
+      </div>
 
-  <!-- ========================================================================= -->
-  <!-- CTA SECTION FINAL -->
-  <!-- ========================================================================= -->
-  <section class="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-    <div class="rounded-3xl bg-gradient-to-r from-teal-950 via-slate-900 to-amber-950 p-8 sm:p-12 border border-teal-500/30 text-center space-y-6 shadow-2xl relative overflow-hidden">
-      
-      <h2 class="text-3xl sm:text-4xl font-black text-white">
-        ¿Listo para equipar tu negocio con la mejor tecnología?
-      </h2>
-      
-      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-medium">
-        Solicita una cotización personalizada sin compromiso. Analizamos tus necesidades operativas y te entregamos una propuesta exacta a la medida.
+      <p class="font-['JetBrains_Mono',monospace] text-xs text-[#FFF7E2]/80 text-center">
+        &copy; 2026 REISBLOC // COMERCIO &middot; AGENTES IA &middot; EDUCACIÓN &middot; OFICIO KINTSUGI
       </p>
 
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
-        <button
-          onclick="openContactModal()"
-          class="px-8 py-4 rounded-2xl btn-wa-gold text-slate-950 font-black text-sm shadow-xl flex items-center gap-2.5"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
-          <span>Solicitar Cotización Personalizada</span>
-        </button>
-
-        <a
-          href="https://wa.me/5215665848231?text=Hola%2C%20quiero%20cotizar%20un%20sistema%20Reisbloc%20a%20la%20medida%20de%20mi%20negocio"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="px-6 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition-all flex items-center gap-2 shadow-lg shadow-emerald-600/30 hover:scale-105"
-        >
-          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          <span>Chat en WhatsApp</span>
-        </a>
+      <div class="flex items-center gap-6 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+        <a href="https://store.reisbloc.com/login" class="text-[#5EEAD4] hover:underline">Acceso POS</a>
+        <a href="./terms.html" class="hover:text-[#E67E51] transition-colors">Términos</a>
+        <a href="./privacy.html" class="hover:text-[#E67E51] transition-colors">Privacidad</a>
       </div>
-
-    </div>
-  </section>
-
-  <!-- ========================================================================= -->
-  <!-- FOOTER -->
-  <!-- ========================================================================= -->
-  <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
-    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-      
-      <div class="flex items-center gap-2">
-        <span class="font-black text-base text-white">REISBLOC <span class="text-teal-400 font-light">STORE</span></span>
-        <span class="text-[10px] text-amber-400 font-mono bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/40">
-          reisbloc.com &middot; store.reisbloc.com
-        </span>
-      </div>
-
-      <p class="text-[11px] text-center text-slate-500">
-        &copy; 2026 Reisbloc Store. Todos los derechos reservados. Certificado PCI-DSS v4.0 SAQ A & OWASP ASVS Nivel 2.
-      </p>
-
-      <div class="flex items-center gap-5 text-xs font-medium">
-        <a href="https://store.reisbloc.com/login" class="text-teal-400 hover:underline">Acceso POS (store.reisbloc.com)</a>
-        <a href="./security.html" class="hover:text-cyan-400 transition">Seguridad</a>
-        <a href="./terms.html" class="hover:text-cyan-400 transition">Términos</a>
-        <a href="./privacy.html" class="hover:text-cyan-400 transition">Privacidad</a>
-      </div>
-
     </div>
   </footer>
 
-  <!-- ========================================================================= -->
-  <!-- MODAL: COTIZACIÓN Y DISEÑO A LA MEDIDA -->
-  <!-- ========================================================================= -->
-  <div id="contactModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-8 space-y-4 sm:space-y-5 shadow-2xl text-white relative animate-fadeIn max-h-[92vh] overflow-y-auto my-auto">
-      <button onclick="closeContactModal()" class="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-white text-xl">
+  <!-- ===================================================================== -->
+  <!-- BRUTALIST QUOTE MODAL                                                 -->
+  <!-- ===================================================================== -->
+  <div id="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title" class="hidden fixed inset-0 bg-[#1C2B39]/80 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="quote-modal-card" class="bg-[#FFF7E2] border-2 border-[#1C2B39] shadow-[8px_8px_0px_#1C2B39] max-w-lg w-full p-6 sm:p-8 space-y-5 text-[#1C2B39] relative max-h-[92vh] overflow-y-auto my-auto">
+      <button type="button" id="close-quote-modal" aria-label="Cerrar ventana" class="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border-2 border-[#1C2B39] bg-[#FFF7E2] hover:bg-[#1C2B39] hover:text-[#FFF7E2] font-bold text-lg">
         &times;
       </button>
 
-      <div id="contactFormContainer">
-        <div class="space-y-1">
-          <h3 class="text-xl sm:text-2xl font-black text-white">Diseñar Mi Solución a la Medida</h3>
-          <p class="text-xs text-slate-400">Cuéntanos sobre tu negocio para generar una propuesta personalizada sin costo.</p>
+      <div id="quote-form-wrap">
+        <div class="space-y-1 pr-12">
+          <h3 id="quote-modal-title" class="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+            Platicar tu proyecto
+          </h3>
+          <p class="text-sm text-[#334657]">
+            Respuesta humana por WhatsApp en menos de 2 horas, sin compromiso.
+          </p>
         </div>
 
-        <form id="contactForm" onsubmit="handleContactSubmit(event)" class="space-y-3.5 sm:space-y-4 pt-2 sm:pt-3">
+        <form id="quote-form" class="space-y-4 pt-5">
           <div>
-            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Nombre de tu Negocio *</label>
-            <input id="formBusinessName" required type="text" placeholder="Ej: Boutique Central o Restaurante El Farol" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-teal-400 focus:outline-none" />
+            <label for="q-business" class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5">
+              Negocio, colegio o proyecto *
+            </label>
+            <input id="q-business" required type="text" placeholder="Ej: Boutique Central, Colegio o Canal de Ventas" class="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Tu Nombre *</label>
-              <input id="formContactName" required type="text" placeholder="Tu nombre" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-teal-400 focus:outline-none" />
+              <label for="q-name" class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5">
+                Tu nombre *
+              </label>
+              <input id="q-name" required type="text" placeholder="Tu nombre" class="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">WhatsApp / Teléfono *</label>
-              <input id="formPhone" required type="tel" placeholder="10 dígitos" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-teal-400 focus:outline-none" />
+              <label for="q-phone" class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5">
+                WhatsApp (10 dígitos) *
+              </label>
+              <input id="q-phone" required type="tel" inputmode="tel" placeholder="445 000 0000" class="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none" />
+              <p id="q-phone-err" class="hidden text-xs text-[#C8323E] font-bold mt-1"></p>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Giro / Necesidad Principal</label>
-            <select id="formNeeds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:border-teal-400 focus:outline-none">
-              <option value="Retail Boutique + Terminal Clip">Tienda Retail / Boutique + Terminal Clip</option>
-              <option value="Mayoreo por Paquete + E-commerce WhatsApp">Venta por Paquete / Mayoreo + E-commerce</option>
-              <option value="Restaurante / Bar / Dark Kitchen">Restaurante / Bar / Comandero Cocina</option>
-              <option value="POS Multi-Sucursal + Facturacion CFDI 4.0">Multi-sucursal + Facturación Electrónica SAT</option>
-              <option value="Desarrollo 100% Personalizado">Desarrollo Especial a la Medida</option>
+            <label for="q-needs" class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5">
+              Frente o necesidad
+            </label>
+            <select id="q-needs" class="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none">
+              <option value="Comercio / POS a la Medida">Comercio / POS a la Medida</option>
+              <option value="Agentes de Ventas / WhatsApp Meta API + Memoria">Agentes de Ventas / WhatsApp Meta API + Memoria</option>
+              <option value="Mayoreo / Tienda en Línea + WhatsApp">Mayoreo / Tienda en Línea + WhatsApp</option>
+              <option value="F&amp;B / Dark Kitchen + Cocina KDS">F&amp;B / Dark Kitchen + Cocina KDS</option>
+              <option value="Educación / Digitalización / Moodle">Educación / Digitalización / Moodle + IA</option>
+              <option value="Taller / Reciclaje Electrónico / Hardware">Taller / Reciclaje Electrónico / Hardware</option>
+              <option value="Proyecto Especial a la Medida">Otro proyecto a la medida</option>
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Detalles Adicionales (Opcional)</label>
-            <textarea id="formNotes" rows="2" placeholder="Número de cajas, sucursales o funciones especiales..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-teal-400 focus:outline-none"></textarea>
+            <label for="q-notes" class="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5">
+              Detalles adicionales (opcional)
+            </label>
+            <textarea id="q-notes" rows="2" placeholder="Qué quieres resolver, presupuesto o dudas..." class="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none"></textarea>
           </div>
 
-          <button type="submit" class="w-full py-4 rounded-2xl btn-gradient-primary text-slate-950 font-black text-sm shadow-xl flex items-center justify-center gap-2">
-            <span>Enviar Solicitud por WhatsApp</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+          <button type="submit" class="w-full py-4 bg-[#E67E51] text-white border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm shadow-[4px_4px_0px_#1C2B39] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] transition-all">
+            Enviar por WhatsApp &#8599;
           </button>
         </form>
       </div>
 
-      <!-- Success State -->
-      <div id="contactSuccess" class="hidden text-center py-8 space-y-4">
-        <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-3xl">
-          ✓
-        </div>
-        <h4 class="text-2xl font-black text-white">¡Solicitud Lista!</h4>
-        <p class="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed">
-          Abriendo canal directo de WhatsApp para atender tu propuesta a la medida de inmediato.
+      <div id="quote-success-wrap" class="hidden py-6 space-y-4">
+        <h4 class="text-2xl font-extrabold uppercase">&iexcl;Mensaje listo!</h4>
+        <p class="text-sm text-[#334657] leading-relaxed">
+          Si tu navegador bloqueó la ventana emergente, abre el chat directo con este botón:
         </p>
-        <button onclick="closeContactModal()" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
-          Cerrar
-        </button>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL: DEMOSTRACIÓN EN VIVO -->
-  <!-- ========================================================================= -->
-  <div id="videoModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl text-white relative animate-fadeIn">
-      <button onclick="closeVideoModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl z-10">
-        &times;
-      </button>
-      
-      <div class="mb-6 space-y-1">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-[11px] font-bold">
-          <span>▶ Flujo Operativo en Tiempo Real</span>
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <a id="quote-wa-fallback" href="#" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-[#0E9AA7] text-white border-2 border-[#1C2B39] font-extrabold uppercase text-xs inline-flex items-center justify-center gap-2 shadow-[3px_3px_0px_#1C2B39]">
+            Abrir WhatsApp ahora &#8599;
+          </a>
+          <button type="button" id="close-quote-success" class="px-5 py-3 bg-[#F5EBD0] border-2 border-[#1C2B39] text-[#1C2B39] text-xs font-extrabold uppercase">
+            Cerrar
+          </button>
         </div>
-        <h4 class="text-xl sm:text-2xl font-black text-white">
-          Demostración: Reisbloc Store & Clip Total 3
-        </h4>
-        <p class="text-xs text-slate-400">Cómo fluye una venta de alto volumen sin digitación manual.</p>
-      </div>
-
-      <!-- Interactive 3-Step Preview Card -->
-      <div class="space-y-3 bg-slate-950 p-4 sm:p-5 rounded-2xl border border-slate-800">
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-          <div class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 flex items-center justify-center font-bold text-xs flex-shrink-0">1</div>
-          <div>
-            <h5 class="text-xs font-bold text-white">Captura Ultra-rápida & Código de Barras</h5>
-            <p class="text-[11px] text-slate-400">Escaneo de artículos por pieza o paquete con descuento automático de promociones y mayoreo.</p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900/80 border border-teal-500/30">
-          <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-xs flex-shrink-0">2</div>
-          <div>
-            <h5 class="text-xs font-bold text-amber-300">Cobro Automático con Terminal Clip Total 3</h5>
-            <p class="text-[11px] text-slate-400">El cajero presiona "Cobrar" y el monto exacto aparece en la terminal bancaria Clip al instante. Cero errores humanos.</p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-          <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-xs flex-shrink-0">3</div>
-          <div>
-            <h5 class="text-xs font-bold text-white">Ticket Fiscal, Inventario & Modo Offline-First</h5>
-            <p class="text-[11px] text-slate-400">Impresión térmica inmediata, timbrado CFDI 4.0 opcional y actualización de stock multi-caja en milisegundos.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-800">
-        <a href="https://store.reisbloc.com/login" class="w-full sm:w-auto px-5 py-2.5 rounded-xl btn-gradient-primary text-slate-950 font-black text-xs text-center">
-          Probar POS en Vivo &rarr;
-        </a>
-        <button onclick="closeVideoModal(); openContactModal();" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-teal-300 font-bold text-xs text-center">
-          Agendar Demostración por WhatsApp
-        </button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- CLIENT SCRIPTS -->
-  <!-- ========================================================================= -->
   <script>
-    function openContactModal() {
-      document.getElementById('contactModal').classList.remove('hidden');
-      document.getElementById('contactFormContainer').classList.remove('hidden');
-      document.getElementById('contactSuccess').classList.add('hidden');
-    }
-
-    function closeContactModal() {
-      document.getElementById('contactModal').classList.add('hidden');
-    }
-
-    function openVideoModal() {
-      const modal = document.getElementById('videoModal');
-      modal.classList.remove('hidden');
-    }
-
-    function closeVideoModal() {
-      const modal = document.getElementById('videoModal');
-      modal.classList.add('hidden');
-    }
-
-    function handleContactSubmit(e) {
-      e.preventDefault();
-      const businessName = document.getElementById('formBusinessName').value;
-      const contactName = document.getElementById('formContactName').value;
-      const phone = document.getElementById('formPhone').value;
-      const needs = document.getElementById('formNeeds').value;
-      const notes = document.getElementById('formNotes').value;
-
-      document.getElementById('contactFormContainer').classList.add('hidden');
-      document.getElementById('contactSuccess').classList.remove('hidden');
-
-      const text = encodeURIComponent(
-        `Hola equipo Reisbloc 👋 Me interesa cotizar una solución a la medida:\n\n` +
-        `• Negocio: ${businessName}\n` +
-        `• Contacto: ${contactName}\n` +
-        `• Teléfono: ${phone}\n` +
-        `• Necesidad: ${needs}\n` +
-        (notes ? `• Notas: ${notes}\n` : '') +
-        `\nQuisiera información sobre la implementación.`
-      );
-
-      setTimeout(() => {
-        window.open(`https://wa.me/5215665848231?text=${text}`, '_blank');
-      }, 1000);
-    }
-
-    // Cerrar con Escape
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeContactModal();
-        closeVideoModal();
+    (function () {
+      // 1. Mobile Menu
+      var menuToggle = document.getElementById('mobile-menu-toggle');
+      var menuDrawer = document.getElementById('mobile-menu-drawer');
+      if (menuToggle && menuDrawer) {
+        menuToggle.addEventListener('click', function () {
+          var isHidden = menuDrawer.classList.toggle('hidden');
+          menuToggle.setAttribute('aria-expanded', String(!isHidden));
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+          link.addEventListener('click', function () {
+            menuDrawer.classList.add('hidden');
+            menuToggle.setAttribute('aria-expanded', 'false');
+          });
+        });
       }
-    });
-  </script>
 
+      // 2. Scroll Progress for Manifesto
+      var narrativeEl = document.getElementById('filosofia');
+      var narrativePct = document.getElementById('narrative-pct');
+      var narrativeBar = document.getElementById('narrative-bar');
+      function updateScroll() {
+        if (!narrativeEl || !narrativePct || !narrativeBar) return;
+        var rect = narrativeEl.getBoundingClientRect();
+        var vh = window.innerHeight || 800;
+        var total = Math.max(1, rect.height - vh * 0.45);
+        var scrolled = Math.min(total, Math.max(0, vh * 0.65 - rect.top));
+        var pct = Math.round((scrolled / total) * 100);
+        narrativePct.textContent = pct + '%';
+        narrativeBar.style.width = pct + '%';
+      }
+      window.addEventListener('scroll', updateScroll, { passive: true });
+      updateScroll();
+
+      // 3. Accordion Slabs (4 Worlds)
+      var slabButtons = document.querySelectorAll('.slab-toggle');
+      var slabPanels = document.querySelectorAll('.slab-panel');
+      var activeColors = {
+        retail: 'bg-[#0E9AA7] text-white',
+        agents: 'bg-[#1C2B39] text-[#FFF7E2]',
+        education: 'bg-[#0E9AA7] text-white',
+        kintsugi: 'bg-[#E67E51] text-white'
+      };
+      var inactiveCls = 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]';
+
+      slabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-slab');
+          slabPanels.forEach(function (p) { p.classList.add('hidden'); });
+          slabButtons.forEach(function (b) {
+            var k = b.getAttribute('data-slab');
+            b.className = 'slab-toggle w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ' + (k === target ? activeColors[k] : inactiveCls);
+            var ic = b.querySelector('.slab-icon');
+            if (ic) ic.innerHTML = k === target ? '&minus;' : '+';
+          });
+          var activePanel = document.getElementById('slab-panel-' + target);
+          if (activePanel) activePanel.classList.remove('hidden');
+        });
+      });
+
+      // 4. Clip Calculator
+      var slider = document.getElementById('ticket-slider');
+      if (slider) {
+        slider.addEventListener('input', function () {
+          var base = Number(slider.value);
+          var fee = Math.round(base * 0.0308 * 100) / 100;
+          var tot = base + fee;
+          document.getElementById('clip-base-label').textContent = '$' + base.toLocaleString('es-MX') + '.00 MXN';
+          document.getElementById('clip-subtotal').textContent = '$' + base.toFixed(2);
+          document.getElementById('clip-fee').textContent = '+$' + fee.toFixed(2);
+          document.getElementById('clip-total').textContent = '$' + tot.toFixed(2) + ' MXN';
+        });
+      }
+
+      // 5. Persistent Agent Toggle
+      document.querySelectorAll('.agent-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-agent');
+          document.querySelectorAll('.agent-btn').forEach(function (b) {
+            var m = b.getAttribute('data-agent');
+            b.className = 'agent-btn py-2.5 px-3 ' + (m === 'reisbloc' ? 'border-l-2 border-[#1C2B39] ' : '') + (m === mode ? (m === 'reisbloc' ? 'bg-[#0E9AA7] text-white' : 'bg-[#1C2B39] text-[#FFF7E2]') : 'bg-[#FFF7E2] text-[#1C2B39]');
+          });
+          var box = document.getElementById('agent-reply-box');
+          if (box) {
+            box.innerHTML = mode === 'reisbloc'
+              ? '<span class="block font-[\'JetBrains_Mono\',monospace] text-[11px] font-bold uppercase text-[#0E9AA7]">MEMORIA SUPABASE + N8N + DISCOVERY STRAIGHT LINE:</span><p class="text-sm sm:text-base font-medium text-[#1C2B39]">“¡Qué gusto leerte, Carlos! Teníamos anotadas tus 2 sucursales y la urgencia de controlar traspasos. ¿Qué fue lo que más le hizo sentido a tu socio para arrancar esta semana?”</p>'
+              : '<span class="block font-[\'JetBrains_Mono\',monospace] text-[11px] font-bold uppercase text-[#C8323E]">RESPUESTA ROBÓTICA QUE ENFRÍA LA VENTA:</span><p class="text-sm sm:text-base font-medium text-[#1C2B39]">“Hola. Presiona 1 para ventas, 2 para soporte, y vuelve a escribir tu nombre, giro y qué necesitas.”</p>';
+          }
+        });
+      });
+
+      // 6. Education Scene Switcher
+      var eduScenes = [
+        {
+          ctx: 'EN EL TRANSPORTE O EN CASA',
+          stu: '“I have 15 minutes on the bus before class. Can we practice the job interview dialogue?”',
+          coa: '“¡Claro! Aprovechemos el trayecto. I’ll be the interviewer: Tell me about a project you enjoyed working on.”'
+        },
+        {
+          ctx: 'EN EL COLEGIO O ESTUDIANDO SOLO',
+          stu: '“Yesterday I goed to the library to finish my workbook.”',
+          coa: '“¡Muy buena idea! Solo cambia ‘goed’ por ‘went’: ‘Yesterday I went to the library.’ Say the whole phrase out loud.”'
+        }
+      ];
+      var eduIdx = 0;
+      var eduBtn = document.getElementById('edu-next-btn');
+      if (eduBtn) {
+        eduBtn.addEventListener('click', function () {
+          eduIdx = (eduIdx + 1) % eduScenes.length;
+          document.getElementById('edu-context').textContent = eduScenes[eduIdx].ctx;
+          document.getElementById('edu-student').textContent = eduScenes[eduIdx].stu;
+          document.getElementById('edu-coach').textContent = eduScenes[eduIdx].coa;
+        });
+      }
+
+      // 7. Kintsugi Toggle
+      document.querySelectorAll('.kintsugi-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-kintsugi');
+          document.querySelectorAll('.kintsugi-btn').forEach(function (b) {
+            var m = b.getAttribute('data-kintsugi');
+            b.className = 'kintsugi-btn py-2.5 px-3 ' + (m === 'repair' ? 'border-l-2 border-[#1C2B39] ' : '') + (m === mode ? (m === 'repair' ? 'bg-[#E67E51] text-white' : 'bg-[#1C2B39] text-[#FFF7E2]') : 'bg-[#FFF7E2] text-[#1C2B39]');
+          });
+          var box = document.getElementById('kintsugi-box');
+          if (box) {
+            box.innerHTML = mode === 'repair'
+              ? '<p class="font-extrabold uppercase text-base text-[#1C2B39]">Diagnóstico + Rescate + Segunda Vida</p><p class="text-sm text-[#273B4E] leading-relaxed">Se aprovecha cada pieza útil, se optimiza el equipo para mostrador o aula y se frena la basura electrónica. Lo que tú contribuiste a reparar vale mil veces más.</p>'
+              : '<p class="font-extrabold uppercase text-base text-[#C8323E]">Tirar sin revisar = Fuga de recursos</p><p class="text-sm text-[#273B4E] leading-relaxed">Equipos con gran parte de su vida útil terminan desechados por falta de oficio técnico, obligando a gastar de nuevo sin necesidad.</p>';
+          }
+        });
+      });
+
+      // 8. Quote Modal
+      var modal = document.getElementById('quote-modal');
+      var formWrap = document.getElementById('quote-form-wrap');
+      var successWrap = document.getElementById('quote-success-wrap');
+      var needsSelect = document.getElementById('q-needs');
+      function openQuote(need) {
+        if (menuDrawer) menuDrawer.classList.add('hidden');
+        if (formWrap) formWrap.classList.remove('hidden');
+        if (successWrap) successWrap.classList.add('hidden');
+        if (need && needsSelect) needsSelect.value = need;
+        if (modal) modal.classList.remove('hidden');
+      }
+      function closeQuote() {
+        if (modal) modal.classList.add('hidden');
+      }
+      ['open-quote-nav', 'open-quote-mobile', 'open-quote-hero', 'open-quote-footer'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', function () { openQuote(); });
+      });
+      document.querySelectorAll('.quote-trigger').forEach(function (btn) {
+        btn.addEventListener('click', function () { openQuote(btn.getAttribute('data-need')); });
+      });
+      ['close-quote-modal', 'close-quote-success'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', closeQuote);
+      });
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeQuote();
+        });
+      }
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeQuote();
+      });
+
+      var quoteForm = document.getElementById('quote-form');
+      if (quoteForm) {
+        quoteForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var b = document.getElementById('q-business').value.trim();
+          var n = document.getElementById('q-name').value.trim();
+          var p = document.getElementById('q-phone').value.trim();
+          var need = document.getElementById('q-needs').value;
+          var notes = document.getElementById('q-notes').value.trim();
+          var errEl = document.getElementById('q-phone-err');
+          if (p.replace(/\D/g, '').length < 10) {
+            errEl.textContent = 'Ingresa un número de WhatsApp válido de al menos 10 dígitos.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          errEl.classList.add('hidden');
+          var txt = 'Hola equipo Reisbloc, me interesa platicar sobre un proyecto:\n\n' +
+            '• Proyecto / Negocio: ' + b + '\n' +
+            '• Contacto: ' + n + '\n' +
+            '• WhatsApp: ' + p + '\n' +
+            '• Área: ' + need + '\n' +
+            (notes ? '• Detalles: ' + notes + '\n' : '') +
+            '\nQuedo atento para revisar cómo podemos trabajarlo.';
+          var url = 'https://wa.me/5214451457252?text=' + encodeURIComponent(txt);
+          document.getElementById('quote-wa-fallback').setAttribute('href', url);
+          formWrap.classList.add('hidden');
+          successWrap.classList.remove('hidden');
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      // 9. Interactive 4D Tesseract Canvas
+      var canvas = document.getElementById('tesseract-canvas');
+      if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var vertices = [];
+        for (var i = 0; i < 16; i++) {
+          vertices.push({ x: i & 1 ? 1 : -1, y: i & 2 ? 1 : -1, z: i & 4 ? 1 : -1, w: i & 8 ? 1 : -1 });
+        }
+        var edges = [];
+        for (var a = 0; a < 16; a++) {
+          for (var b = a + 1; b < 16; b++) {
+            var diff = a ^ b;
+            if (diff === 1 || diff === 2 || diff === 4 || diff === 8) {
+              edges.push({ a: a, b: b, kind: diff === 8 ? 'bridge' : (a & 8) === 0 ? 'outer' : 'inner' });
+            }
+          }
+        }
+        var st = {
+          mode: '4d',
+          isDragging: false,
+          lastX: 0,
+          lastY: 0,
+          velX: 0.005,
+          velY: 0.0035,
+          angleXZ: 0.62,
+          angleYZ: 0.44,
+          angleXW: 0.74,
+          angleZW: 2.06,
+          scrollOffset: 0,
+          dim3Factor: 1,
+          dim4Factor: 1
+        };
+        document.querySelectorAll('.dim-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            st.mode = btn.getAttribute('data-dim');
+            document.querySelectorAll('.dim-btn').forEach(function (b) {
+              var d = b.getAttribute('data-dim');
+              var cls = 'dim-btn py-3 px-2 font-[\'JetBrains_Mono\',monospace] text-xs font-bold uppercase transition-colors ';
+              if (d === st.mode) {
+                cls += d === '2d' ? 'bg-[#1C2B39] text-[#FFF7E2]' : d === '3d' ? 'bg-[#0E9AA7] text-white' : 'bg-[#E67E51] text-white';
+              } else {
+                cls += 'text-[#1C2B39] hover:bg-[#E6DCC3]';
+              }
+              b.className = cls;
+            });
+          });
+        });
+        window.addEventListener('scroll', function () { st.scrollOffset = window.scrollY * 0.0022; }, { passive: true });
+        function resizeCanvas() {
+          var rect = canvas.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        canvas.addEventListener('pointerdown', function (e) {
+          canvas.setPointerCapture(e.pointerId);
+          st.isDragging = true;
+          st.lastX = e.clientX;
+          st.lastY = e.clientY;
+        });
+        canvas.addEventListener('pointermove', function (e) {
+          if (!st.isDragging) return;
+          var dx = e.clientX - st.lastX;
+          var dy = e.clientY - st.lastY;
+          st.lastX = e.clientX;
+          st.lastY = e.clientY;
+          st.angleXZ += dx * 0.011;
+          st.angleYZ += dy * 0.011;
+          st.angleXW += dx * 0.007;
+          st.velX = dx * 0.0025;
+          st.velY = dy * 0.0025;
+        });
+        canvas.addEventListener('pointerup', function () { st.isDragging = false; });
+        canvas.addEventListener('pointercancel', function () { st.isDragging = false; });
+
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var frameCount = 0;
+        var telemetryEl = document.getElementById('tesseract-telemetry');
+
+        function renderTesseract() {
+          var rect = canvas.getBoundingClientRect();
+          var width = rect.width;
+          var height = rect.height;
+          var target3 = st.mode === '2d' ? 0 : 1;
+          var target4 = st.mode === '4d' ? 1 : st.mode === '3d' ? 0 : 0.28;
+          st.dim3Factor += (target3 - st.dim3Factor) * 0.09;
+          st.dim4Factor += (target4 - st.dim4Factor) * 0.09;
+
+          if (!st.isDragging && !prefersReduced) {
+            st.angleXZ += st.velX;
+            st.angleYZ += st.velY;
+            st.angleXW += 0.0075 * st.dim4Factor;
+            st.angleZW += 0.0052 * st.dim4Factor;
+            st.velX += (0.0045 - st.velX) * 0.04;
+            st.velY += (0.003 - st.velY) * 0.04;
+          }
+
+          var xw = (st.angleXW + st.scrollOffset) * st.dim4Factor;
+          var zw = (st.angleZW + st.scrollOffset * 0.7) * st.dim4Factor;
+          var xz = st.angleXZ * st.dim3Factor;
+          var yz = st.angleYZ * st.dim3Factor;
+          var cosXW = Math.cos(xw), sinXW = Math.sin(xw);
+          var cosZW = Math.cos(zw), sinZW = Math.sin(zw);
+          var cosXZ = Math.cos(xz), sinXZ = Math.sin(xz);
+          var cosYZ = Math.cos(yz), sinYZ = Math.sin(yz);
+
+          ctx.clearRect(0, 0, width, height);
+          var cx = width / 2, cy = height / 2;
+          var baseScale = Math.min(width, height) * 0.24;
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(28, 43, 57, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cx, 0); ctx.lineTo(cx, height);
+          ctx.moveTo(0, cy); ctx.lineTo(width, cy);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseScale * 1.45, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          var projected = vertices.map(function (v) {
+            var x1 = v.x * cosXW - v.w * sinXW;
+            var w1 = v.x * sinXW + v.w * cosXW;
+            var z1 = v.z * cosZW - w1 * sinZW;
+            var w2 = v.z * sinZW + w1 * cosZW;
+            var p4 = st.mode === '2d' ? (v.w > 0 ? 0.62 : 1) : 3.1 / (3.1 - w2 * 0.85 * st.dim4Factor);
+            var x3 = x1 * p4, y3 = v.y * p4, z3 = z1 * p4;
+            var rx = x3 * cosXZ - z3 * sinXZ;
+            var rz1 = x3 * sinXZ + z3 * cosXZ;
+            var ry = y3 * cosYZ - rz1 * sinYZ;
+            var rz2 = y3 * sinYZ + rz1 * cosYZ;
+            var p3 = 4.2 / (4.2 - rz2 * 0.7 * st.dim3Factor);
+            return { sx: cx + rx * p3 * baseScale, sy: cy + ry * p3 * baseScale, depth: rz2 + w2 * 0.5 };
+          });
+
+          var sorted = edges.slice().sort(function (e1, e2) {
+            return (projected[e1.a].depth + projected[e1.b].depth) - (projected[e2.a].depth + projected[e2.b].depth);
+          });
+
+          for (var j = 0; j < sorted.length; j++) {
+            var edge = sorted[j];
+            var pa = projected[edge.a], pb = projected[edge.b];
+            var alpha = Math.min(1, Math.max(0.35, 0.68 + ((pa.depth + pb.depth) * 0.5) * 0.18));
+            ctx.beginPath();
+            ctx.moveTo(pa.sx, pa.sy);
+            ctx.lineTo(pb.sx, pb.sy);
+            if (edge.kind === 'bridge') {
+              ctx.strokeStyle = 'rgba(230, 126, 81, ' + alpha + ')';
+              ctx.lineWidth = 2.4;
+            } else if (edge.kind === 'inner') {
+              ctx.strokeStyle = 'rgba(14, 154, 167, ' + alpha + ')';
+              ctx.lineWidth = 2.2;
+            } else {
+              ctx.strokeStyle = 'rgba(28, 43, 57, ' + alpha + ')';
+              ctx.lineWidth = 2.8;
+            }
+            ctx.lineCap = 'square';
+            ctx.stroke();
+          }
+
+          for (var k = 0; k < projected.length; k++) {
+            var p = projected[k];
+            var sz = p.depth > 0 ? 6 : 4.5;
+            ctx.fillStyle = (k & 8) !== 0 ? '#E67E51' : '#1C2B39';
+            ctx.fillRect(p.sx - sz / 2, p.sy - sz / 2, sz, sz);
+          }
+
+          frameCount++;
+          if (frameCount % 12 === 0 && telemetryEl) {
+            var dxw = String(Math.round((((xw * 180) / Math.PI) % 360 + 360) % 360)).padStart(3, '0');
+            var dzw = String(Math.round((((zw * 180) / Math.PI) % 360 + 360) % 360)).padStart(3, '0');
+            telemetryEl.textContent = 'θ_XW:' + dxw + '° · θ_ZW:' + dzw + '°';
+          }
+          window.requestAnimationFrame(renderTesseract);
+        }
+        window.requestAnimationFrame(renderTesseract);
+      }
+    })();
+  </script>
 </body>
 </html>
