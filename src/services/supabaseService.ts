@@ -1960,14 +1960,11 @@ class SupabaseService {
         }
       } catch { /* ignore storage quota/parse errors */ }
 
-      const organization = isUuidIdentifier(tenantIdentifier)
-        ? await this.getOrganizationById(tenantIdentifier)
-        : await this.getOrganizationBySlug(tenantIdentifier)
-      if (!organization?.id) return []
-
-      // 1. Consultar la función RPC Gold Standard 'get_public_storefront_catalog'
+      // 1. Consultar directamente la función RPC Gold Standard 'get_public_storefront_catalog'
+      // (SECURITY DEFINER): resuelve slug o UUID internamente sin requerir SELECT directo
+      // sobre `organizations` ni `retail_products` para usuarios `anon`, y nunca expone `unit_cost`.
       const { data: rpcData, error: rpcError } = await supabase.rpc('get_public_storefront_catalog', {
-        p_slug: organization.id
+        p_slug: tenantIdentifier
       })
 
       if (!rpcError && rpcData) {
