@@ -20,6 +20,20 @@
 
 ---
 
+## 📌 RECORDATORIOS PROGRAMADOS `[IMPORTANTE]`
+
+### 1. `[IMPORTANTE]` Viernes 18 de Diciembre de 2026 (Madrugada) — Nuevo Security Hardening
+> 🌙 **VENTANA DE BAJO TRÁFICO:** Crear rama limpia desde `main` (`feat/security-hardening-soc2-iso`) para ejecutar el hardening sin afectar usuarios activos en producción:
+> - Validar primero en **Supabase DEV** (`jnyyaclrelqcqzjummwe`) y luego en **Staging** antes de abrir PR a `main`.
+> - Nota: la rama anterior `feat/security-hardening-deps` fue eliminada el 14 Dic 2026 (quedó respaldo local en `git stash` como `backup-pre-friday-hardening-dec14` por si se necesita consultar algo).
+
+### 2. `[IMPORTANTE]` Miércoles 16 de Diciembre de 2026 — Deuda Técnica `@solana/web3.js` v3 (PR #20) y Catálogo/Inventario Moda Miel
+> 🗓️ **REGLA ACTIVA PARA AGENTES:** A partir del **miércoles 16 de diciembre de 2026**, recordar al propietario atender estas dos deudas técnicas **paso a paso** (siempre probando primero en **DEV** `jnyyaclrelqcqzjummwe` → **Staging** → PR a `main`):
+> 1. **Solana v3 (`@solana/web3.js` PR #20):** Si `package.json` sigue en `^1.x`, crear rama `feat/solana-v3`, migrar `src/services/cryptoPaymentService.ts` (`Connection`, `PublicKey`, `getSignaturesForAddress`) a v3 / `@solana/kit` (`createSolanaRpc`, `address`, `.send()`), y validar con Node `>=22` (`npm run build`, `npm run lint`).
+> 2. **Productos activos en `modamielmx.reisbloc.com` (`retail_products` / RPC `SECURITY DEFINER`):** Revisar con extremo cuidado en **DEV** por qué `anon` / usuarios de Moda Miel no ven productos tras el `REVOKE ALL ... FROM anon` (`20261204120000`), verificar `auth_uid` en `public.users` y diseñar sin regresiones el RPC seguro de solo lectura (sin exponer `unit_cost`).
+
+---
+
 ## 🏢 Estatus de Tenants en Producción y Desarrollo
 
 | Tenant | Dominio Oficial | Org ID | Estado | Branding / Tema | Features Activas |
