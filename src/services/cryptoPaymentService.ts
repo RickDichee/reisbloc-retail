@@ -81,16 +81,16 @@ class CryptoPaymentService {
         { limit: 10 }
       )
 
-      const recentTx = signatures.find(tx => 
-        tx.signature && tx.blockTime && 
-        (Date.now() / 1000 - tx.blockTime) < 1800
+      const recentTx = signatures.find(tx =>
+        tx.signature && tx.blockTime != null &&
+        (Date.now() / 1000 - Number(tx.blockTime)) < 1800
       )
 
       if (recentTx) {
         return {
           status: recentTx.confirmationStatus === 'finalized' ? 'completed' : 'confirmed',
           transactionSignature: recentTx.signature,
-          confirmedAt: recentTx.blockTime ? new Date(recentTx.blockTime * 1000) : undefined
+          confirmedAt: recentTx.blockTime != null ? new Date(Number(recentTx.blockTime) * 1000) : undefined
         }
       }
 
