@@ -1070,7 +1070,11 @@ class SupabaseService {
         }
       })
 
-      const allOrders = [...validLocal, ...normalizedRemote]
+      const allOrders = [...validLocal, ...normalizedRemote].filter((ord: any) => {
+        const fullyPaid = Boolean(ord.isPaid || ord.paymentStatus === 'paid' || (Number(ord.total || 0) > 0 && Number(ord.pendingBalance ?? 0) <= 0))
+        if (ord.status === 'entregado' && fullyPaid) return false
+        return true
+      })
       logger.info('supabase', `✅ Found ${allOrders.length} active pending/apartado orders`)
       return allOrders as Order[]
     }).catch(error => {

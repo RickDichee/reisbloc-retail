@@ -100,6 +100,7 @@ export default function PendingOrdersModal({
   const [newOrderItems, setNewOrderItems] = useState<OrderItem[]>([])
   const [newOrderInitialAbono, setNewOrderInitialAbono] = useState<string>('')
   const [newOrderProductSearch, setNewOrderProductSearch] = useState('')
+  const [orderSearch, setOrderSearch] = useState('')
 
   // ➕ Prenda Fuera de Catálogo / Prenda Manual
   const [manualModal, setManualModal] = useState<{
@@ -217,8 +218,28 @@ export default function PendingOrdersModal({
     o.status !== 'cancelled' && 
     o.status !== 'completed' && 
     o.status !== 'paid' && 
-    (o as any).status !== 'deleted'
+    (o as any).status !== 'deleted' &&
+    // Pedidos ya pagados al 100% y entregados se archivan automáticamente
+    !(o.status === 'entregado' && (Boolean((o as any).isPaid) || Number((o as any).pendingBalance ?? 1) <= 0))
   )
+
+  const orderSearchTerm = orderSearch.trim().toLowerCase()
+  const visibleOrders = orderSearchTerm
+    ? activeOrders.filter(o => {
+        const folio = (o.id || '').replace('ticket-', '').slice(0, 8).toLowerCase()
+        const haystack = [
+          folio,
+          o.notes,
+          (o as any).customer_name,
+          (o as any).customerName,
+          (o as any).customer_phone,
+          (o as any).customerPhone,
+          (o as any).clientName,
+          ...(o.items || []).map(i => `${i.productName || ''} ${(i as any).sku || ''}`)
+        ].filter(Boolean).join(' ').toLowerCase()
+        return haystack.includes(orderSearchTerm)
+      })
+    : activeOrders
 
   const handleUpdateStatus = async (orderId: string, newStatus: Order['status']) => {
     setUpdatingId(orderId)
@@ -1374,6 +1395,37 @@ export default function PendingOrdersModal({
               </div>
             </div>
 
+            {/* 🔍 Buscador de pedidos por cliente, teléfono, folio o prenda */}
+            {activeOrders.length > 0 && (
+              <div className="relative mb-3">
+                <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <input
+                  type="search"
+                  aria-label="Buscar pedido por cliente, teléfono, folio o prenda"
+                  placeholder="Buscar por cliente, teléfono, folio o prenda..."
+                  value={orderSearch}
+                  onChange={e => setOrderSearch(e.target.value)}
+                  autoFocus
+                  className="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                {orderSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setOrderSearch('')}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+                {orderSearch && (
+                  <p className="text-[11px] font-bold text-slate-500 mt-1.5 px-1">
+                    {visibleOrders.length} de {activeOrders.length} pedidos coinciden
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Content list */}
             {activeOrders.length === 0 ? (
               <div className="py-16 text-center text-slate-400 space-y-3 my-auto">
@@ -1393,7 +1445,10 @@ export default function PendingOrdersModal({
               </div>
             ) : (
               <div className="overflow-y-auto space-y-4 pr-1 flex-1 custom-scrollbar">
-                {activeOrders.map((order) => {
+                {visibleOrders.length === 0 && (
+                  <p className="py-10 text-center text-sm font-bold text-slate-400">Ningún pedido coincide con "{orderSearch}"</p>
+                )}
+                {visibleOrders.map((order) => {
                   const folio = (order.id || '').replace('ticket-', '').slice(0, 8).toUpperCase()
                   const totalAmount = Number(order.total || 0)
                   const paidAmount = Number((order as any).paidAmount ?? (order as any).paid_amount ?? 0)

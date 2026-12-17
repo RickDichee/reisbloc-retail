@@ -1,237 +1,337 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
-  Shield,
-  HelpCircle,
   ShoppingBag,
-  ShoppingCart,
-  Shirt,
-  Heart,
-  QrCode,
-  Sparkles,
   Search,
-  MessageCircle,
   Plus,
   Minus,
-  CheckCircle,
+  Trash2,
+  ArrowUpRight,
+  Truck,
+  MapPin,
   Package,
-  UserCheck
+  X,
+  Check,
+  RefreshCw,
+  ZoomIn,
+  Copy
 } from 'lucide-react'
 import supabaseService from '@/services/supabaseService'
+import { Product } from '@/types/index'
 import { useAppStore } from '@/store/appStore'
-import { Product } from '@/types'
 
 interface CartItem {
   product: Product
   quantity: number
 }
 
-export default function ModaMielBrandPage() {
-  const { currentUser } = useAppStore()
-  const navigate = useNavigate()
+interface StoredCartEntry {
+  productId: string
+  quantity: number
+}
 
-  useEffect(() => {
-    if (currentUser) {
-      const adminRoles = ['admin', 'owner', 'superadmin', 'manager']
-      const target = adminRoles.includes(currentUser.role) ? '/admin' : '/pos'
-      navigate(target, { replace: true })
-    }
-  }, [currentUser, navigate])
+const MODAMIEL_ORG_ID = '1b498fa6-aca5-428c-9bdd-01e6fea30316'
+const MODAMIEL_WA_PRIMARY = '5214451457252'
+const MODAMIEL_WA_SECONDARY = '5214451050265'
+const CART_STORAGE_KEY = 'modamiel_public_cart_v2'
+const INITIAL_VISIBLE_COUNT = 24
+const PAGE_STEP = 24
 
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<string>('Todos')
-  const [cart, setCart] = useState<CartItem[]>([])
-  const [showCartModal, setShowCartModal] = useState(false)
+// Solo para modo ?demo=1 explícito (jamás se mezcla silenciosamente con inventario real)
+const DEMO_PACKAGES: Product[] = [
+  {
+    id: 'demo-mm-1',
+    name: 'Vestido Midi Floral Primavera',
+    price: 300,
+    packQuantity: 6,
+    category: 'VESTIDOS',
+    description: 'Corrida surtida CH, M y G. Tela fresca de caída suave.',
+    sku: 'MM-VES-06',
+    imageUrl: '/images/moda-miel-mx-banner.jpeg',
+    isAvailable: true,
+    active: true,
+    stock: 60,
+    currentStock: 60,
+    minimumStock: 6,
+    hasInventory: true,
+    createdAt: new Date(),
+    updatedAt: new Date()
+  },
+  {
+    id: 'demo-mm-2',
+    name: 'Blusa Satín Cuello V',
+    price: 105,
+    packQuantity: 10,
+    category: 'BLUSAS',
+    description: 'Colores surtidos de temporada. Corte favorecedor para boutique.',
+    sku: 'MM-BLU-10',
+    imageUrl: '/images/moda-miel-mx-logo.jpeg',
+    isAvailable: true,
+    active: true,
+    stock: 100,
+    currentStock: 100,
+    minimumStock: 10,
+    hasInventory: true,
+    createdAt: new Date(),
+    updatedAt: new Date()
+  }
+]
 
-  // Package presets fallback if DB is empty for demo
-  const fallbackPackages: Product[] = [
-    {
-      id: 'mm-pkg-1',
-      name: 'Paquete Vestidos de Temporada (Mayoreo)',
-      description: 'Lote de 6 vestidos surtidos de alta calidad para boutique.',
-      price: 1800,
-      category: 'Vestidos',
-      packQuantity: 6,
-      sku: 'MM-VES-06',
-      stock: 25,
-      isAvailable: true,
-      imageUrl: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=600&q=80',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      hasInventory: true,
-      active: true
-    },
-    {
-      id: 'mm-pkg-2',
-      name: 'Paquete Blusas Moda Importación',
-      description: 'Paquete de 12 blusas tendencias actuales en colores de temporada.',
-      price: 2400,
-      category: 'Blusas',
-      packQuantity: 12,
-      sku: 'MM-BLU-12',
-      stock: 40,
-      isAvailable: true,
-      imageUrl: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=600&q=80',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      hasInventory: true,
-      active: true
-    },
-    {
-      id: 'mm-pkg-3',
-      name: 'Paquete Conjuntos Femeninos Trendy',
-      description: 'Lote de 6 conjuntos de saco y pantalón/falda de vestir.',
-      price: 3200,
-      category: 'Conjuntos',
-      packQuantity: 6,
-      sku: 'MM-CNJ-06',
-      stock: 18,
-      isAvailable: true,
-      imageUrl: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      hasInventory: true,
-      active: true
-    },
-    {
-      id: 'mm-pkg-4',
-      name: 'Paquete Jeans Premium Stretch',
-      description: 'Paquete de 10 jeans mezclilla stretch corte colombiano.',
-      price: 3500,
-      category: 'Jeans',
-      packQuantity: 10,
-      sku: 'MM-[#JNS]-10',
-      stock: 30,
-      isAvailable: true,
-      imageUrl: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      hasInventory: true,
-      active: true
-    }
-  ]
-
-  useEffect(() => {
-    const loadStoreProducts = async () => {
-      setLoading(true)
-      console.log('🔍 [ModaMielMX] Descargando catálogo web en tiempo real...')
-
-      try {
-        const fetchedProducts = await supabaseService.getPublicProducts('modamiel')
-        console.log('📦 [ModaMielMX] Productos obtenidos:', fetchedProducts?.length || 0)
-
-        if (fetchedProducts && fetchedProducts.length > 0) {
-          setProducts(fetchedProducts)
-          setLoading(false)
-          return
-        }
-      } catch (e) {
-        console.error('❌ [ModaMielMX] Error descargando productos:', e)
+function unwrapDescription(raw?: string): { text: string; parsed: Record<string, any> } {
+  if (!raw || typeof raw !== 'string') return { text: '', parsed: {} }
+  let current = raw.trim()
+  let lastParsed: Record<string, any> = {}
+  let guard = 0
+  while (current.startsWith('{') && guard < 3) {
+    guard++
+    try {
+      const obj = JSON.parse(current)
+      if (obj && typeof obj === 'object') {
+        lastParsed = { ...lastParsed, ...obj }
+        current = typeof obj.description === 'string' ? obj.description.trim() : ''
+      } else {
+        break
       }
-
-      console.warn('⚠️ [ModaMielMX] Usando productos de demostración por omisión (fallbackPackages)')
-      setProducts(fallbackPackages)
-      setLoading(false)
+    } catch {
+      break
     }
-    loadStoreProducts()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }
+  if (current.includes('{') && current.includes('}')) {
+    current = ''
+  }
+  return { text: current, parsed: lastParsed }
+}
 
-  const categories = ['Todos', ...Array.from(new Set(products.map(p => p.category || 'General')))]
+function calculateModaMielPack(product: Product) {
+  const { text: cleanDesc, parsed } = unwrapDescription(product.description)
 
-  const filteredProducts = products.filter(p => {
-    const term = searchTerm.toLowerCase()
-    const matchesSearch =
-      p.name.toLowerCase().includes(term) ||
-      (p.sku && p.sku.toLowerCase().includes(term)) ||
-      (p.barcode && p.barcode.toLowerCase().includes(term)) ||
-      (p.description && p.description.toLowerCase().includes(term))
-    const matchesCat = selectedCategory === 'Todos' || p.category === selectedCategory
-    return matchesSearch && matchesCat
-  })
-
-  // 🔍 Helper para calcular detalles de paquete exactos sin inventar números ficticios
-  const calculatePackageItemDetails = (product: any) => {
-    let parsedDesc: any = {}
-    if (product.description && typeof product.description === 'string' && product.description.trim().startsWith('{')) {
-      try {
-        parsedDesc = JSON.parse(product.description)
-      } catch { /* ignore */ }
-    }
-
-    const explicitPackQty = Number(
-      product.packQuantity ||
+  const explicitQty = Number(
+    product.packQuantity ||
       (product as any).pack_quantity ||
-      (product as any).pack_qty ||
-      parsedDesc.packQty ||
-      parsedDesc.pack_quantity ||
-      product.wholesale_min_qty ||
-      product.wholesaleMinQty ||
-      0
-    )
+      parsed.packQty ||
+      parsed.pack_quantity ||
+      1
+  )
+  const packQty = explicitQty > 0 ? explicitQty : 1
 
-    const hasExplicitPackQty = explicitPackQty > 1
-    const packQty = hasExplicitPackQty ? explicitPackQty : 1
+  // En Moda Miel el precio registrado en inventario es el precio por pieza dentro del paquete
+  let unitPrice = Number(product.price || 0)
+  const nameStr = String(product.name || '').trim()
 
-    const rawPrice = Number(product.price || 0)
-    const wholesalePrice = Number(product.wholesalePrice || (product as any).wholesale_price || parsedDesc.wholesalePrice || 0)
-    const packPrice = Number((product as any).packPrice || (product as any).pack_price || parsedDesc.packPrice || 0)
-
-    let extractedPriceFromName: number | null = null
-    const nameStr = product.name || ''
-    if (nameStr.includes('$')) {
-      const afterDollar = nameStr.split('$')[1] || ''
-      const parsedNum = parseFloat(afterDollar)
-      if (!isNaN(parsedNum) && parsedNum > 0) {
-        extractedPriceFromName = parsedNum
-      }
-    }
-
-    let unitPackPrice = rawPrice
-    if (extractedPriceFromName !== null && extractedPriceFromName > 0) {
-      unitPackPrice = extractedPriceFromName
-    } else if (packPrice > 0) {
-      unitPackPrice = packPrice > rawPrice * 2 && hasExplicitPackQty ? packPrice / packQty : packPrice
-    } else if (wholesalePrice > 0) {
-      unitPackPrice = wholesalePrice
-    }
-
-    let cleanName = nameStr
-    if (cleanName.startsWith('$')) {
-      const dashPos = cleanName.indexOf('-')
-      if (dashPos !== -1 && dashPos < 30) {
-        cleanName = cleanName.slice(dashPos + 1)
-      }
-    }
-    if (cleanName.toUpperCase().startsWith('PQT')) {
-      const dashPos = cleanName.indexOf('-')
-      if (dashPos !== -1 && dashPos < 10) {
-        cleanName = cleanName.slice(dashPos + 1)
-      }
-    }
-    cleanName = cleanName.trim()
-    if (!cleanName) cleanName = nameStr || 'Producto'
-
-    let fullPackagePrice = unitPackPrice
-    if (hasExplicitPackQty) {
-      fullPackagePrice = Math.round(unitPackPrice * packQty)
-      if (rawPrice > 500 && rawPrice > unitPackPrice * 2) {
-        fullPackagePrice = Math.round(rawPrice)
-      }
-    }
-
-    return {
-      cleanName,
-      unitPackPrice,
-      packQty,
-      hasExplicitPackQty,
-      fullPackagePrice
+  if (nameStr.startsWith('$')) {
+    const afterDollar = nameStr.slice(1)
+    const parsedFromName = parseFloat(afterDollar)
+    if (!Number.isNaN(parsedFromName) && parsedFromName > 0) {
+      unitPrice = parsedFromName
     }
   }
 
+  let cleanName = nameStr
+  if (cleanName.startsWith('$')) {
+    const dashPos = cleanName.indexOf('-')
+    if (dashPos !== -1 && dashPos < 30) {
+      cleanName = cleanName.slice(dashPos + 1)
+    }
+  }
+  if (cleanName.toUpperCase().startsWith('PQT')) {
+    const dashPos = cleanName.indexOf('-')
+    if (dashPos !== -1 && dashPos < 10) {
+      cleanName = cleanName.slice(dashPos + 1)
+    }
+  }
+  cleanName = cleanName.trim() || nameStr || 'Modelo Moda Miel'
+
+  // Multiplicación exacta por las piezas del paquete al cargar al pedido
+  const fullPackagePrice = Math.round(unitPrice * packQty)
+
+  // El pedido web funciona como pre-orden / lead mayorista: existencias, pago y entrega
+  // se confirman directamente por WhatsApp sin bloquear ni descontar inventario desde aquí.
+  const isInactive = product.isAvailable === false || product.active === false
+
+  const cleanSku =
+    product.sku && !/^\d{12,14}$/.test(product.sku.trim()) ? product.sku.trim() : ''
+
+  return {
+    cleanName,
+    cleanDesc,
+    cleanSku,
+    unitPrice,
+    packQty,
+    fullPackagePrice,
+    isInactive
+  }
+}
+
+export default function ModaMielBrandPage() {
+  const location = useLocation()
+  const { currentUser } = useAppStore()
+  const isDemoMode = useMemo(
+    () => new URLSearchParams(location.search).get('demo') === '1',
+    [location.search]
+  )
+
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState<string>('Todos')
+  const [showAllCategories, setShowAllCategories] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT)
+
+  const [cart, setCart] = useState<CartItem[]>([])
+  const [cartPulse, setCartPulse] = useState(false)
+  const [showCartModal, setShowCartModal] = useState(false)
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null)
+
+  // Datos de cierre de pedido mayorista
+  const [buyerName, setBuyerName] = useState('')
+  const [buyerPhone, setBuyerPhone] = useState('')
+  const [deliveryMode, setDeliveryMode] = useState<'shipping' | 'pickup'>('shipping')
+  const [shippingCity, setShippingCity] = useState('')
+  const [pickupDay, setPickupDay] = useState<'Lunes' | 'Martes' | 'Sábado'>('Lunes')
+  const [checkoutError, setCheckoutError] = useState('')
+  const [submittingOrder, setSubmittingOrder] = useState(false)
+
+  const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [lastOrderWaUrl, setLastOrderWaUrl] = useState('')
+  const [lastOrderText, setLastOrderText] = useState('')
+  const [posSavedOk, setPosSavedOk] = useState(true)
+  const [copiedOrder, setCopiedOrder] = useState(false)
+
+  const loadCatalog = useCallback(async () => {
+    setLoading(true)
+    setLoadError(false)
+
+    if (isDemoMode) {
+      setProducts(DEMO_PACKAGES)
+      setLoading(false)
+      return
+    }
+
+    try {
+      // Usa el caché de 5 minutos de getPublicProducts para proteger el egress de Supabase
+      const fetched = await supabaseService.getPublicProducts('modamiel')
+      setProducts(Array.isArray(fetched) ? fetched : [])
+    } catch {
+      setLoadError(true)
+      setProducts([])
+    } finally {
+      setLoading(false)
+    }
+  }, [isDemoMode])
+
+  useEffect(() => {
+    loadCatalog()
+  }, [loadCatalog])
+
+  // Rehidratar carrito desde localStorage cuando el catálogo en memoria está listo (0 llamadas extra a BD)
+  useEffect(() => {
+    if (products.length === 0) return
+    try {
+      const raw = localStorage.getItem(CART_STORAGE_KEY)
+      if (!raw) return
+      const saved: StoredCartEntry[] = JSON.parse(raw)
+      if (!Array.isArray(saved)) return
+      const hydrated: CartItem[] = []
+      for (const entry of saved) {
+        const found = products.find(p => p.id === entry.productId)
+        if (!found) continue
+        const info = calculateModaMielPack(found)
+        if (info.isInactive) continue
+        const clampedQty = Math.max(1, Number(entry.quantity) || 1)
+        hydrated.push({ product: found, quantity: clampedQty })
+      }
+      if (hydrated.length > 0) {
+        setCart(hydrated)
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [products])
+
+  // Persistir carrito en localStorage
+  useEffect(() => {
+    try {
+      if (cart.length === 0) {
+        localStorage.removeItem(CART_STORAGE_KEY)
+      } else {
+        const compact: StoredCartEntry[] = cart.map(i => ({
+          productId: i.product.id,
+          quantity: i.quantity
+        }))
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(compact))
+      }
+    } catch {
+      /* ignore quota errors */
+    }
+  }, [cart])
+
+  // Resetear paginación en memoria al filtrar
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_COUNT)
+  }, [searchTerm, selectedCategory])
+
+  // Cerrar modales con Escape y bloquear scroll de fondo
+  const closeAllModals = useCallback(() => {
+    setShowCartModal(false)
+    setQuickViewProduct(null)
+    setShowSuccessModal(false)
+  }, [])
+
+  useEffect(() => {
+    const anyOpen = showCartModal || Boolean(quickViewProduct) || showSuccessModal
+    if (!anyOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAllModals()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [showCartModal, quickViewProduct, showSuccessModal, closeAllModals])
+
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(products.map(p => (p.category || 'General').trim()).filter(Boolean))
+    )
+    return ['Todos', ...unique]
+  }, [products])
+
+  const displayedCategories = showAllCategories ? categories : categories.slice(0, 5)
+  const hiddenCategoriesCount = Math.max(0, categories.length - 5)
+
+  const filteredProducts = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase()
+    return products.filter(p => {
+      const matchesCat =
+        selectedCategory === 'Todos' || (p.category || 'General').trim() === selectedCategory
+      if (!matchesCat) return false
+      if (!term) return true
+      return (
+        p.name.toLowerCase().includes(term) ||
+        (p.sku && p.sku.toLowerCase().includes(term)) ||
+        (p.description && p.description.toLowerCase().includes(term))
+      )
+    })
+  }, [products, searchTerm, selectedCategory])
+
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount]
+  )
+
+  const triggerCartPulse = () => {
+    setCartPulse(true)
+    window.setTimeout(() => setCartPulse(false), 260)
+  }
+
   const addToCart = (product: Product) => {
+    const info = calculateModaMielPack(product)
+    if (info.isInactive) return
+
     setCart(prev => {
       const existing = prev.find(item => item.product.id === product.id)
       if (existing) {
@@ -241,585 +341,1123 @@ export default function ModaMielBrandPage() {
       }
       return [...prev, { product, quantity: 1 }]
     })
+    triggerCartPulse()
   }
 
   const updateQuantity = (productId: string, delta: number) => {
     setCart(prev =>
       prev
         .map(item => {
-          if (item.product.id === productId) {
-            const newQty = item.quantity + delta
-            return newQty > 0 ? { ...item, quantity: newQty } : null
-          }
-          return item
+          if (item.product.id !== productId) return item
+          const nextQty = item.quantity + delta
+          return nextQty > 0 ? { ...item, quantity: nextQty } : null
         })
         .filter(Boolean) as CartItem[]
     )
   }
 
-  const totalCartCount = cart.reduce((acc, item) => acc + item.quantity, 0)
+  const setDirectQuantity = (productId: string, rawValue: string) => {
+    const parsed = parseInt(rawValue, 10)
+    if (Number.isNaN(parsed) || parsed <= 0) {
+      setCart(prev => prev.filter(i => i.product.id !== productId))
+      return
+    }
+    setCart(prev =>
+      prev.map(item =>
+        item.product.id === productId ? { ...item, quantity: Math.min(parsed, 999) } : item
+      )
+    )
+  }
+
+  const totalCartPacks = cart.reduce((acc, item) => acc + item.quantity, 0)
+  const totalCartPieces = cart.reduce((acc, item) => {
+    const info = calculateModaMielPack(item.product)
+    return acc + info.packQty * item.quantity
+  }, 0)
   const totalCartPrice = cart.reduce((acc, item) => {
-    const details = calculatePackageItemDetails(item.product)
-    return acc + (details.fullPackagePrice * item.quantity)
+    const info = calculateModaMielPack(item.product)
+    return acc + info.fullPackagePrice * item.quantity
   }, 0)
 
-  const [showSuccessModal, setShowSuccessModal] = useState(false)
-  const [lastOrderText, setLastOrderText] = useState('')
-  const [, setLastOrderItems] = useState<CartItem[]>([])
+  const waDirectLink = (msg: string, phone = MODAMIEL_WA_PRIMARY) =>
+    `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
 
-  const sendWhatsAppOrder = async () => {
-    if (cart.length === 0) return
+  const handleCheckoutSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (cart.length === 0 || isDemoMode) return
+
+    const cleanName = buyerName.trim()
+    const digits = buyerPhone.replace(/\D/g, '')
+    if (!cleanName) {
+      setCheckoutError('Escribe tu nombre o el de tu boutique.')
+      return
+    }
+    if (digits.length < 10) {
+      setCheckoutError('Ingresa un número de WhatsApp válido de 10 dígitos.')
+      return
+    }
+    if (deliveryMode === 'shipping' && !shippingCity.trim()) {
+      setCheckoutError('Indica tu ciudad y estado para cotizar el envío.')
+      return
+    }
+    setCheckoutError('')
+    setSubmittingOrder(true)
 
     const currentCart = [...cart]
-    const orderLines = currentCart.map(item => {
-      const details = calculatePackageItemDetails(item.product)
-      const total = details.fullPackagePrice * item.quantity
-      const pzaInfo = details.hasExplicitPackQty ? ` de ${details.packQty} pzas @ $${details.unitPackPrice}/pza` : ''
-      return `• *${details.cleanName}* (${item.quantity} Paquete${item.quantity > 1 ? 's' : ''}${pzaInfo}) - *$${total.toLocaleString()} MXN*`
+    const orderLines = currentCart.map(i => {
+      const info = calculateModaMielPack(i.product)
+      const lineTotal = info.fullPackagePrice * i.quantity
+      const skuTag = info.cleanSku ? ` [${info.cleanSku}]` : ''
+      return `• ${i.quantity} paq. ${info.cleanName}${skuTag} (${info.packQty} pzas c/u × $${info.unitPrice}/pza) = $${lineTotal.toLocaleString('es-MX')} MXN`
     })
-    const text = `Hola *Moda Miel MX* 🐞, quiero realizar el siguiente pedido por paquete desde su tienda web:\n\n${orderLines.join('\n')}\n\n*TOTAL:* $${totalCartPrice.toLocaleString()} MXN\n*Ubicación de entrega/recogida:* Pasillo 3 Local 230.\n¡Muchas gracias!`
 
-    setLastOrderText(text)
-    setLastOrderItems(currentCart)
-    setShowCartModal(false)
-    setShowSuccessModal(true)
+    const deliverySummary =
+      deliveryMode === 'shipping'
+        ? `Envío foráneo a: ${shippingCity.trim()}`
+        : `Recoger en Plaza Texticuitzeo · Pasillo 3 Local 230 (Día: ${pickupDay})`
 
-    // 📦 Registrar en Supabase en segundo plano para notificar a la caja en el POS
+    const text =
+      `Hola *Moda Miel MX*, quiero cotizar y confirmar este pedido mayorista por paquete:\n\n` +
+      `*Cliente / Boutique:* ${cleanName}\n` +
+      `*WhatsApp:* ${buyerPhone.trim()}\n` +
+      `*Entrega:* ${deliverySummary}\n\n` +
+      `${orderLines.join('\n')}\n\n` +
+      `*RESUMEN:* ${totalCartPacks} paquetes (${totalCartPieces} piezas en total)\n` +
+      `*TOTAL ESTIMADO:* $${totalCartPrice.toLocaleString('es-MX')} MXN\n` +
+      `Quedo al pendiente para confirmar existencias, pago y políticas de entrega.`
+
+    const targetWaUrl = waDirectLink(text)
+
+    // Abrir WhatsApp directamente dentro del gesto del usuario para evitar bloqueo en Safari/móvil
+    window.open(targetWaUrl, '_blank', 'noopener,noreferrer')
+
+    let savedInDb = false
     try {
       const org = await supabaseService.getOrganizationBySlug('modamiel')
-      const targetOrgId = org?.id || '1b498fa6-aca5-428c-9bdd-01e6fea30316'
-      if (targetOrgId) {
-        await supabaseService.createEcommerceOrder({
-          organization_id: targetOrgId,
-          customer_name: 'Cliente Web WhatsApp',
-          customer_phone: 'Pendiente WhatsApp',
-          items: currentCart.map(i => ({
+      const targetOrgId = org?.id || MODAMIEL_ORG_ID
+      await supabaseService.createEcommerceOrder({
+        organization_id: targetOrgId,
+        customer_name: `${cleanName} (${deliveryMode === 'shipping' ? shippingCity.trim() : `Local 230 - ${pickupDay}`})`,
+        customer_phone: buyerPhone.trim(),
+        items: currentCart.map(i => {
+          const info = calculateModaMielPack(i.product)
+          return {
             id: i.product.id,
-            name: i.product.name,
+            name: info.cleanName,
+            sku: info.cleanSku || undefined,
             quantity: i.quantity,
-            price: i.product.price,
-            packQuantity: Number(i.product.packQuantity) > 0 ? Number(i.product.packQuantity) : 1
-          })),
-          total: totalCartPrice,
-          status: 'pending',
-          channel: 'whatsapp_web',
-          created_at: new Date().toISOString()
-        })
-      }
-    } catch (e) {
-      console.info('Pedido registrado localmente', e)
+            unitPrice: info.unitPrice,
+            price: info.fullPackagePrice,
+            packQuantity: info.packQty
+          }
+        }),
+        total: totalCartPrice,
+        status: 'pending',
+        channel: 'whatsapp_web',
+        created_at: new Date().toISOString()
+      })
+      savedInDb = true
+    } catch {
+      savedInDb = false
     }
 
+    setPosSavedOk(savedInDb)
+    setLastOrderText(text)
+    setLastOrderWaUrl(targetWaUrl)
+    setSubmittingOrder(false)
+    setShowCartModal(false)
+    setShowSuccessModal(true)
     setCart([])
   }
 
+  const handleCopyOrder = async () => {
+    if (!lastOrderText) return
+    try {
+      await navigator.clipboard.writeText(lastOrderText)
+      setCopiedOrder(true)
+      window.setTimeout(() => setCopiedOrder(false), 2000)
+    } catch {
+      /* ignore clipboard denial */
+    }
+  }
+
+  const isAdminOrStaff = Boolean(currentUser)
+
   return (
-    <div className="min-h-screen bg-[#FFF5F7] text-slate-900 font-sans selection:bg-pink-200">
-      {/* 🛡️ Barra de Colaborador Autenticado (Acceso rápido a POS y Admin) */}
-      {currentUser && (
-        <div className="bg-slate-900 border-b border-slate-800 text-white px-4 py-2.5 text-xs sticky top-0 z-50 shadow-md">
-          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-slate-300">Sesión activa:</span>
-              <strong className="text-white font-bold">{currentUser.name || currentUser.email}</strong>
-              <span className="bg-emerald-950 text-emerald-300 border border-emerald-500/40 text-[10px] px-2 py-0.5 rounded-full font-black uppercase">
-                {currentUser.role}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
+    <div className="min-h-screen bg-[#FFF8F9] text-[#141115] font-['Bricolage_Grotesque','Outfit',sans-serif] selection:bg-[#D4386C] selection:text-white pb-24 md:pb-0">
+      <style>{`
+        @keyframes modamielMarquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-50%); }
+        }
+        .modamiel-marquee {
+          display: flex;
+          width: max-content;
+          animation: modamielMarquee 26s linear infinite;
+        }
+        .modamiel-marquee:hover {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .modamiel-marquee {
+            animation: none;
+          }
+        }
+      `}</style>
+
+      {/* Barra discreta solo cuando personal de Moda Miel está autenticado (sin redirigir ni bloquearlos) */}
+      {isAdminOrStaff && (
+        <div className="bg-[#141115] text-[#FFF8F9] px-4 py-2.5 border-b-2 border-[#D4386C]">
+          <div className="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs font-['JetBrains_Mono',monospace] uppercase">
+            <span>SESIÓN ACTIVA: {currentUser?.name || currentUser?.email}</span>
+            <div className="flex items-center gap-3">
               <Link
                 to="/pos"
-                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shadow-md shadow-emerald-500/20 hover:scale-105"
+                className="px-3 py-1 bg-[#D4386C] text-white font-bold hover:bg-[#B52656] transition-colors"
               >
-                <ShoppingCart size={15} />
-                <span>Ir al Punto de Venta (POS)</span>
+                IR AL POS ↗
               </Link>
-              <Link
-                to="/admin"
-                className="bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold px-3 py-1.5 rounded-xl border border-slate-700 transition-all flex items-center gap-1.5"
-              >
-                <Shield size={14} />
-                <span>Admin</span>
-              </Link>
+              {['admin', 'owner', 'superadmin', 'manager'].includes(currentUser?.role || '') && (
+                <Link
+                  to="/admin"
+                  className="px-3 py-1 border border-white/40 hover:bg-white hover:text-[#141115] font-bold transition-colors"
+                >
+                  PANEL ADMIN
+                </Link>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* 🌸 Top Navigation Bar */}
-      <div className={`bg-[#E62E6B] text-white shadow-md ${currentUser ? 'relative' : 'sticky top-0'} z-40 border-b-2 border-pink-300`}>
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white text-[#E62E6B] rounded-2xl flex items-center justify-center font-black text-xl shadow-md border-2 border-pink-200">
-              🐞
+      {isDemoMode && (
+        <div className="bg-[#141115] text-[#FFD6E8] px-4 py-2 text-center font-['JetBrains_Mono',monospace] text-xs font-bold uppercase border-b-2 border-[#141115]">
+          VISTA DEMO (?demo=1) · LOS PEDIDOS ESTÁN DESHABILITADOS EN ESTE MODO
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* STICKY FASHION-BRUTALIST HEADER                                     */}
+      {/* =================================================================== */}
+      <header className="sticky top-0 z-40 bg-[#FFF8F9] border-b-2 border-[#141115]">
+        <div className="max-w-[1400px] mx-auto flex items-stretch justify-between h-16 sm:h-20">
+          <a
+            href="#catalogo"
+            className="flex items-center gap-3 px-4 sm:px-6 border-r-2 border-[#141115] hover:bg-[#FCEEF2] transition-colors min-w-0"
+          >
+            <img
+              src="/images/moda-miel-mx-logo.jpeg"
+              alt="Moda Miel MX"
+              className="w-10 h-10 sm:w-11 sm:h-11 object-cover border-2 border-[#141115] flex-shrink-0 bg-white"
+            />
+            <div className="min-w-0">
+              <span className="block font-extrabold text-lg sm:text-2xl uppercase tracking-[-0.04em] leading-none truncate">
+                MODA MIEL <span className="text-[#D4386C]">MX</span>
+              </span>
+              <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#5C4D55] truncate mt-0.5">
+                MAYOREO POR PAQUETE
+              </span>
             </div>
-            <div>
-              <h1 className="font-['Playfair_Display',Georgia,serif] text-lg sm:text-xl font-black text-white tracking-tight">
-                Moda Miel MX
+          </a>
+
+          <div className="flex items-stretch">
+            <a
+              href={waDirectLink('Hola Moda Miel MX, tengo una consulta sobre sus paquetes de temporada.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:flex items-center gap-2 px-5 border-l-2 border-[#141115] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase hover:bg-[#128C7E] hover:text-white transition-colors"
+            >
+              <span>WHATSAPP</span>
+              <ArrowUpRight size={15} />
+            </a>
+
+            <Link
+              to={currentUser ? '/pos' : '/login?brand=modamiel'}
+              className="flex items-center justify-center gap-1.5 px-3 sm:px-5 border-l-2 border-[#141115] bg-[#FFF8F9] hover:bg-[#141115] text-[#141115] hover:text-white font-['JetBrains_Mono',monospace] text-[11px] sm:text-xs font-bold uppercase transition-colors"
+              title="Acceso a Punto de Venta para personal de Moda Miel MX"
+            >
+              <span>{currentUser ? 'IR AL POS' : 'ACCESO POS'}</span>
+              <ArrowUpRight size={14} />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setShowCartModal(true)}
+              aria-label={`Ver pedido: ${totalCartPacks} paquetes, total ${totalCartPrice} pesos`}
+              className={`min-w-[116px] sm:min-w-[184px] px-3.5 sm:px-6 border-l-2 border-[#141115] flex items-center justify-center gap-2 font-extrabold uppercase text-xs sm:text-sm transition-transform ${
+                totalCartPacks > 0
+                  ? 'bg-[#D4386C] text-white hover:bg-[#B52656]'
+                  : 'bg-[#141115] text-[#FFF8F9] hover:bg-[#D4386C]'
+              } ${cartPulse ? 'scale-[1.03]' : 'scale-100'}`}
+            >
+              <ShoppingBag size={17} />
+              <span className="font-['JetBrains_Mono',monospace] tabular-nums">
+                {totalCartPacks > 0
+                  ? `${totalCartPacks} PAQ · $${totalCartPrice.toLocaleString('es-MX')}`
+                  : 'PEDIDO (0)'}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {/* ================================================================= */}
+        {/* COMPACT EDITORIAL RUNWAY HERO (Catalog peeks right below!)        */}
+        {/* ================================================================= */}
+        <section className="max-w-[1400px] mx-auto border-b-2 border-[#141115] grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 border-b-2 lg:border-b-0 lg:border-r-2 border-[#141115] flex flex-col justify-between gap-6 bg-[#FFF8F9]">
+            <div className="space-y-4">
+              <h1 className="text-[clamp(2.35rem,5.5vw,4.75rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#141115]">
+                MODA DE IMPORTACIÓN.{' '}
+                <span className="text-[#D4386C] italic font-['Playfair_Display',Georgia,serif] font-black normal-case">
+                  Todo por paquete.
+                </span>
               </h1>
-              <p className="text-[10px] text-pink-100 font-bold uppercase tracking-widest">
-                Tienda de Importación · Pasillo 3 Local 230
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {/* Cart Button */}
-            {totalCartCount > 0 && (
-              <button
-                onClick={() => setShowCartModal(true)}
-                className="bg-white text-[#E62E6B] hover:bg-pink-50 px-4 py-2 rounded-2xl font-black text-sm flex items-center gap-2 shadow-lg transition-all animate-bounce"
-              >
-                <ShoppingBag size={18} />
-                <span>{totalCartCount} paq.</span>
-                <span className="bg-[#E62E6B] text-white px-2 py-0.5 rounded-full text-xs">
-                  ${totalCartPrice.toLocaleString()}
-                </span>
-              </button>
-            )}
-
-            {/* Staff / POS Button */}
-            {currentUser ? (
-              <div className="flex items-center gap-2">
-                <Link
-                  to="/pos"
-                  className="bg-white text-[#E62E6B] hover:bg-pink-50 font-black px-4 py-2 rounded-2xl text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg"
-                  title="Abrir el Punto de Venta para cobrar y registrar ventas"
-                >
-                  <ShoppingCart size={16} className="text-[#E62E6B]" />
-                  <span>Abrir POS</span>
-                </Link>
-                <Link
-                  to="/admin"
-                  className="bg-pink-950/40 hover:bg-pink-950/60 border border-pink-300/40 text-white font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm transition-all flex items-center gap-1.5"
-                  title="Panel de Administración"
-                >
-                  <Shield size={15} />
-                  <span className="hidden sm:inline">Admin</span>
-                </Link>
-              </div>
-            ) : (
-              <Link
-                to="/login?brand=modamiel"
-                className="bg-pink-950/40 hover:bg-pink-950/60 border border-pink-300/40 text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm transition-all flex items-center gap-2"
-                title="Acceso restringido a colaboradores autorizados de Moda Miel MX"
-              >
-                <UserCheck size={16} className="text-pink-200" />
-                <span>Acceso a Colaboradores</span>
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-8 space-y-12">
-        {/* 🌸 BRAND FLYER HERO SECTION (Exact Flyer Design with Catarina Mariquita 🐞) */}
-        <div className="relative bg-white rounded-3xl p-8 sm:p-14 shadow-xl border-4 border-pink-100 text-center overflow-hidden">
-          {/* Decorative Background Accents */}
-          <div className="absolute -top-12 -left-12 w-40 h-40 bg-pink-100/60 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-pink-200/50 rounded-full blur-2xl pointer-events-none" />
-
-          {/* Powered by Badge */}
-          <div className="inline-flex items-center gap-2 bg-pink-50 text-[#E62E6B] border border-pink-200 px-4 py-1.5 rounded-full text-xs font-black tracking-wider uppercase mb-6 shadow-xs">
-            <Sparkles size={14} className="animate-spin text-[#E62E6B]" style={{ animationDuration: '4s' }} />
-            TIENDA OFICIAL · SITIO WEB & E-COMMERCE MAYOREO
-          </div>
-
-          {/* Main Brand Header Typography */}
-          <div className="relative inline-block mb-4">
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
-              <span className="font-['Playfair_Display',Georgia,serif] text-5xl sm:text-7xl font-extrabold text-slate-900 tracking-tight">
-                Moda
-              </span>
-              <div className="relative flex items-center">
-                <span className="font-['Dancing_Script',cursive] text-6xl sm:text-8xl font-bold text-[#E62E6B] leading-none drop-shadow-xs">
-                  Miel
-                </span>
-                {/* Floating Catarina Mascot 🐞 */}
-                <div
-                  className="ml-2 sm:ml-3 transform -rotate-12 bg-pink-100 border border-pink-300 p-2 sm:p-2.5 rounded-full shadow-md animate-bounce"
-                  style={{ animationDuration: '3s' }}
-                >
-                  <span className="text-3xl sm:text-4xl" role="img" aria-label="Catarina Moda Miel">
-                    🐞
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Subtitle Hearts MX */}
-            <div className="flex items-center justify-center gap-2 mt-2 text-[#E62E6B] font-black text-xl tracking-widest uppercase">
-              <Heart size={18} fill="#E62E6B" />
-              <span>M X</span>
-              <Heart size={18} fill="#E62E6B" />
-            </div>
-          </div>
-
-          {/* Ribbon Banner: TODO POR PAQUETE */}
-          <div className="my-6 max-w-md mx-auto">
-            <div className="bg-[#E62E6B] text-white font-extrabold text-lg sm:text-xl py-2.5 px-6 rounded-2xl shadow-md border-2 border-white tracking-wider uppercase flex items-center justify-between">
-              <span className="text-pink-200 text-sm">❮❮</span>
-              <span>TODO POR PAQUETE</span>
-              <span className="text-pink-200 text-sm">❯❯</span>
-            </div>
-          </div>
-
-          {/* Main Location Badge (PASILLO 3 LOCAL 230) */}
-          <div className="my-8 max-w-lg mx-auto">
-            <div className="bg-[#1A1A1A] text-white p-5 sm:p-7 rounded-[2.5rem] border-4 border-[#E62E6B] shadow-2xl transition-transform hover:scale-[1.02] duration-300">
-              <div className="font-['Outfit',sans-serif] text-3xl sm:text-5xl font-black tracking-tight text-white uppercase drop-shadow-sm">
-                PASILLO 3
-              </div>
-              <div className="font-['Outfit',sans-serif] text-4xl sm:text-6xl font-black tracking-tight text-[#E62E6B] uppercase drop-shadow-md mt-1">
-                LOCAL 230
-              </div>
-            </div>
-          </div>
-
-          {/* Feature Pills (Hacemos Envíos · Contacto · Marcas de Moda) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 max-w-3xl mx-auto items-center">
-            {/* Pill 1: Hacemos Envíos */}
-            <div className="bg-pink-50 border border-pink-200 p-5 rounded-2xl flex flex-col items-center justify-center gap-2 text-center hover:shadow-md transition-shadow">
-              <div className="w-14 h-14 bg-[#E62E6B] text-white rounded-full flex items-center justify-center shadow-md">
-                <ShoppingBag size={26} />
-              </div>
-              <span className="font-black text-slate-900 tracking-wide uppercase text-sm mt-1">
-                HACEMOS ENVÍOS
-              </span>
-            </div>
-
-            {/* Pill 2: Contacto WhatsApp / QR */}
-            <div className="bg-white border-2 border-pink-200 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 text-center shadow-sm hover:shadow-md transition-shadow">
-              <span className="font-['Dancing_Script',cursive] text-2xl font-bold text-slate-800">
-                Contáctanos
-              </span>
-              <div className="bg-slate-50 border border-slate-200 p-2 rounded-xl">
-                <QrCode size={64} className="text-slate-900" />
-              </div>
-              <span className="text-xs font-bold text-slate-500">Tienda de Importación Mx</span>
-            </div>
-
-            {/* Pill 3: Marcas de Moda */}
-            <div className="bg-pink-50 border border-pink-200 p-5 rounded-2xl flex flex-col items-center justify-center gap-2 text-center hover:shadow-md transition-shadow">
-              <div className="w-14 h-14 bg-[#1A1A1A] text-white rounded-full flex items-center justify-center shadow-md">
-                <Shirt size={26} />
-              </div>
-              <span className="font-black text-slate-900 tracking-wide uppercase text-sm mt-1">
-                MARCAS DE MODA
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 🛍️ LIVE PUBLIC E-COMMERCE CATALOG SECTION */}
-        <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border border-pink-100 space-y-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-pink-100 pb-6">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-['Playfair_Display',serif]">
-                Catálogo de Paquetes en Existencia 📦
-              </h2>
-              <p className="text-slate-500 text-sm font-medium mt-1">
-                Precios especiales de mayoreo. Elige tus paquetes y recíbelos por envío o recógelos en Pasillo 3 Local 230.
+              <p className="text-base sm:text-lg text-[#3D3238] font-medium leading-relaxed max-w-[56ch]">
+                Venta exclusiva por paquete cerrado para boutiques y mayoristas. Cada tarjeta muestra el <strong>precio por pieza</strong>; al agregarlo a tu pedido se multiplica automáticamente por las piezas que incluye ese modelo.
               </p>
             </div>
 
-            {/* Search Input */}
-            <div className="relative w-full md:w-72">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-pink-400" size={18} />
-              <input
-                type="text"
-                placeholder="Buscar prenda o lote..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 bg-pink-50/50 border border-pink-200 rounded-2xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#E62E6B] transition-all"
-              />
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <a
+                href="#catalogo"
+                className="px-6 py-3.5 bg-[#D4386C] text-white border-2 border-[#141115] font-extrabold uppercase text-xs sm:text-sm tracking-wider shadow-[4px_4px_0px_#141115] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#141115] transition-all"
+              >
+                Explorar modelos ↓
+              </a>
+              <a
+                href={waDirectLink('Hola Moda Miel MX, quiero información para surtir mi negocio por paquete.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-6 py-3.5 bg-[#128C7E] text-white border-2 border-[#141115] font-extrabold uppercase text-xs sm:text-sm tracking-wider shadow-[4px_4px_0px_#141115] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#141115] transition-all inline-flex items-center gap-2"
+              >
+                <span>Atención por WhatsApp</span>
+                <ArrowUpRight size={16} />
+              </a>
             </div>
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-            {categories.map(cat => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-2xl text-xs font-black whitespace-nowrap transition-all ${
-                  selectedCategory === cat
-                    ? 'bg-[#E62E6B] text-white shadow-md scale-105'
-                    : 'bg-pink-50 text-slate-700 hover:bg-pink-100 border border-pink-100'
-                }`}
-              >
-                {cat}
-              </button>
+          {/* Right Panel: Brutalist Venue & Logistics Rules */}
+          <div className="lg:col-span-5 bg-[#141115] text-[#FFF8F9] divide-y-2 divide-[#FFF8F9]/20 flex flex-col justify-between">
+            <div className="p-6 sm:p-8 space-y-2">
+              <div className="flex items-center justify-between font-['JetBrains_Mono',monospace] text-xs font-bold uppercase text-[#FF8FB3]">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin size={14} /> TIENDA FÍSICA
+                </span>
+                <span>MICHOACÁN</span>
+              </div>
+              <p className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
+                PLAZA TEXTICUITZEO · PASILLO 3 LOCAL 230
+              </p>
+              <p className="font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase bg-[#D4386C] text-white inline-block px-3 py-1">
+                ABIERTO SOLO LUNES, MARTES Y SÁBADO
+              </p>
+            </div>
+
+            <div className="p-6 sm:p-8 space-y-2 bg-[#1E1920]">
+              <div className="flex items-center justify-between font-['JetBrains_Mono',monospace] text-xs font-bold uppercase text-[#5EEAD4]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck size={14} /> ENVÍOS FORÁNEOS
+                </span>
+                <span>REPÚBLICA MEXICANA</span>
+              </div>
+              <p className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-white">
+                ENVÍOS A TODO MÉXICO
+              </p>
+              <p className="text-xs sm:text-sm text-[#FFF8F9]/80 leading-relaxed">
+                Arma tu pedido en línea cualquier día de la semana y coordinamos paquetería o autobús directo a tu ciudad por WhatsApp.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* KINETIC WHOLESALE RULES TICKER                                    */}
+        {/* ================================================================= */}
+        <div
+          aria-hidden="true"
+          className="overflow-hidden bg-[#D4386C] text-white border-b-2 border-[#141115] py-2.5"
+        >
+          <div className="modamiel-marquee font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest">
+            {[0, 1].map(loop => (
+              <div key={loop} className="flex items-center gap-8 pr-8">
+                <span>SOLO VENTA POR PAQUETE CERRADO (SIN PIEZAS SUELTAS)</span>
+                <span className="inline-block w-2 h-2 bg-[#141115]" />
+                <span>CANTIDAD DE PIEZAS VARIABLE SEGÚN MODELO</span>
+                <span className="inline-block w-2 h-2 bg-white" />
+                <span>LOCAL 230 PASILLO 3: LUNES, MARTES Y SÁBADO</span>
+                <span className="inline-block w-2 h-2 bg-[#141115]" />
+                <span>ENVÍOS SEGUROS A TODO MÉXICO</span>
+                <span className="inline-block w-2 h-2 bg-white" />
+              </div>
             ))}
           </div>
+        </div>
 
-          {/* Products Grid */}
+        {/* ================================================================= */}
+        {/* CATALOG TOOLBAR: SEARCH + SMART CATEGORY TABS                     */}
+        {/* ================================================================= */}
+        <section id="catalogo" className="scroll-mt-20 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
+          <div className="border-2 border-[#141115] bg-white p-4 sm:p-5 shadow-[4px_4px_0px_#141115] space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#141115]">
+                  Catálogo de Paquetes
+                </h2>
+                <p className="font-['JetBrains_Mono',monospace] text-xs text-[#5C4D55] uppercase">
+                  {loading
+                    ? 'SINCRONIZANDO INVENTARIO...'
+                    : `${filteredProducts.length} MODELOS DISPONIBLES · PRECIO MOSTRADO POR PIEZA`}
+                </p>
+              </div>
+
+              {/* Search Input */}
+              <div className="relative w-full md:w-96">
+                <Search
+                  size={18}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C4D55] pointer-events-none"
+                />
+                <input
+                  type="search"
+                  aria-label="Buscar modelo por nombre o código SKU"
+                  placeholder="Buscar blusa, vestido, código SKU..."
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  className="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-[#FFF8F9] border-2 border-[#141115] text-sm font-medium text-[#141115] placeholder:text-[#6E5D66] focus:outline-none focus:bg-white"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[#141115] hover:bg-[#FCEEF2]"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Category Filter Pills (capped at 5 until expanded) */}
+            {categories.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2 pt-3 border-t-2 border-[#141115]/15">
+                {displayedCategories.map(cat => {
+                  const active = selectedCategory === cat
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`min-h-[40px] px-4 py-2 border-2 border-[#141115] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors ${
+                        active
+                          ? 'bg-[#141115] text-white'
+                          : 'bg-[#FFF8F9] text-[#141115] hover:bg-[#FCEEF2]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  )
+                })}
+
+                {hiddenCategoriesCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllCategories(!showAllCategories)}
+                    className="min-h-[40px] px-3.5 py-2 border-2 border-dashed border-[#141115] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase text-[#D4386C] hover:bg-[#FCEEF2]"
+                  >
+                    {showAllCategories
+                      ? 'MENOS CATEGORÍAS'
+                      : `+${hiddenCategoriesCount} CATEGORÍAS MÁS`}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* =============================================================== */}
+          {/* CATALOG STATES: LOADING / ERROR / EMPTY / LOOKBOOK GRID         */}
+          {/* =============================================================== */}
           {loading ? (
-            <div className="py-16 text-center">
-              <div className="w-12 h-12 border-4 border-[#E62E6B] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="font-bold text-slate-400 text-sm">Cargando paquetes de mayoreo...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map(skeleton => (
+                <div
+                  key={skeleton}
+                  className="border-2 border-[#141115] bg-white p-4 space-y-4 animate-pulse motion-reduce:animate-none"
+                >
+                  <div className="h-64 bg-[#FCEEF2] border border-[#141115]/20" />
+                  <div className="h-5 bg-[#FCEEF2] w-3/4" />
+                  <div className="h-4 bg-[#FCEEF2] w-1/2" />
+                  <div className="h-11 bg-[#FCEEF2]" />
+                </div>
+              ))}
+            </div>
+          ) : loadError ? (
+            <div className="border-2 border-[#141115] bg-white p-8 sm:p-12 text-center space-y-4 shadow-[4px_4px_0px_#141115]">
+              <p className="text-xl font-extrabold uppercase text-[#141115]">
+                No pudimos conectar con el catálogo en este instante
+              </p>
+              <p className="text-sm text-[#5C4D55] max-w-md mx-auto">
+                Verifica tu conexión o pídenos el catálogo actualizado directo por WhatsApp.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={loadCatalog}
+                  className="min-h-[44px] px-6 py-2.5 bg-[#141115] text-white border-2 border-[#141115] font-bold uppercase text-xs inline-flex items-center gap-2"
+                >
+                  <RefreshCw size={15} />
+                  <span>Reintentar carga</span>
+                </button>
+                <a
+                  href={waDirectLink('Hola Moda Miel MX, ¿me comparten los paquetes disponibles hoy?')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] px-6 py-2.5 bg-[#128C7E] text-white border-2 border-[#141115] font-bold uppercase text-xs inline-flex items-center gap-2"
+                >
+                  <span>Pedir fotos por WhatsApp</span>
+                  <ArrowUpRight size={15} />
+                </a>
+              </div>
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="py-12 text-center bg-pink-50/50 rounded-2xl border border-pink-100">
-              <Package size={40} className="text-pink-300 mx-auto mb-2" />
-              <p className="font-bold text-slate-700">No encontramos paquetes para esta búsqueda</p>
-              <button
-                onClick={() => {
-                  setSearchTerm('')
-                  setSelectedCategory('Todos')
-                }}
-                className="mt-3 text-xs font-black text-[#E62E6B] underline"
-              >
-                Ver todos los paquetes
-              </button>
+            <div className="border-2 border-[#141115] bg-white p-8 sm:p-12 text-center space-y-4 shadow-[4px_4px_0px_#141115]">
+              <p className="text-xl font-extrabold uppercase text-[#141115]">
+                {products.length === 0
+                  ? 'Actualizando corrida de paquetes de temporada'
+                  : 'Ningún modelo coincide con ese filtro'}
+              </p>
+              {products.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('')
+                    setSelectedCategory('Todos')
+                  }}
+                  className="min-h-[44px] px-6 py-2.5 bg-[#D4386C] text-white border-2 border-[#141115] font-extrabold uppercase text-xs"
+                >
+                  Ver todos los paquetes
+                </button>
+              ) : (
+                <a
+                  href={waDirectLink('Hola Moda Miel MX, quiero ver los nuevos paquetes disponibles.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] px-6 py-2.5 bg-[#128C7E] text-white border-2 border-[#141115] font-extrabold uppercase text-xs inline-flex items-center gap-2"
+                >
+                  <span>Solicitar catálogo por WhatsApp</span>
+                  <ArrowUpRight size={15} />
+                </a>
+              )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {filteredProducts.map(product => {
-                const inCart = cart.find(item => item.product.id === product.id)
-                const details = calculatePackageItemDetails(product)
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {visibleProducts.map(product => {
+                  const info = calculateModaMielPack(product)
+                  const inCart = cart.find(c => c.product.id === product.id)
+                  const imgSrc =
+                    product.imageUrl || product.image || '/images/moda-miel-mx-logo.jpeg'
 
-                return (
-                  <div
-                    key={product.id}
-                    className="bg-white border-2 border-pink-100 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
-                  >
-                    {/* 🖼️ Imagen Completa (object-contain sin cortar prendar) */}
-                    <div className="relative h-64 bg-slate-50/80 p-3 flex items-center justify-center overflow-hidden border-b border-slate-100">
-                      <img
-                        loading="lazy"
-                        decoding="async"
-                        src={
-                          product.imageUrl ||
-                          product.image ||
-                          'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=600&q=80'
-                        }
-                        alt={details.cleanName}
-                        className="max-h-full max-w-full object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute top-3 left-3 bg-[#E62E6B] text-white px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-md">
-                        {details.hasExplicitPackQty ? `PAQUETE DE ${details.packQty} PIEZAS` : 'PAQUETE DE MAYOREO'}
-                      </div>
-                    </div>
-
-                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                  return (
+                    <article
+                      key={product.id}
+                      className="border-2 border-[#141115] bg-white flex flex-col justify-between shadow-[4px_4px_0px_#141115] hover:shadow-[6px_6px_0px_#D4386C] transition-shadow"
+                    >
                       <div>
-                        <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                          {(product.sku || (product as any).barcode) && (
-                            <span className="bg-amber-100 text-amber-900 font-mono font-black text-[10px] px-1.5 py-0.5 rounded border border-amber-300 shadow-xs">
-                              SKU: {product.sku || (product as any).barcode}
-                            </span>
-                          )}
-                          <span className="text-[10px] font-bold text-[#E62E6B] uppercase tracking-wider">
-                            {product.category || 'Mayoreo'}
+                        {/* Top Bar on Card: Variable Pack Size + Category */}
+                        <div className="flex items-center justify-between px-3 py-2 border-b-2 border-[#141115] bg-[#FCEEF2] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[#141115] flex-shrink-0">
+                            <Package size={13} className="text-[#D4386C]" />
+                            PAQ. {info.packQty} PZAS
+                          </span>
+                          <span className="text-[#5C4D55] truncate">
+                            {product.category || 'TEMPORADA'}
                           </span>
                         </div>
-                        <h3 className="font-bold text-slate-900 text-base leading-tight mt-1">
-                          {details.cleanName}
-                        </h3>
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-2">
-                          {(() => {
-                            let desc = product.description || ''
-                            while (typeof desc === 'string' && desc.trim().startsWith('{')) {
-                              try {
-                                const parsed = JSON.parse(desc)
-                                desc = typeof parsed === 'string' ? parsed : (parsed.description || '')
-                              } catch (e) {
-                                break
-                              }
-                            }
-                            if (typeof desc !== 'string' || desc.includes('{') || !desc.trim()) {
-                              return `Paquete surtido de ${product.category || 'moda'} para boutique.`
-                            }
-                            return desc.trim()
-                          })()}
-                        </p>
+
+                        {/* Full-Silhouette Garment Frame (object-contain, clickable zoom, lazy egress-safe) */}
+                        <button
+                          type="button"
+                          onClick={() => setQuickViewProduct(product)}
+                          aria-label={`Ampliar foto y detalles de ${info.cleanName}`}
+                          className="relative w-full h-64 sm:h-72 bg-white p-3 flex items-center justify-center border-b-2 border-[#141115] group overflow-hidden cursor-zoom-in"
+                        >
+                          <img
+                            src={imgSrc}
+                            alt={info.cleanName}
+                            loading="lazy"
+                            decoding="async"
+                            className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                          />
+                          <span className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-[#141115]/85 text-white font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase inline-flex items-center gap-1 opacity-90 group-hover:bg-[#D4386C] transition-colors">
+                            <ZoomIn size={12} />
+                            VER
+                          </span>
+                        </button>
+
+                        {/* Garment Title, Subtle SKU & Description */}
+                        <div className="p-4 space-y-2">
+                          <div className="space-y-0.5">
+                            <h3 className="text-lg font-extrabold uppercase leading-snug text-[#141115] break-words">
+                              {info.cleanName}
+                            </h3>
+                            <div className="flex flex-wrap items-center gap-2 font-['JetBrains_Mono',monospace] text-xs text-[#5C4D55]">
+                              <span>{product.category || 'General'}</span>
+                              {info.cleanSku && <span>· SKU: {info.cleanSku}</span>}
+                            </div>
+                          </div>
+
+                          {info.cleanDesc && (
+                            <p className="text-xs text-[#4E4047] leading-relaxed line-clamp-2">
+                              {info.cleanDesc}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                      <div className="pt-3 border-t border-pink-100 flex items-center justify-between">
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
-                            {details.hasExplicitPackQty ? 'Precio por Pieza en Paquete' : 'Precio por Paquete'}
-                          </span>
-                          <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-black text-[#E62E6B]">
-                              ${details.hasExplicitPackQty ? details.unitPackPrice.toFixed(0) : details.fullPackagePrice.toLocaleString()}
+                      {/* Inventory-Bound Unit Price + Package Multiplier & Add Action */}
+                      <div className="p-4 pt-3 border-t-2 border-[#141115]/15 bg-[#FFF8F9] space-y-3">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <div>
+                            <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#5C4D55]">
+                              PRECIO POR PIEZA
                             </span>
-                            <span className="text-xs font-bold text-slate-500">
-                              {details.hasExplicitPackQty ? 'MXN / pza' : 'MXN'}
+                            <span className="text-2xl font-extrabold text-[#141115] font-['JetBrains_Mono',monospace] tabular-nums">
+                              ${info.unitPrice.toLocaleString('es-MX')}
+                              <span className="text-xs font-bold text-[#5C4D55]"> /pza</span>
                             </span>
                           </div>
-                          <span className="text-[9px] font-bold text-emerald-600 block mt-0.5">
-                            {details.hasExplicitPackQty ? `(Lote surtido de ${details.packQty} pzas)` : '(Venta por Paquete Surtido)'}
-                          </span>
+                          <div className="text-right">
+                            <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#D4386C]">
+                              × {info.packQty} PZAS
+                            </span>
+                            <span className="font-['JetBrains_Mono',monospace] text-sm font-bold text-[#141115] tabular-nums">
+                              ${info.fullPackagePrice.toLocaleString('es-MX')} paq.
+                            </span>
+                          </div>
                         </div>
 
                         {inCart ? (
-                          <div className="flex items-center gap-2 bg-pink-100 border border-pink-300 rounded-2xl px-2 py-1">
+                          <div className="grid grid-cols-3 border-2 border-[#141115] bg-white">
                             <button
+                              type="button"
                               onClick={() => updateQuantity(product.id, -1)}
-                              className="w-7 h-7 bg-white text-[#E62E6B] rounded-xl flex items-center justify-center font-black shadow-xs active:scale-95"
+                              aria-label={`Quitar un paquete de ${info.cleanName}`}
+                              className="min-h-[44px] flex items-center justify-center hover:bg-[#FCEEF2] text-[#141115]"
                             >
-                              <Minus size={14} />
+                              <Minus size={18} />
                             </button>
-                            <span className="font-black text-sm text-[#E62E6B] px-1">
-                              {inCart.quantity}
-                            </span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={999}
+                              aria-label={`Cantidad de paquetes de ${info.cleanName}`}
+                              value={inCart.quantity}
+                              onChange={e => setDirectQuantity(product.id, e.target.value)}
+                              className="w-full text-center font-['JetBrains_Mono',monospace] font-extrabold text-sm text-[#141115] border-x-2 border-[#141115] focus:outline-none"
+                            />
                             <button
-                              onClick={() => updateQuantity(product.id, 1)}
-                              className="w-7 h-7 bg-[#E62E6B] text-white rounded-xl flex items-center justify-center font-black shadow-xs active:scale-95"
+                              type="button"
+                              onClick={() => addToCart(product)}
+                              aria-label={`Agregar otro paquete de ${info.cleanName}`}
+                              className="min-h-[44px] flex items-center justify-center bg-[#D4386C] text-white hover:bg-[#B52656]"
                             >
-                              <Plus size={14} />
+                              <Plus size={18} />
                             </button>
                           </div>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => addToCart(product)}
-                            className="bg-[#E62E6B] hover:bg-[#C41E53] text-white px-4 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all"
+                            aria-label={`Agregar paquete de ${info.packQty} piezas de ${info.cleanName}`}
+                            className="w-full min-h-[44px] px-4 py-2.5 bg-[#141115] hover:bg-[#D4386C] text-white border-2 border-[#141115] font-extrabold uppercase text-xs tracking-wider transition-colors flex items-center justify-center gap-2"
                           >
                             <Plus size={16} />
-                            Agregar
+                            <span>Agregar paquete ({info.packQty} pzas)</span>
                           </button>
                         )}
                       </div>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
+                    </article>
+                  )
+                })}
+              </div>
 
-        {/* 📜 GOOGLE OAUTH VERIFICATION & LEGAL DISCLOSURES SECTION */}
-        <div className="bg-white rounded-3xl p-8 sm:p-12 shadow-sm border border-pink-100 space-y-10">
-          <div className="border-b border-slate-100 pb-6 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="text-center md:text-left">
-              <h3 className="text-2xl font-black text-slate-900 tracking-tight">
-                Moda Miel MX · Powered by Reisbloc
+              {/* Progressive Client-Side Pagination (Protects Supabase Storage Egress!) */}
+              {visibleCount < filteredProducts.length && (
+                <div className="pt-6 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(prev => prev + PAGE_STEP)}
+                    className="min-h-[48px] px-8 py-3.5 bg-white hover:bg-[#141115] text-[#141115] hover:text-white border-2 border-[#141115] font-extrabold uppercase text-xs sm:text-sm tracking-wider shadow-[4px_4px_0px_#141115] transition-colors"
+                  >
+                    Mostrar más modelos ({filteredProducts.length - visibleCount} restantes)
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        {/* ================================================================= */}
+        {/* BUYER INFO: SHIPPING, SCHEDULE & STORE RULES                      */}
+        {/* ================================================================= */}
+        <section className="border-t-2 border-[#141115] bg-[#FCEEF2]">
+          <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-3 divide-y-2 md:divide-y-0 md:divide-x-2 divide-[#141115]">
+            <div className="p-6 sm:p-8 space-y-2">
+              <h3 className="text-lg font-extrabold uppercase text-[#141115]">
+                1. Regla de Mayoreo
               </h3>
-              <p className="text-slate-500 font-medium mt-1">
-                Página Web Oficial & Sistema POS SaaS Registrado
+              <p className="text-sm text-[#3D3238] leading-relaxed">
+                Toda la tienda opera <strong>exclusivamente por paquete cerrado</strong> (no manejamos piezas sueltas). La cantidad de piezas depende de cada modelo y se calcula directo al armar tu pedido.
               </p>
             </div>
-            <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100 shrink-0">
-              <div className="w-10 h-10 rounded-xl bg-[#E62E6B] text-white font-black text-xs flex items-center justify-center text-center">
-                MM
-              </div>
-              <div className="text-xs font-bold text-slate-400">
-                POWERED BY<br />
-                <span className="text-pink-600 text-sm font-black">REISBLOC</span>
+
+            <div className="p-6 sm:p-8 space-y-2">
+              <h3 className="text-lg font-extrabold uppercase text-[#141115]">
+                2. Piso en Plaza Texticuitzeo
+              </h3>
+              <p className="text-sm text-[#3D3238] leading-relaxed">
+                Puedes recoger y liquidar en <strong>Pasillo 3, Local 230</strong> únicamente los días <strong>Lunes, Martes y Sábado</strong>. En mercancía mayorista de importación no aplican cambios ni devoluciones.
+              </p>
+            </div>
+
+            <div className="p-6 sm:p-8 space-y-3">
+              <h3 className="text-lg font-extrabold uppercase text-[#141115]">
+                3. Envíos a Todo México
+              </h3>
+              <p className="text-sm text-[#3D3238] leading-relaxed">
+                Enviamos paquetes a toda la República. Atención directa por WhatsApp:
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1 font-['JetBrains_Mono',monospace] text-xs font-bold">
+                <a
+                  href={waDirectLink('Hola Moda Miel MX, quiero cotizar un envío a mi ciudad.', MODAMIEL_WA_PRIMARY)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 bg-[#128C7E] text-white border-2 border-[#141115] inline-flex items-center gap-1"
+                >
+                  <span>WA 1: 445 145 7252</span>
+                  <ArrowUpRight size={13} />
+                </a>
+                <a
+                  href={waDirectLink('Hola Moda Miel MX, quiero cotizar un envío a mi ciudad.', MODAMIEL_WA_SECONDARY)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-2 bg-white text-[#141115] border-2 border-[#141115] hover:bg-[#141115] hover:text-white transition-colors inline-flex items-center gap-1"
+                >
+                  <span>WA 2: 445 105 0265</span>
+                  <ArrowUpRight size={13} />
+                </a>
               </div>
             </div>
           </div>
+        </section>
+      </main>
 
-          <section className="bg-pink-50/50 rounded-2xl p-6 border border-pink-100">
-            <div className="flex gap-4">
-              <Shield className="text-[#E62E6B] shrink-0 mt-1" size={24} />
-              <div>
-                <h4 className="text-lg font-bold text-slate-900 mb-2">
-                  Declaración de Uso Limitado de Datos de Google (Google API Disclosure)
-                </h4>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  El inicio de sesión mediante Google OAuth 2.0 se utiliza exclusivamente para validar la identidad de empleados contratados por Moda Miel MX. No vendemos ni compartimos datos con terceros.
-                </p>
+      {/* =================================================================== */}
+      {/* QUIET FOOTER (Legal, OAuth compliance & Collaborator Login tucked)  */}
+      {/* =================================================================== */}
+      <footer className="bg-[#141115] text-[#FFF8F9] border-t-2 border-[#141115]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/moda-miel-mx-logo.jpeg"
+                alt=""
+                aria-hidden="true"
+                className="w-8 h-8 object-cover border border-white/30"
+              />
+              <span className="font-extrabold uppercase text-base">
+                MODA MIEL MX · PLAZA TEXTICUITZEO PASILLO 3 LOCAL 230
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-5 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+              <Link to="/login?brand=modamiel" className="text-[#FF8FB3] hover:underline">
+                Acceso Colaboradores
+              </Link>
+              <Link to="/privacy" className="text-[#FFF8F9]/80 hover:text-white">
+                Privacidad
+              </Link>
+              <Link to="/terms" className="text-[#FFF8F9]/80 hover:text-white">
+                Términos
+              </Link>
+              <Link to="/" className="text-[#FFF8F9]/70 hover:text-white">
+                Tecnología Reisbloc
+              </Link>
+            </div>
+          </div>
+
+          <p className="text-xs text-[#FFF8F9]/65 text-center md:text-left leading-relaxed">
+            &copy; 2026 Moda Miel MX. El inicio de sesión para colaboradores utiliza Google OAuth 2.0 únicamente para verificar identidad corporativa autorizada conforme a las políticas de uso limitado de Google API.
+          </p>
+        </div>
+      </footer>
+
+      {/* =================================================================== */}
+      {/* STICKY MOBILE THUMB-ZONE CHECKOUT BAR                               */}
+      {/* =================================================================== */}
+      {totalCartPacks > 0 && (
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#141115] text-white border-t-2 border-[#D4386C] p-3">
+          <button
+            type="button"
+            onClick={() => setShowCartModal(true)}
+            className="w-full min-h-[48px] px-4 bg-[#D4386C] text-white border-2 border-white font-extrabold uppercase text-xs flex items-center justify-between"
+          >
+            <span className="inline-flex items-center gap-2">
+              <ShoppingBag size={17} />
+              <span>
+                VER PEDIDO ({totalCartPacks} PAQ · {totalCartPieces} PZAS)
+              </span>
+            </span>
+            <span className="font-['JetBrains_Mono',monospace] text-sm tabular-nums">
+              ${totalCartPrice.toLocaleString('es-MX')} MXN →
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* QUICK-VIEW PHOTO ZOOM MODAL (0 Extra DB Egress!)                    */}
+      {/* =================================================================== */}
+      {quickViewProduct && (() => {
+        const info = calculateModaMielPack(quickViewProduct)
+        const inCart = cart.find(c => c.product.id === quickViewProduct.id)
+        const imgSrc =
+          quickViewProduct.imageUrl || quickViewProduct.image || '/images/moda-miel-mx-logo.jpeg'
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quickview-title"
+            onClick={() => setQuickViewProduct(null)}
+            className="fixed inset-0 z-50 bg-[#141115]/80 flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+          >
+            <div
+              onClick={e => e.stopPropagation()}
+              className="bg-[#FFF8F9] border-2 border-[#141115] shadow-[8px_8px_0px_#D4386C] max-w-3xl w-full grid grid-cols-1 md:grid-cols-12 relative max-h-[92vh] overflow-y-auto my-auto"
+            >
+              <button
+                type="button"
+                onClick={() => setQuickViewProduct(null)}
+                aria-label="Cerrar vista de prenda"
+                className="absolute top-3 right-3 z-10 min-w-[44px] min-h-[44px] bg-white border-2 border-[#141115] flex items-center justify-center hover:bg-[#141115] hover:text-white transition-colors"
+              >
+                <X size={20} />
+              </button>
+
+              <div className="md:col-span-7 bg-white p-4 sm:p-6 border-b-2 md:border-b-0 md:border-r-2 border-[#141115] flex items-center justify-center min-h-[320px] sm:min-h-[440px]">
+                <img
+                  src={imgSrc}
+                  alt={info.cleanName}
+                  className="max-h-[420px] w-auto object-contain"
+                />
+              </div>
+
+              <div className="md:col-span-5 p-6 flex flex-col justify-between gap-6">
+                <div className="space-y-4 pr-8">
+                  <span className="inline-block px-2.5 py-1 bg-[#FCEEF2] border border-[#141115] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                    PAQUETE CERRADO · {info.packQty} PIEZAS
+                  </span>
+                  <h3 id="quickview-title" className="text-2xl font-extrabold uppercase leading-tight">
+                    {info.cleanName}
+                  </h3>
+                  {info.cleanSku && (
+                    <p className="font-['JetBrains_Mono',monospace] text-xs text-[#5C4D55]">
+                      CÓDIGO SKU: {info.cleanSku}
+                    </p>
+                  )}
+                  <p className="text-sm text-[#3D3238] leading-relaxed whitespace-pre-line">
+                    {info.cleanDesc || 'Paquete mayorista surtido de temporada.'}
+                  </p>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t-2 border-[#141115]">
+                  <div>
+                    <span className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase text-[#5C4D55]">
+                      PRECIO POR PIEZA EN PAQUETE
+                    </span>
+                    <span className="text-3xl font-extrabold font-['JetBrains_Mono',monospace] tabular-nums">
+                      ${info.unitPrice.toLocaleString('es-MX')} MXN
+                    </span>
+                    <span className="block font-['JetBrains_Mono',monospace] text-xs font-bold text-[#D4386C] mt-1">
+                      TOTAL PAQUETE ({info.packQty} PZAS): ${info.fullPackagePrice.toLocaleString('es-MX')} MXN
+                    </span>
+                  </div>
+
+                  {!info.isInactive && (
+                    <button
+                      type="button"
+                      onClick={() => addToCart(quickViewProduct)}
+                      className="w-full min-h-[48px] px-5 bg-[#D4386C] hover:bg-[#B52656] text-white border-2 border-[#141115] font-extrabold uppercase text-xs tracking-wider shadow-[4px_4px_0px_#141115]"
+                    >
+                      {inCart
+                        ? `+ Sumar otro paquete (${inCart.quantity} en pedido)`
+                        : `+ Agregar paquete (${info.packQty} pzas)`}
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </section>
+          </div>
+        )
+      })()}
 
-          <section className="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex items-center gap-4">
-            <HelpCircle className="text-slate-500 shrink-0" size={24} />
-            <div className="text-xs md:text-sm text-slate-600">
-              <strong>¿Dudas sobre pedidos o atención en tienda?</strong><br />
-              Visítanos en <strong>Pasillo 3 Local 230</strong> o escríbenos directamente por WhatsApp.
-            </div>
-          </section>
-        </div>
-      </div>
-
-      {/* 🛒 FLOATING CART DRAWER / MODAL */}
+      {/* =================================================================== */}
+      {/* WHOLESALE CART & SINGLE-STEP CHECKOUT DRAWER                        */}
+      {/* =================================================================== */}
       {showCartModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-2xl animate-fadeIn">
-            <div className="flex items-center justify-between border-b border-pink-100 pb-4">
-              <div className="flex items-center gap-2">
-                <ShoppingBag className="text-[#E62E6B]" size={24} />
-                <h3 className="text-xl font-black text-slate-900">Tu Pedido de Paquetes</h3>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cart-drawer-title"
+          onClick={() => setShowCartModal(false)}
+          className="fixed inset-0 z-50 bg-[#141115]/75 flex justify-end"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="w-full max-w-lg bg-[#FFF8F9] h-full border-l-2 border-[#141115] flex flex-col justify-between overflow-hidden"
+          >
+            {/* Header */}
+            <div className="px-5 py-4 bg-[#141115] text-white border-b-2 border-[#141115] flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <ShoppingBag size={20} className="text-[#FF8FB3]" />
+                <h3 id="cart-drawer-title" className="text-lg font-extrabold uppercase">
+                  Tu Pedido de Paquetes
+                </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setShowCartModal(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-sm"
+                aria-label="Cerrar pedido"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center border border-white/30 hover:bg-[#D4386C] transition-colors"
               >
-                ✕ Cerrar
+                <X size={20} />
               </button>
             </div>
 
-            {cart.length === 0 ? (
-              <p className="text-center text-slate-500 py-8 font-medium">Tu carrito está vacío</p>
-            ) : (
-              <div className="space-y-4">
-                {cart.map(item => {
-                  const details = calculatePackageItemDetails(item.product)
-                  const itemTotalPrice = details.fullPackagePrice * item.quantity
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              {cart.length === 0 ? (
+                <div className="py-16 text-center space-y-4">
+                  <Package size={44} className="mx-auto text-[#5C4D55]" />
+                  <p className="text-base font-bold uppercase text-[#141115]">
+                    Aún no has agregado paquetes
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowCartModal(false)}
+                    className="min-h-[44px] px-6 bg-[#D4386C] text-white border-2 border-[#141115] font-extrabold uppercase text-xs"
+                  >
+                    Explorar catálogo
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {/* Itemized Packages */}
+                  <div className="space-y-3">
+                    {cart.map(item => {
+                      const info = calculateModaMielPack(item.product)
+                      const lineTotal = info.fullPackagePrice * item.quantity
+                      return (
+                        <div
+                          key={item.product.id}
+                          className="bg-white border-2 border-[#141115] p-3.5 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <p className="font-extrabold uppercase text-sm text-[#141115] truncate">
+                              {info.cleanName}
+                            </p>
+                            <p className="font-['JetBrains_Mono',monospace] text-xs text-[#5C4D55]">
+                              {item.quantity} paq. × ({info.packQty} pzas × ${info.unitPrice}/pza)
+                            </p>
+                            <p className="font-['JetBrains_Mono',monospace] text-sm font-extrabold text-[#D4386C] tabular-nums">
+                              ${lineTotal.toLocaleString('es-MX')} MXN
+                            </p>
+                          </div>
 
-                  return (
-                    <div
-                      key={item.product.id}
-                      className="flex items-center justify-between p-3.5 bg-pink-50/60 border border-pink-100 rounded-2xl"
-                    >
-                      <div className="flex-1 pr-3">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {(item.product.sku || (item.product as any).barcode) && (
-                            <span className="bg-amber-200 text-slate-900 font-mono font-black text-[10px] px-1.5 py-0.5 rounded border border-amber-300">
-                              SKU: {item.product.sku || (item.product as any).barcode}
+                          <div className="flex items-center border-2 border-[#141115] bg-[#FFF8F9]">
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.product.id, -1)}
+                              aria-label={`Reducir paquetes de ${info.cleanName}`}
+                              className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-[#FCEEF2]"
+                            >
+                              {item.quantity === 1 ? <Trash2 size={15} /> : <Minus size={15} />}
+                            </button>
+                            <span className="px-2.5 font-['JetBrains_Mono',monospace] font-extrabold text-sm tabular-nums">
+                              {item.quantity}
                             </span>
-                          )}
-                          <h4 className="font-bold text-slate-900 text-sm leading-tight">
-                            {details.cleanName}
-                          </h4>
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.product.id, 1)}
+                              aria-label={`Aumentar paquetes de ${info.cleanName}`}
+                              className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-[#FCEEF2]"
+                            >
+                              <Plus size={15} />
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex flex-col gap-0.5 mt-0.5">
-                          <span className="text-xs text-[#E62E6B] font-black">
-                            ${itemTotalPrice.toLocaleString()} MXN
-                          </span>
-                          <span className="text-[10px] text-slate-500 font-bold">
-                            {item.quantity} {item.quantity === 1 ? 'Paquete' : 'Paquetes'} ({details.packQty} pzas c/u @ ${details.unitPackPrice}/pza)
-                          </span>
+                      )
+                    })}
+                  </div>
+
+                  {/* Buyer & Fulfillment Form (Shipping vs Mon/Tue/Sat Local 230 Pickup) */}
+                  <form id="modamiel-checkout-form" onSubmit={handleCheckoutSubmit} className="border-2 border-[#141115] bg-white p-4 space-y-4">
+                    <p className="font-['JetBrains_Mono',monospace] text-xs font-bold uppercase text-[#141115] border-b border-[#141115]/20 pb-2">
+                      DATOS PARA SURTIR TU PEDIDO
+                    </p>
+
+                    <div>
+                      <label
+                        htmlFor="mm-buyer-name"
+                        className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1"
+                      >
+                        Tu Nombre o Boutique *
+                      </label>
+                      <input
+                        id="mm-buyer-name"
+                        required
+                        type="text"
+                        placeholder="Ej: Valeria · Boutique Luna"
+                        value={buyerName}
+                        onChange={e => setBuyerName(e.target.value)}
+                        className="w-full min-h-[44px] px-3 bg-[#FFF8F9] border-2 border-[#141115] text-sm focus:outline-none focus:bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="mm-buyer-phone"
+                        className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1"
+                      >
+                        Tu WhatsApp (10 dígitos) *
+                      </label>
+                      <input
+                        id="mm-buyer-phone"
+                        required
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="443 000 0000"
+                        value={buyerPhone}
+                        onChange={e => setBuyerPhone(e.target.value)}
+                        className="w-full min-h-[44px] px-3 bg-[#FFF8F9] border-2 border-[#141115] text-sm focus:outline-none focus:bg-white"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                        Método de entrega *
+                      </span>
+                      <div className="grid grid-cols-2 border-2 border-[#141115] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                        <button
+                          type="button"
+                          onClick={() => setDeliveryMode('shipping')}
+                          className={`min-h-[44px] px-2 ${
+                            deliveryMode === 'shipping'
+                              ? 'bg-[#141115] text-white'
+                              : 'bg-[#FFF8F9] text-[#141115]'
+                          }`}
+                        >
+                          ENVÍO A MÉXICO
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeliveryMode('pickup')}
+                          className={`min-h-[44px] px-2 border-l-2 border-[#141115] ${
+                            deliveryMode === 'pickup'
+                              ? 'bg-[#D4386C] text-white'
+                              : 'bg-[#FFF8F9] text-[#141115]'
+                          }`}
+                        >
+                          LOCAL 230
+                        </button>
+                      </div>
+                    </div>
+
+                    {deliveryMode === 'shipping' ? (
+                      <div>
+                        <label
+                          htmlFor="mm-city"
+                          className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1"
+                        >
+                          Ciudad y Estado de destino *
+                        </label>
+                        <input
+                          id="mm-city"
+                          required
+                          type="text"
+                          placeholder="Ej: Querétaro, Qro. o Guadalajara, Jal."
+                          value={shippingCity}
+                          onChange={e => setShippingCity(e.target.value)}
+                          className="w-full min-h-[44px] px-3 bg-[#FFF8F9] border-2 border-[#141115] text-sm focus:outline-none focus:bg-white"
+                        />
+                      </div>
+                    ) : (
+                      <div className="space-y-2 bg-[#FCEEF2] p-3 border border-[#141115]">
+                        <p className="font-['JetBrains_Mono',monospace] text-xs font-bold uppercase text-[#141115]">
+                          Plaza Texticuitzeo · Pasillo 3 Local 230
+                        </p>
+                        <p className="text-xs text-[#3D3238]">
+                          El local abre <strong>únicamente Lunes, Martes y Sábado</strong>. ¿Qué día pasas por tu pedido?
+                        </p>
+                        <div className="grid grid-cols-3 gap-2 pt-1 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                          {(['Lunes', 'Martes', 'Sábado'] as const).map(day => (
+                            <button
+                              key={day}
+                              type="button"
+                              onClick={() => setPickupDay(day)}
+                              className={`min-h-[40px] border-2 border-[#141115] ${
+                                pickupDay === day
+                                  ? 'bg-[#141115] text-white'
+                                  : 'bg-white text-[#141115]'
+                              }`}
+                            >
+                              {day}
+                            </button>
+                          ))}
                         </div>
                       </div>
+                    )}
 
-                    <div className="flex items-center gap-2 bg-white border border-pink-200 rounded-xl px-2 py-1">
-                      <button
-                        onClick={() => updateQuantity(item.product.id, -1)}
-                        className="w-6 h-6 text-[#E62E6B] font-black"
-                      >
-                        -
-                      </button>
-                      <span className="font-black text-sm">{item.quantity}</span>
-                      <button
-                        onClick={() => updateQuantity(item.product.id, 1)}
-                        className="w-6 h-6 text-[#E62E6B] font-black"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                )
-              })}
+                    {checkoutError && (
+                      <p className="text-xs font-bold text-[#B52656]">{checkoutError}</p>
+                    )}
+                  </form>
+                </>
+              )}
+            </div>
 
-                <div className="pt-4 border-t border-pink-100 flex items-center justify-between">
-                  <span className="font-bold text-slate-500">Total a pagar:</span>
-                  <span className="text-2xl font-black text-[#E62E6B]">
-                    ${totalCartPrice.toLocaleString()} MXN
+            {/* Footer Totals & Direct WhatsApp Submit */}
+            {cart.length > 0 && (
+              <div className="p-5 bg-white border-t-2 border-[#141115] space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <span className="font-['JetBrains_Mono',monospace] text-xs font-bold uppercase text-[#5C4D55]">
+                    {totalCartPacks} PAQUETES ({totalCartPieces} PIEZAS)
+                  </span>
+                  <span className="font-['JetBrains_Mono',monospace] text-2xl font-extrabold text-[#141115] tabular-nums">
+                    ${totalCartPrice.toLocaleString('es-MX')} MXN
                   </span>
                 </div>
 
+                <p className="text-xs text-[#5C4D55] leading-snug">
+                  Al enviar, confirmamos existencias, colores, pago y políticas de entrega directo contigo en WhatsApp.
+                </p>
+
                 <button
-                  onClick={sendWhatsAppOrder}
-                  className="w-full py-4 bg-[#E62E6B] hover:bg-[#C41E53] text-white rounded-2xl font-black text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all"
+                  type="submit"
+                  form="modamiel-checkout-form"
+                  disabled={submittingOrder || isDemoMode}
+                  className="w-full min-h-[52px] px-5 bg-[#128C7E] hover:bg-[#0E6F64] text-white border-2 border-[#141115] font-extrabold uppercase text-sm tracking-wider shadow-[4px_4px_0px_#141115] disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
                 >
-                  <MessageCircle size={20} />
-                  Generar Confirmación de Pedido
+                  <span>
+                    {submittingOrder
+                      ? 'Generando solicitud...'
+                      : 'Solicitar pedido por WhatsApp'}
+                  </span>
+                  <ArrowUpRight size={18} />
                 </button>
               </div>
             )}
@@ -827,55 +1465,63 @@ export default function ModaMielBrandPage() {
         </div>
       )}
 
-      {/* ⭐ SHINY TRANSPARENT ORDER SUCCESS MODAL */}
+      {/* =================================================================== */}
+      {/* POST-CHECKOUT CONFIRMATION & WHATSAPP FALLBACK MODAL                */}
+      {/* =================================================================== */}
       {showSuccessModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-lg p-6 sm:p-8 space-y-6 shadow-2xl border-4 border-pink-200 animate-fadeIn text-center relative overflow-hidden">
-            {/* Header Badge */}
-            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-md border border-emerald-300">
-              <CheckCircle size={36} />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="order-ready-title"
+          onClick={() => setShowSuccessModal(false)}
+          className="fixed inset-0 z-50 bg-[#141115]/80 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="bg-[#FFF8F9] border-2 border-[#141115] shadow-[8px_8px_0px_#D4386C] max-w-md w-full p-6 sm:p-8 space-y-5"
+          >
+            <div className="w-12 h-12 bg-[#128C7E] text-white border-2 border-[#141115] flex items-center justify-center">
+              <Check size={26} />
             </div>
 
-            <div>
-              <span className="text-xs font-black text-[#E62E6B] uppercase tracking-widest bg-pink-50 px-3 py-1 rounded-full border border-pink-200">
-                ¡PEDIDO REGISTRADO CON ÉXITO!
-              </span>
-              <h3 className="text-2xl font-black text-slate-900 mt-2 font-['Playfair_Display',serif]">
-                Confirmación Moda Miel MX 🐞
+            <div className="space-y-2">
+              <h3 id="order-ready-title" className="text-2xl font-extrabold uppercase">
+                Envía el mensaje en WhatsApp para finalizar
               </h3>
-              <p className="text-xs text-slate-500 font-bold mt-1">
-                Su pedido fue notificado automáticamente al POS y caja en Pasillo 3 Local 230.
+              <p className="text-sm text-[#3D3238] leading-relaxed">
+                {posSavedOk
+                  ? 'Tu pedido ya fue notificado a mostrador. Si WhatsApp no se abrió automáticamente, toca el botón verde de abajo para enviarnos tu confirmación.'
+                  : 'Toca el botón verde de abajo para enviarnos tu pedido directo por WhatsApp y apartar tus paquetes.'}
               </p>
             </div>
 
-            {/* Direct WhatsApp Action Button */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5">
               <a
-                href={`https://wa.me/5214451457252?text=${encodeURIComponent(lastOrderText)}`}
+                href={lastOrderWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-base flex items-center justify-center gap-2 shadow-xl active:scale-95 transition-all border-2 border-emerald-400"
+                className="w-full min-h-[48px] px-5 bg-[#128C7E] hover:bg-[#0E6F64] text-white border-2 border-[#141115] font-extrabold uppercase text-xs tracking-wider shadow-[4px_4px_0px_#141115] flex items-center justify-center gap-2"
               >
-                <MessageCircle size={22} />
-                Abrir WhatsApp con mi Pedido
+                <span>Abrir WhatsApp con mi pedido</span>
+                <ArrowUpRight size={17} />
               </a>
 
               <button
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold text-sm transition-all"
+                type="button"
+                onClick={handleCopyOrder}
+                className="w-full min-h-[44px] px-5 bg-white hover:bg-[#FCEEF2] text-[#141115] border-2 border-[#141115] font-bold uppercase text-xs flex items-center justify-center gap-2"
               >
-                Entendido / Cerrar Ventana
+                <Copy size={15} />
+                <span>{copiedOrder ? '¡Pedido copiado!' : 'Copiar resumen del pedido'}</span>
               </button>
-            </div>
 
-            {/* Manager Alert Notice */}
-            <div className="bg-pink-50/70 p-3.5 rounded-2xl border border-pink-200 text-[11px] text-slate-600 text-left space-y-1">
-              <div className="font-black text-[#E62E6B] uppercase flex items-center gap-1">
-                <span>🛡️ Notificación a Gerencia & Cajas</span>
-              </div>
-              <p>
-                Este pedido quedó respaldado en la base de datos de Moda Miel MX para evitar errores de conteo o duplicación en el mostrador.
-              </p>
+              <button
+                type="button"
+                onClick={() => setShowSuccessModal(false)}
+                className="w-full min-h-[44px] px-5 bg-[#FCEEF2] text-[#141115] border-2 border-[#141115] font-bold uppercase text-xs"
+              >
+                Volver al catálogo
+              </button>
             </div>
           </div>
         </div>
