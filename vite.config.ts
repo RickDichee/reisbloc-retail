@@ -262,14 +262,15 @@ function tenantMetaHtmlPlugin(): Plugin {
         themeColor: '#D4386C'
       }
     : {
-        title: 'Reisbloc Store · Sistema POS Retail',
-        shortTitle: 'Reisbloc Store',
-        description: 'Reisbloc Store: Sistema de Punto de Venta (POS), facturación y control de inventario para tiendas y retail.',
-        canonical: 'https://store.reisbloc.com/',
-        ogImage: 'https://store.reisbloc.com/images/logoNew.jpg',
-        favicon: '/icon.svg',
+        title: 'Reisbloc · Tecnología, Comercio, Educación y Oficio',
+        shortTitle: 'Reisbloc',
+        description: 'Soluciones hechas a la medida humana: comercio con datos blindados, agentes de ventas con memoria, educación asistida con IA y oficio electrónico Kintsugi.',
+        canonical: 'https://reisbloc.com/',
+        ogImage: 'https://reisbloc.com/images/og-reisbloc.jpg',
+        favicon: '/icon.svg?v=2',
         faviconType: 'image/svg+xml',
-        themeColor: '#0B0B0B'
+        appleTouchIcon: '/apple-touch-icon.png?v=2',
+        themeColor: '#FFF7E2'
       }
 
   return {
@@ -281,7 +282,7 @@ function tenantMetaHtmlPlugin(): Plugin {
         .replace(/<meta name="description" content=".*?" \/>/i, `<meta name="description" content="${meta.description}" />`)
         .replace(/<link rel="canonical" href=".*?" \/>/i, `<link rel="canonical" href="${meta.canonical}" />`)
         .replace(/<link rel="icon" type=".*?" href=".*?" \/>/i, `<link rel="icon" type="${meta.faviconType}" href="${meta.favicon}" />`)
-        .replace(/<link rel="apple-touch-icon" href=".*?">/i, `<link rel="apple-touch-icon" href="${meta.favicon}">`)
+        .replace(/<link rel="apple-touch-icon" href=".*?">/i, `<link rel="apple-touch-icon" href="${(meta as any).appleTouchIcon || meta.favicon}">`)
         .replace(/<meta property="og:title" content=".*?" \/>/i, `<meta property="og:title" content="${meta.title}" />`)
         .replace(/<meta property="og:description" content=".*?" \/>/i, `<meta property="og:description" content="${meta.description}" />`)
         .replace(/<meta property="og:image" content=".*?" \/>/i, `<meta property="og:image" content="${meta.ogImage}" />\n    <meta property="og:url" content="${meta.canonical}" />\n    <meta name="twitter:card" content="summary_large_image" />\n    <meta name="twitter:title" content="${meta.title}" />\n    <meta name="twitter:description" content="${meta.description}" />\n    <meta name="twitter:image" content="${meta.ogImage}" />`)

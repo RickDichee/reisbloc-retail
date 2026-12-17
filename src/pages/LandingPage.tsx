@@ -172,7 +172,7 @@ export default function LandingPage() {
             className="flex items-center gap-3 px-4 sm:px-6 border-r-2 border-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2] transition-colors group"
           >
             <img
-              src="/icon.svg"
+              src="/icon.svg?v=2"
               alt="Reisbloc"
               className="w-8 h-8 sm:w-9 sm:h-9 object-cover border border-[#1C2B39] group-hover:border-[#FFF7E2]"
             />
@@ -981,7 +981,7 @@ export default function LandingPage() {
       <footer className="bg-[#1C2B39] text-[#FFF7E2]">
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <img src="/icon.svg" alt="" aria-hidden="true" className="w-7 h-7 border border-white/30" />
+            <img src="/icon.svg?v=2" alt="" aria-hidden="true" className="w-7 h-7 border border-white/30" />
             <span className="font-extrabold text-lg uppercase tracking-tight">REISBLOC</span>
           </div>
 
