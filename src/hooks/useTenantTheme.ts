@@ -143,7 +143,7 @@ export function useTenantTheme(): {
     } else {
       // Visitante público o desarrollador en localhost con ?brand= -> Evaluar por hostname / query string
       const userEmail = currentUser?.email || ''
-      isMM = checkIsModaMiel(
+      isMM = location.pathname.startsWith('/modamiel') || checkIsModaMiel(
         window.location.hostname,
         currentQuery,
         location.hash || (typeof window !== 'undefined' ? window.location.hash : '')

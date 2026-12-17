@@ -73,6 +73,7 @@ function AppLayout() {
     pathname === '/accept-invite' || 
     pathname === '/privacy' || 
     pathname === '/terms' || 
+    pathname === '/modamiel' || 
     pathname === '/modamielmx' || 
     pathname === '/modamielmxn' || 
     pathname === '/loschunches' || 
@@ -135,6 +136,7 @@ function AppLayout() {
           <Route path="/accept-invite" element={<AcceptInvite />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/modamiel" element={<ModaMielBrandPage />} />
           <Route path="/modamielmx" element={<ModaMielBrandPage />} />
           <Route path="/modamielmxn" element={<ModaMielBrandPage />} />
           <Route path="/loschunches" element={<LosChunchesBrandPage />} />
