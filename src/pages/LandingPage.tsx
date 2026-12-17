@@ -1,39 +1,59 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import {
-  ShieldCheck,
-  Zap,
-  Bot,
-  FileText,
+  ArrowUpRight,
   ArrowRight,
-  MessageCircle,
-  Smartphone,
-  Sliders,
-  Layers,
-  CreditCard,
-  Building,
-  CheckCircle2,
-  Check,
   Play,
   X,
-  ChevronRight,
-  Send
+  Menu,
+  Check,
+  Plus,
+  Minus
 } from 'lucide-react'
 import { useAppStore } from '@/store/appStore'
-import { BRANDING } from '@/config/branding'
+import TesseractStage from '@/components/landing/TesseractStage'
+
+type ActiveWorld = 'retail' | 'agents' | 'education' | 'kintsugi'
+
+const ENGLISH_PROMPTS = [
+  {
+    context: 'EN EL TRANSPORTE O EN CASA',
+    student: '"I have 15 minutes on the bus before class. Can we practice the job interview dialogue?"',
+    coach:
+      '"¡Claro! Aprovechemos el trayecto. I’ll be the interviewer: Tell me about a project you enjoyed working on."',
+  },
+  {
+    context: 'EN EL COLEGIO O ESTUDIANDO SOLO',
+    student: '"Yesterday I goed to the library to finish my workbook."',
+    coach:
+      '"¡Muy buena idea! Solo cambia ‘goed’ por ‘went’: ‘Yesterday I went to the library.’ Say the whole phrase out loud."',
+  },
+]
 
 export default function LandingPage() {
   const navigate = useNavigate()
   const { currentUser } = useAppStore()
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [expandedWorld, setExpandedWorld] = useState<ActiveWorld>('retail')
+  const [ticketBase, setTicketBase] = useState(1250)
+  const [agentMode, setAgentMode] = useState<'reisbloc' | 'generic'>('reisbloc')
+  const [promptIdx, setPromptIdx] = useState(0)
+  const [kintsugiMode, setKintsugiMode] = useState<'repair' | 'throwaway'>('repair')
+  const [narrativeProgress, setNarrativeProgress] = useState(0)
+  const narrativeRef = useRef<HTMLElement | null>(null)
+
   const [showContactModal, setShowContactModal] = useState(false)
   const [showVideoModal, setShowVideoModal] = useState(false)
+  const [videoError, setVideoError] = useState(false)
   const [contactSubmitted, setContactSubmitted] = useState(false)
+  const [submittedWaUrl, setSubmittedWaUrl] = useState('')
+  const [phoneError, setPhoneError] = useState('')
   const [formData, setFormData] = useState({
     businessName: '',
     contactName: '',
     phone: '',
-    needs: 'Retail Boutique + Terminal Clip',
+    needs: 'Comercio / POS a la Medida',
     notes: '',
   })
 
@@ -43,647 +63,1191 @@ export default function LandingPage() {
     }
   }, [currentUser, navigate])
 
+  useEffect(() => {
+    const updateScroll = () => {
+      const el = narrativeRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight || 800
+      const total = Math.max(1, rect.height - vh * 0.45)
+      const scrolled = Math.min(total, Math.max(0, vh * 0.65 - rect.top))
+      setNarrativeProgress(Math.round((scrolled / total) * 100))
+    }
+    updateScroll()
+    window.addEventListener('scroll', updateScroll, { passive: true })
+    return () => window.removeEventListener('scroll', updateScroll)
+  }, [])
+
+  const closeModals = useCallback(() => {
+    setShowContactModal(false)
+    setShowVideoModal(false)
+  }, [])
+
+  useEffect(() => {
+    if (!showContactModal && !showVideoModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeModals()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showContactModal, showVideoModal, closeModals])
+
   const waLink = (text: string) =>
     `https://wa.me/5214451457252?text=${encodeURIComponent(text)}`
 
-  const handleContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setContactSubmitted(true)
-
-    const text = 
-      `Hola equipo Reisbloc 👋 Me interesa cotizar una solución a la medida:\n\n` +
-      `• Negocio: ${formData.businessName}\n` +
-      `• Contacto: ${formData.contactName}\n` +
-      `• Teléfono: ${formData.phone}\n` +
-      `• Necesidad: ${formData.needs}\n` +
-      (formData.notes ? `• Notas: ${formData.notes}\n` : '') +
-      `\nQuisiera información sobre la implementación.`
-
-    setTimeout(() => {
-      window.open(waLink(text), '_blank')
-    }, 1200)
+  const openQuoteModal = (defaultNeed?: string) => {
+    setMobileMenuOpen(false)
+    setContactSubmitted(false)
+    setPhoneError('')
+    if (defaultNeed) {
+      setFormData(prev => ({ ...prev, needs: defaultNeed }))
+    }
+    setShowContactModal(true)
   }
 
+  const openVideoModal = () => {
+    setMobileMenuOpen(false)
+    setVideoError(false)
+    setShowVideoModal(true)
+  }
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const digitsOnly = formData.phone.replace(/\D/g, '')
+    if (digitsOnly.length < 10) {
+      setPhoneError('Ingresa un número de WhatsApp válido de al menos 10 dígitos.')
+      return
+    }
+    setPhoneError('')
+
+    const text =
+      `Hola equipo Reisbloc, me interesa platicar sobre un proyecto:\n\n` +
+      `• Proyecto / Negocio: ${formData.businessName}\n` +
+      `• Contacto: ${formData.contactName}\n` +
+      `• WhatsApp: ${formData.phone}\n` +
+      `• Área: ${formData.needs}\n` +
+      (formData.notes ? `• Detalles: ${formData.notes}\n` : '') +
+      `\nQuedo atento para revisar cómo podemos trabajarlo.`
+
+    const url = waLink(text)
+    setSubmittedWaUrl(url)
+    setContactSubmitted(true)
+    window.open(url, '_blank', 'noopener,noreferrer')
+  }
+
+  const clipFee = Math.round(ticketBase * 0.0308 * 100) / 100
+  const clipTotal = ticketBase + clipFee
+
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-[#F8FAFC] font-['Outfit',sans-serif] selection:bg-teal-500 selection:text-black">
-      
-      {/* ========================================================================= */}
-      {/* NAVBAR */}
-      {/* ========================================================================= */}
-      <nav className="sticky top-0 z-40 bg-[#0B0F19]/90 backdrop-blur-xl border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 group flex-shrink">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex-shrink-0 flex items-center justify-center text-white shadow-lg shadow-teal-900/40 group-hover:scale-105 transition-transform p-1.5 sm:p-2">
-              <img
-                src={BRANDING.logoUrl || '/icon.svg'}
-                alt={BRANDING.whiteLabelName}
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <span className="font-black text-sm sm:text-xl tracking-tight text-white block leading-none truncate">
-                REISBLOC <span className="text-teal-400 font-light">SYSTEMS</span>
-              </span>
-              <span className="text-[8px] sm:text-[10px] font-extrabold tracking-wider sm:tracking-widest text-amber-400 uppercase block truncate mt-0.5">
-                <span className="hidden sm:inline">reisbloc.com &middot; </span>store.reisbloc.com
-              </span>
-            </div>
+    <div className="min-h-screen bg-[#FFF7E2] text-[#1C2B39] font-['Bricolage_Grotesque','Outfit',sans-serif] selection:bg-[#E67E51] selection:text-white">
+      <style>{`
+        @keyframes reisblocMarquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-50%); }
+        }
+        .reisbloc-marquee-track {
+          display: flex;
+          width: max-content;
+          animation: reisblocMarquee 26s linear infinite;
+        }
+        .reisbloc-marquee-track:hover {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .reisbloc-marquee-track {
+            animation: none;
+          }
+        }
+      `}</style>
+
+      {/* =================================================================== */}
+      {/* ARCHITECTURAL TOP BAR (v1 exact proportions: max-w-[1440px], h-20)  */}
+      {/* =================================================================== */}
+      <header className="sticky top-0 z-40 bg-[#FFF7E2] border-b-2 border-[#1C2B39]">
+        <div className="max-w-[1440px] mx-auto flex items-stretch justify-between h-16 sm:h-20">
+          <Link
+            to="/"
+            className="flex items-center gap-3 px-4 sm:px-6 border-r-2 border-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2] transition-colors group"
+          >
+            <img
+              src="/icon.svg?v=2"
+              alt="Reisbloc"
+              className="w-8 h-8 sm:w-9 sm:h-9 object-cover border border-[#1C2B39] group-hover:border-[#FFF7E2]"
+            />
+            <span className="font-extrabold text-xl sm:text-2xl tracking-[-0.04em] uppercase">
+              REISBLOC
+            </span>
           </Link>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden lg:flex items-center gap-7 text-xs font-semibold text-slate-300">
-            <a href="#clip" className="hover:text-teal-400 transition-colors">
-              Terminal Clip Total 3
+          <nav
+            aria-label="Navegación principal"
+            className="hidden md:flex items-stretch text-xs lg:text-sm font-bold uppercase tracking-wider"
+          >
+            <a
+              href="#filosofia"
+              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors"
+            >
+              Filosofía
             </a>
-            <a href="#personalizado" className="hover:text-amber-400 transition-colors">
-              100% a la Medida
+            <a
+              href="#proyectos"
+              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors"
+            >
+              4 Frentes
             </a>
-            <a href="#soluciones" className="hover:text-teal-400 transition-colors">
-              Capacidades & IA
-            </a>
-            <a href="#custom-brands" className="hover:text-pink-400 transition-colors">
-              Casos de Éxito
+            <a
+              href="#casos-reales"
+              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors"
+            >
+              En Operación
             </a>
             <button
-              onClick={() => setShowVideoModal(true)}
-              className="text-amber-300 hover:text-amber-200 transition-colors flex items-center gap-1.5 font-bold"
+              type="button"
+              onClick={openVideoModal}
+              className="flex items-center gap-2 px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#0E9AA7] hover:text-white transition-colors uppercase font-bold"
             >
-              <Play size={14} className="fill-amber-400 text-amber-400" />
-              <span>Ver Demo</span>
+              <Play size={14} className="fill-current" />
+              <span>Demo POS</span>
             </button>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            <button
-              onClick={() => {
-                setContactSubmitted(false)
-                setShowContactModal(true)
-              }}
-              className="hidden md:inline-flex px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-teal-300 border border-teal-500/30 text-xs font-black transition-all hover:scale-105 shadow-sm"
-            >
-              Diseñar Solución
-            </button>
-
             <Link
               to="/login"
-              className="bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-slate-950 font-black text-xs flex items-center gap-1.5 sm:gap-2 flex-shrink-0 shadow-lg shadow-teal-900/30 transition-all hover:scale-105 whitespace-nowrap"
+              className="flex items-center gap-1.5 px-6 lg:px-8 border-l-2 border-[#1C2B39] bg-[#1C2B39] text-[#FFF7E2] hover:bg-[#E67E51] hover:text-white transition-colors"
             >
               <span>Acceso POS</span>
-              <ChevronRight size={16} className="flex-shrink-0" />
+              <ArrowUpRight size={16} />
             </Link>
-          </div>
+          </nav>
 
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden min-w-[64px] flex items-center justify-center border-l-2 border-[#1C2B39] bg-[#FFF7E2] active:bg-[#1C2B39] active:text-[#FFF7E2] transition-colors"
+          >
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
-      </nav>
 
-      {/* ========================================================================= */}
-      {/* HERO SECTION */}
-      {/* ========================================================================= */}
-      <header className="relative overflow-hidden pt-8 sm:pt-14 pb-14 sm:pb-20 md:py-24 border-b border-slate-800/80 bg-[radial-gradient(circle_at_50%_0%,rgba(20,184,166,0.15)_0%,rgba(0,245,255,0.05)_35%,rgba(11,15,25,0)_70%)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
-          {/* Text Column */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-center lg:text-left">
-            
-            {/* Trust Badge */}
-            <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-[10px] sm:text-xs font-bold max-w-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
-              <span>PLATAFORMA SAAS &middot; RETAIL &middot; BOUTIQUE &middot; F&B</span>
-              <span className="text-amber-400 font-mono">&middot; STORE.REISBLOC.COM</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
-              Software POS Inteligente <br/>
-              <span className="bg-gradient-to-r from-teal-400 via-cyan-400 to-amber-400 bg-clip-text text-transparent">
-                100% Personalizado a tu Medida
-              </span>
-            </h1>
-
-            <p className="text-slate-300 text-sm sm:text-lg leading-relaxed font-normal max-w-2xl mx-auto lg:mx-0">
-              Sin planes rígidos ni suscripciones infladas con funciones que nunca vas a usar. Diseñamos la infraestructura tecnológica exacta de tu negocio (Retail, Mayoreo, Boutiques o Gastronomía) con integración a <strong>Terminal Clip Total 3</strong>, Agentes de IA, Facturación CFDI 4.0 y Modo Offline-First.
-            </p>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39] uppercase font-bold text-sm">
+            <a
+              href="#filosofia"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-5 py-4 hover:bg-[#F5EBD0]"
+            >
+              Filosofía Flatland × Kintsugi
+            </a>
+            <a
+              href="#proyectos"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-5 py-4 hover:bg-[#F5EBD0]"
+            >
+              Los 4 Frentes Reisbloc
+            </a>
+            <a
+              href="#casos-reales"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-5 py-4 hover:bg-[#F5EBD0]"
+            >
+              Proyectos en Operación
+            </a>
+            <button
+              type="button"
+              onClick={openVideoModal}
+              className="w-full text-left px-5 py-4 hover:bg-[#F5EBD0] flex items-center gap-2 uppercase font-bold"
+            >
+              <Play size={15} className="fill-current text-[#E67E51]" />
+              <span>Ver Demo POS</span>
+            </button>
+            <div className="grid grid-cols-2 divide-x-2 divide-[#1C2B39]">
               <button
-                onClick={() => {
-                  setContactSubmitted(false)
-                  setShowContactModal(true)
-                }}
-                class="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-600 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-teal-900/40 hover:scale-105 transition-all flex items-center justify-center gap-2 sm:gap-3"
+                type="button"
+                onClick={() => openQuoteModal()}
+                className="py-4 px-4 bg-[#E67E51] text-white font-extrabold uppercase text-center"
               >
-                <Sliders size={18} className="flex-shrink-0" />
-                <span>Diseñar Mi Solución a la Medida</span>
+                Platicar
               </button>
-
-              <button
-                onClick={() => setShowVideoModal(true)}
-                className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10 hover:scale-105"
-              >
-                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-500/20 flex items-center justify-center border border-amber-500/40 flex-shrink-0">
-                  <Play size={12} className="fill-amber-400 text-amber-400 ml-0.5" />
-                </div>
-                <span>Ver Video Demostración</span>
-              </button>
-
               <Link
                 to="/login"
-                className="w-full sm:w-auto px-5 sm:px-6 py-3.5 sm:py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition-all text-center"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-4 px-4 bg-[#1C2B39] text-[#FFF7E2] font-extrabold uppercase text-center"
               >
-                Entrar al Sistema &rarr;
+                Acceso POS
               </Link>
             </div>
-
-            {/* Quick Badges */}
-            <div className="pt-6 grid grid-cols-3 gap-2 sm:gap-4 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0 text-center sm:text-left">
-              <div>
-                <span className="block text-lg sm:text-xl font-black text-amber-400">0%</span>
-                <span className="text-[10px] sm:text-xs text-slate-400 font-medium">Precios Rígidos</span>
-              </div>
-              <div>
-                <span className="block text-lg sm:text-xl font-black text-teal-400">Clip Total 3</span>
-                <span className="text-[10px] sm:text-xs text-slate-400 font-medium">Auto-Charge API</span>
-              </div>
-              <div>
-                <span className="block text-lg sm:text-xl font-black text-emerald-400">PCI-DSS</span>
-                <span className="text-[10px] sm:text-xs text-slate-400 font-medium">Auditado SAQ A</span>
-              </div>
-            </div>
-
           </div>
-
-          {/* Hero Visual Dual-Cards */}
-          <div className="lg:col-span-5 space-y-6">
-            
-            {/* CARD 1: CLIP TOTAL 3 HARDWARE INTEGRATION */}
-            <div id="clip" className="bg-slate-900/80 backdrop-blur-md rounded-3xl p-4 sm:p-6 border border-slate-800 space-y-4 sm:space-y-5 shadow-2xl relative overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3 sm:pb-4 gap-2">
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 flex-shrink-0">
-                    <Smartphone size={20} />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-extrabold text-white text-xs sm:text-sm truncate">Clip Total 3 + POS Reisbloc</h3>
-                    <p className="text-[10px] sm:text-xs text-slate-400 truncate">Cobro Automático sin Digitación</p>
-                  </div>
-                </div>
-                <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 text-[9px] sm:text-[10px] font-black uppercase tracking-wider flex-shrink-0">
-                  En Línea
-                </span>
-              </div>
-
-              {/* Sample Live Ticket Calculation */}
-              <div className="bg-slate-950 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-800/90 space-y-2">
-                <div className="flex justify-between text-[11px] sm:text-xs text-slate-400 font-medium">
-                  <span>Subtotal Productos / Consumo:</span>
-                  <span className="text-slate-200 font-bold">$1,250.00 MXN</span>
-                </div>
-                <div className="flex justify-between text-[11px] sm:text-xs text-amber-400 font-semibold">
-                  <span>Comisión de Terminal Transparente:</span>
-                  <span>+$38.50 MXN</span>
-                </div>
-                <div className="flex justify-between text-xs sm:text-sm font-black text-white pt-2 border-t border-slate-800">
-                  <span>Monto Enviado a Clip:</span>
-                  <span className="text-amber-400 text-sm sm:text-base font-extrabold">$1,288.50 MXN</span>
-                </div>
-              </div>
-
-              <div className="space-y-2 text-[11px] sm:text-xs text-slate-300 font-medium">
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <CheckCircle2 size={16} className="flex-shrink-0" />
-                  <span>Transmisión instantánea al presionar "Cobrar".</span>
-                </div>
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <CheckCircle2 size={16} className="flex-shrink-0" />
-                  <span>Cero errores de captura humana por el cajero.</span>
-                </div>
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <CheckCircle2 size={16} className="flex-shrink-0" />
-                  <span>Descuento de stock en tiempo real y voucher.</span>
-                </div>
-              </div>
-            </div>
-
-            {/* CARD 2: AI AGENT & OFFLINE ENGINE */}
-            <div className="bg-slate-900/80 backdrop-blur-md rounded-3xl p-4 sm:p-5 border border-slate-800 space-y-2.5 sm:space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-lg sm:text-xl flex-shrink-0">🤖</span>
-                  <span className="text-xs font-bold text-cyan-300 truncate">Agente de IA Activo</span>
-                </div>
-                <span className="text-[9px] sm:text-[10px] text-emerald-400 font-mono bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-800 flex-shrink-0">
-                  Offline-First Ready
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-slate-300 italic bg-slate-950/80 p-2.5 sm:p-3 rounded-xl border border-slate-800 leading-relaxed">
-                "Sugerencia predictiva: La tasa de rotación en paquetes mayoreo aumentó un 24%. Se recomienda lanzar campaña por WhatsApp."
-              </p>
-            </div>
-
-          </div>
-
-        </div>
+        )}
       </header>
 
-      {/* ========================================================================= */}
-      {/* SECCIÓN: ¿POR QUÉ NO MOSTRAMOS PRECIOS FIJOS? */}
-      {/* ========================================================================= */}
-      <section id="personalizado" className="py-20 bg-slate-950/70 border-b border-slate-800/80 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-16">
-          
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
-              <Sliders size={14} className="text-amber-400" />
-              <span>Modelo de Arquitectura a la Medida</span>
-            </div>
-            
-            <h2 className="text-3xl sm:text-4xl font-black text-white">
-              ¿Por qué no mostramos planes de precios fijos?
-            </h2>
-            
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Ninguna tienda de ropa, boutique de mayoreo ni restaurante opera con moldes idénticos. En <strong>Reisbloc</strong> eliminamos las suscripciones infladas con módulos innecesarios. Pagas únicamente por la infraestructura que tu operación realmente necesita.
-            </p>
-          </div>
+      <main>
+        {/* ================================================================= */}
+        {/* ACT I: BRUTALIST TYPOGRAPHIC POSTER + 4D INTERACTIVE TESSERACT    */}
+        {/* ================================================================= */}
+        <section className="max-w-[1440px] mx-auto border-b-2 border-[#1C2B39] grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-7 p-6 sm:p-10 lg:p-14 xl:p-16 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] flex flex-col justify-between gap-8">
+            <div className="space-y-6">
+              <h1 className="text-[clamp(2.85rem,6.8vw,6.1rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#1C2B39]">
+                NO HACEMOS SOFTWARE DE MOLDE.
+              </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Pillar 1 */}
-            <div className="bg-slate-900/60 p-8 rounded-3xl border border-slate-800 space-y-4 hover:border-teal-500/40 transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 font-bold">
-                <Layers size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-white">Módulos a tu Elección</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Activa únicamente los componentes indispensables: POS Multicaja, Control de Inventario y Código de Barras, Mayoreo por Paquete, Facturación CFDI 4.0 o Reportes Financieros.
+              <p className="text-lg sm:text-xl text-[#273B4E] font-medium leading-[1.45] max-w-[54ch]">
+                Nos integramos a la medida humana de tu comercio, de tus canales de ventas con agentes inteligentes, de estudiantes que aprenden donde estén y de un taller donde el hardware vuelve a servir mejor.
               </p>
             </div>
 
-            {/* Pillar 2 */}
-            <div className="bg-slate-900/60 p-8 rounded-3xl border border-slate-800 space-y-4 hover:border-amber-500/40 transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">
-                <CreditCard size={24} />
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => openQuoteModal()}
+                  className="px-7 py-4 bg-[#E67E51] text-white border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm sm:text-base shadow-[4px_4px_0px_#1C2B39] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all inline-flex items-center justify-center gap-2"
+                >
+                  <span>Platicar tu proyecto</span>
+                  <ArrowUpRight size={20} />
+                </button>
+
+                <a
+                  href="#proyectos"
+                  className="px-7 py-4 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm sm:text-base shadow-[4px_4px_0px_#1C2B39] hover:bg-[#0E9AA7] hover:text-white hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all inline-flex items-center justify-center gap-2"
+                >
+                  <span>Explorar los 4 frentes</span>
+                  <ArrowRight size={18} />
+                </a>
               </div>
-              <h3 className="text-xl font-bold text-white">Reglas Comerciales de Pago</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Configura comisiones transparentes por pago con tarjeta (ej. 3.5%), apartados de mercancía, abonos parciales, cortes ciegos y conexión directa con terminales bancarias Clip sin digitación.
-              </p>
-            </div>
 
-            {/* Pillar 3 */}
-            <div className="bg-slate-900/60 p-8 rounded-3xl border border-slate-800 space-y-4 hover:border-emerald-500/40 transition-all">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
-                <Building size={24} />
-              </div>
-              <h3 className="text-xl font-bold text-white">Dominio & Marca Propia</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Despliegue exclusivo bajo tu propio subdominio (<code className="text-teal-300">tu-negocio.reisbloc.com</code> o tu dominio <code class="text-teal-300">tu-tienda.com</code>) con tus logotipos, tipografías y catálogo público.
-              </p>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* SECCIÓN: SOLUCIONES INTEGRADAS Y CAPACIDADES TÉCNICAS */}
-      {/* ========================================================================= */}
-      <section id="soluciones" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <h2 className="text-3xl sm:text-4xl font-black text-white">
-            Capacidades de Alto Rendimiento
-          </h2>
-          <p className="text-slate-400 text-sm sm:text-base">
-            Arquitectura moderna pensada para negocios que no pueden detenerse ni un minuto.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          {/* Card 1 */}
-          <div className="bg-slate-900/60 p-6 rounded-3xl border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center font-bold">
-              <Zap size={22} />
-            </div>
-            <h4 className="font-extrabold text-white text-base">Modo Offline-First</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Sigue cobrando, imprimiendo tickets y guardando órdenes incluso si se corta internet. Se sincroniza con Supabase en cuanto vuelve la conexión.
-            </p>
-          </div>
-
-          {/* Card 2 */}
-          <div className="bg-slate-900/60 p-6 rounded-3xl border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold">
-              <Bot size={22} />
-            </div>
-            <h4 className="font-extrabold text-white text-base">Agentes IA de Ventas</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Copiloto inteligente que genera campañas de WhatsApp, predice agotamiento de stock y analiza márgenes de ganancia en tiempo real.
-            </p>
-          </div>
-
-          {/* Card 3 */}
-          <div className="bg-slate-900/60 p-6 rounded-3xl border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold">
-              <FileText size={22} />
-            </div>
-            <h4 className="font-extrabold text-white text-base">Facturación SAT CFDI 4.0</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Emisión de facturas electrónicas directamente desde la venta con Facturapi. Descarga inmediata de PDF y XML para clientes.
-            </p>
-          </div>
-
-          {/* Card 4 */}
-          <div className="bg-slate-900/60 p-6 rounded-3xl border border-slate-800 space-y-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">
-              <ShieldCheck size={22} />
-            </div>
-            <h4 className="font-extrabold text-white text-base">Seguridad Bancaria PCI-DSS</h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Cumplimiento estricto PCI-DSS v4.0 SAQ A y OWASP ASVS Nivel 2. Datos protegidos con cifrado de grado bancario y Row Level Security.
-            </p>
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* ========================================================================= */}
-      {/* SECCIÓN: CASO DE ÉXITO (MODA MIEL MX) */}
-      {/* ========================================================================= */}
-      <section id="custom-brands" className="py-16 bg-[#0B0F19] border-t border-slate-800/80">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20 text-xs font-bold uppercase tracking-widest">
-              Caso de Éxito en Producción
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-              Potenciando Marcas de Mayoreo & Retail
-            </h2>
-            <p className="text-slate-400 text-xs sm:text-sm">
-              Descubre cómo <strong>Moda Miel MX</strong> opera su e-commerce mayorista por paquete y sus ventas en mostrador físico con Reisbloc.
-            </p>
-          </div>
-
-          <div className="bg-slate-900/80 backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-pink-500/30 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center min-w-0 overflow-hidden relative shadow-xl">
-            <div className="md:col-span-8 space-y-3 min-w-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="text-3xl flex-shrink-0">🐞</span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-lg sm:text-xl font-bold text-white break-words">Moda Miel MX</h3>
-                  <p className="text-[10px] sm:text-xs text-pink-400 font-bold uppercase tracking-wider leading-relaxed break-words">Tienda de Importación Mayorista · Pasillo 3 Local 230</p>
+              <div className="pt-5 border-t-2 border-[#1C2B39] grid grid-cols-2 sm:grid-cols-4 gap-4 font-['JetBrains_Mono',monospace] text-[11px] sm:text-xs font-bold uppercase">
+                <div>
+                  <span className="block text-[#0E9AA7]">COMERCIO</span>
+                  <span>POS · DATOS BLINDADOS</span>
+                </div>
+                <div>
+                  <span className="block text-[#E67E51]">AGENTES IA</span>
+                  <span>VENTAS · MEMORIA</span>
+                </div>
+                <div>
+                  <span className="block text-[#0E9AA7]">EDUCACIÓN</span>
+                  <span>MOODLE · IA MÓVIL</span>
+                </div>
+                <div>
+                  <span className="block text-[#E67E51]">KINTSUGI</span>
+                  <span>TALLER &amp; HARDWARE</span>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed break-words">
-                Personalización completa con catálogo digital en tiempo real de lotes por paquete, canal directo de pedidos hacia WhatsApp, sincronización de stock multi-caja y conciliación de ventas con terminales automáticas.
-              </p>
-            </div>
-            <div className="md:col-span-4 flex justify-center md:justify-end pt-2 md:pt-0">
-              <Link
-                to="/login?brand=modamiel"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#D4386C] hover:bg-[#B52656] text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm transition-all shadow-lg hover:scale-105 active:scale-95 text-center"
-              >
-                <span>Ver Experiencia Moda Miel</span>
-                <ArrowRight size={16} className="flex-shrink-0" />
-              </Link>
             </div>
           </div>
 
+          {/* Right Column: Live Interactive 4D Hypercube Stage */}
+          <div className="lg:col-span-5">
+            <TesseractStage />
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* KINETIC MANIFESTO TICKER                                          */}
+        {/* ================================================================= */}
+        <div
+          aria-hidden="true"
+          className="overflow-hidden bg-[#1C2B39] text-[#FFF7E2] border-b-2 border-[#1C2B39] py-3.5"
+        >
+          <div className="reisbloc-marquee-track font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase tracking-widest">
+            {[0, 1].map(loop => (
+              <div key={loop} className="flex items-center gap-8 pr-8">
+                <span>CIBERSEGURIDAD Y CUIDADO ESTRICTO DE TUS DATOS</span>
+                <span className="inline-block w-2.5 h-2.5 bg-[#E67E51]" />
+                <span>AGENTES CON PERSISTENCIA N8N + SUPABASE + META API</span>
+                <span className="inline-block w-2.5 h-2.5 bg-[#0E9AA7]" />
+                <span>FLATLAND: DISTINTAS PERSPECTIVAS CREAN UN ECOSISTEMA MÁS VASTO</span>
+                <span className="inline-block w-2.5 h-2.5 bg-[#E67E51]" />
+                <span>EDITORIAL ASERTIVA + MOODLE + ESTUDIO ASISTIDO DONDE ESTÉS</span>
+                <span className="inline-block w-2.5 h-2.5 bg-[#0E9AA7]" />
+              </div>
+            ))}
+          </div>
         </div>
-      </section>
 
-      {/* ========================================================================= */}
-      {/* CTA SECTION FINAL */}
-      {/* ========================================================================= */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <div className="rounded-3xl bg-gradient-to-r from-teal-950 via-slate-900 to-amber-950 p-8 sm:p-12 border border-teal-500/30 text-center space-y-6 shadow-2xl relative overflow-hidden">
-          
-          <h2 className="text-3xl sm:text-4xl font-black text-white">
-            ¿Listo para equipar tu negocio con la mejor tecnología?
-          </h2>
-          
-          <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-medium">
-            Solicita una cotización personalizada sin compromiso. Analizamos tus necesidades operativas y te entregamos una propuesta exacta a la medida.
-          </p>
+        {/* ================================================================= */}
+        {/* ACT II: SCROLL-DRIVEN NARRATIVE (FLATLAND × KINTSUGI × COMUNIDAD) */}
+        {/* ================================================================= */}
+        <section
+          id="filosofia"
+          ref={narrativeRef}
+          className="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39] grid grid-cols-1 lg:grid-cols-12"
+        >
+          {/* Sticky Left Monumental Poster */}
+          <div className="lg:col-span-5 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] lg:sticky lg:top-20 lg:self-start space-y-6 bg-[#FFF7E2]">
+            <h2 className="text-[clamp(2.3rem,4.8vw,4.4rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em] text-[#1C2B39]">
+              PERSPECTIVAS QUE EXPANDEN EL PLANO.
+            </h2>
+            <p className="text-base text-[#334657] leading-relaxed">
+              Reisbloc significa construir por bloques en comunidad. Cada persona mira desde un ángulo distinto, y juntar esas miradas genera un ecosistema mucho más vasto.
+            </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
+            {/* Live Scroll Narrative Meter */}
+            <div className="pt-4 space-y-2">
+              <div className="flex justify-between font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                <span>LECTURA DE MANIFIESTO</span>
+                <span className="tabular-nums">{narrativeProgress}%</span>
+              </div>
+              <div className="w-full h-3 border-2 border-[#1C2B39] bg-[#F5EBD0]">
+                <div
+                  className="h-full bg-[#0E9AA7] transition-all duration-150"
+                  style={{ width: `${narrativeProgress}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Right Scrolling Chapters */}
+          <div className="lg:col-span-7 divide-y-2 divide-[#1C2B39]">
+            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+              <h3 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
+                Flatland y el valor de mirar distinto
+              </h3>
+              <p className="text-base sm:text-lg text-[#273B4E] leading-relaxed max-w-[62ch]">
+                En <em>Flatland</em>, quien vive en un plano no alcanza a ver el volumen de un cubo; pero que no lo vea no significa que no exista. Además, cada quien observa la realidad desde una perspectiva diferente: cuando sumamos esas perspectivas en lugar de imponer una sola visión, descubrimos soluciones que solos nunca habríamos visto.
+              </p>
+            </article>
+
+            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+              <h3 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
+                Reparar con oro (Espíritu Kintsugi)
+              </h3>
+              <p className="text-base sm:text-lg text-[#273B4E] leading-relaxed max-w-[62ch]">
+                En Japón reparan lo que se rompe con oro para que quede todavía mejor. En nuestro taller aplicamos esa misma filosofía: nada se desperdicia. Rescatar, reparar y devolverle utilidad a las cosas da una satisfacción y un valor real que comprar algo desechable jamás iguala.
+              </p>
+            </article>
+
+            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+              <h3 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
+                Cuidado de tus datos y honestidad de calle
+              </h3>
+              <p className="text-base sm:text-lg text-[#273B4E] leading-relaxed max-w-[62ch]">
+                Nos adaptamos a tu presupuesto real —cuidando tus recursos y blindando la seguridad y privacidad de los datos de tu negocio—. Y si un reto escapa a lo que dominamos hoy, no inventamos: investigamos o sumamos al especialista correcto.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* ACT III: MONUMENTAL INTERACTIVE INDEX OF THE 4 WORLDS (NO CARDS!) */}
+        {/* ================================================================= */}
+        <section id="proyectos" className="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39]">
+          <div className="p-6 sm:p-10 lg:px-14 lg:py-12 border-b-2 border-[#1C2B39] bg-[#1C2B39] text-[#FFF7E2] flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <h2 className="text-[clamp(2.2rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em]">
+              CUATRO FRENTES. UN MISMO OFICIO.
+            </h2>
+            <p className="font-['JetBrains_Mono',monospace] text-xs uppercase tracking-wider text-[#5EEAD4]">
+              [TOCA CADA BLOQUE PARA PROBARLO EN VIVO]
+            </p>
+          </div>
+
+          {/* SLAB 1: COMERCIO & POS */}
+          <div className="border-b-2 border-[#1C2B39]">
             <button
-              onClick={() => {
-                setContactSubmitted(false)
-                setShowContactModal(true)
-              }}
-              className="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm shadow-xl flex items-center gap-2.5 transition-all hover:scale-105"
+              type="button"
+              onClick={() => setExpandedWorld('retail')}
+              aria-expanded={expandedWorld === 'retail'}
+              className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
+                expandedWorld === 'retail'
+                  ? 'bg-[#0E9AA7] text-white'
+                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+              }`}
             >
-              <MessageCircle size={18} />
-              <span>Solicitar Cotización Personalizada</span>
+              <div className="space-y-1">
+                <span className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-85">
+                  EN PRODUCCIÓN // RETAIL · MAYOREO · COCINA KDS · CIBERSEGURIDAD
+                </span>
+                <span className="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+                  COMERCIO A TU MEDIDA
+                </span>
+              </div>
+              <span className="w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0">
+                {expandedWorld === 'retail' ? <Minus size={24} /> : <Plus size={24} />}
+              </span>
             </button>
 
+            {expandedWorld === 'retail' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+                  <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
+                    Punto de venta que sigue cobrando aunque falle el internet, inventario multi-sucursal en vivo, catálogos mayoristas por paquete y monitor de cocina KDS. Todo con aislamiento estricto y ciberseguridad para proteger tus costos, ventas y datos privados.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={openVideoModal}
+                      className="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
+                    >
+                      <Play size={14} className="fill-current text-[#E67E51]" />
+                      <span>Ver demo con Clip Total 3</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openQuoteModal('Comercio / POS a la Medida')}
+                      className="px-5 py-3 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:bg-[#E67E51] hover:text-white transition-all inline-flex items-center gap-2"
+                    >
+                      <span>Cotizar mi comercio</span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                  <div className="flex items-center justify-between font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                    <span>SIMULADOR EN VIVO: COBRO CLIP SIN DIGITAR</span>
+                    <span className="bg-[#1C2B39] text-[#5EEAD4] px-2 py-0.5">DATOS CIFRADOS</span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="ticket-slider"
+                      className="flex justify-between text-sm font-bold uppercase"
+                    >
+                      <span>Monto de venta en mostrador</span>
+                      <span className="font-['JetBrains_Mono',monospace] tabular-nums">
+                        ${ticketBase.toLocaleString('es-MX')}.00 MXN
+                      </span>
+                    </label>
+                    <input
+                      id="ticket-slider"
+                      type="range"
+                      min={250}
+                      max={5000}
+                      step={50}
+                      value={ticketBase}
+                      onChange={e => setTicketBase(Number(e.target.value))}
+                      className="w-full accent-[#1C2B39] cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] p-4 font-['JetBrains_Mono',monospace] text-sm space-y-2">
+                    <div className="flex justify-between">
+                      <span>SUBTOTAL MOSTRADOR:</span>
+                      <span className="tabular-nums">${ticketBase.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between text-[#C2552B]">
+                      <span>COMISIÓN TERMINAL INTEGRADA:</span>
+                      <span className="tabular-nums">+${clipFee.toFixed(2)}</span>
+                    </div>
+                    <div className="pt-2 border-t-2 border-[#1C2B39] flex justify-between font-bold text-base text-[#1C2B39]">
+                      <span>ENVIADO A TERMINAL:</span>
+                      <span className="tabular-nums">${clipTotal.toFixed(2)} MXN</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* SLAB 2: AGENTES DE VENTAS, STRAIGHT LINE & MEMORIA PERSISTENTE */}
+          <div className="border-b-2 border-[#1C2B39]">
+            <button
+              type="button"
+              onClick={() => setExpandedWorld('agents')}
+              aria-expanded={expandedWorld === 'agents'}
+              className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
+                expandedWorld === 'agents'
+                  ? 'bg-[#1C2B39] text-[#FFF7E2]'
+                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+              }`}
+            >
+              <div className="space-y-1">
+                <span className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-85">
+                  EN OPERACIÓN // META WHATSAPP API · N8N · SUPABASE · STRAIGHT LINE
+                </span>
+                <span className="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+                  AGENTES DE VENTAS &amp; MEMORIA
+                </span>
+              </div>
+              <span className="w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0">
+                {expandedWorld === 'agents' ? <Minus size={24} /> : <Plus size={24} />}
+              </span>
+            </button>
+
+            {expandedWorld === 'agents' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+                  <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
+                    Agentes que contestan, hacen <em>discovery</em>, segmentan prospectos y dan seguimiento con <em>soft skills</em> y técnicas de venta basadas en el <strong>Straight Line System</strong>. Conectados con <strong>n8n</strong> y <strong>Supabase Edge Functions</strong> sobre WhatsApp (API oficial de Meta) o cualquier mensajería para recordar el historial completo: tu cliente jamás vuelve a contar su historia desde cero.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openQuoteModal('Agentes de Ventas / WhatsApp Meta API + Memoria')}
+                    className="px-5 py-3 bg-[#E67E51] text-white border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
+                  >
+                    <span>Implementar agente en mi mensajería</span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                </div>
+
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                  <div className="grid grid-cols-2 border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                    <button
+                      type="button"
+                      onClick={() => setAgentMode('generic')}
+                      className={`py-2.5 px-3 ${
+                        agentMode === 'generic'
+                          ? 'bg-[#1C2B39] text-[#FFF7E2]'
+                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                      }`}
+                    >
+                      BOT SIN MEMORIA
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAgentMode('reisbloc')}
+                      className={`py-2.5 px-3 border-l-2 border-[#1C2B39] ${
+                        agentMode === 'reisbloc'
+                          ? 'bg-[#0E9AA7] text-white'
+                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                      }`}
+                    >
+                      AGENTE REISBLOC
+                    </button>
+                  </div>
+
+                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39]">
+                    <div className="p-4 space-y-1">
+                      <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#4A5B6B]">
+                        CLIENTE REGRESA 4 DÍAS DESPUÉS POR WHATSAPP:
+                      </span>
+                      <p className="text-sm sm:text-base font-bold text-[#1C2B39]">
+                        &ldquo;Hola, ya platiqué con mi socio sobre lo que vimos la semana pasada.&rdquo;
+                      </p>
+                    </div>
+                    <div className="p-4 space-y-1 bg-white">
+                      {agentMode === 'reisbloc' ? (
+                        <>
+                          <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#0E9AA7]">
+                            MEMORIA SUPABASE + N8N + DISCOVERY STRAIGHT LINE:
+                          </span>
+                          <p className="text-sm sm:text-base font-medium text-[#1C2B39]">
+                            &ldquo;¡Qué gusto leerte, Carlos! Teníamos anotadas tus 2 sucursales y la urgencia de controlar traspasos. ¿Qué fue lo que más le hizo sentido a tu socio para arrancar esta semana?&rdquo;
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#C8323E]">
+                            RESPUESTA ROBÓTICA QUE ENFRÍA LA VENTA:
+                          </span>
+                          <p className="text-sm sm:text-base font-medium text-[#1C2B39]">
+                            &ldquo;Hola. Presiona 1 para ventas, 2 para soporte, y vuelve a escribir tu nombre, giro y qué necesitas.&rdquo;
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* SLAB 3: EDUCACIÓN, MOODLE & ESTUDIO ASISTIDO DONDE SEA */}
+          <div className="border-b-2 border-[#1C2B39]">
+            <button
+              type="button"
+              onClick={() => setExpandedWorld('education')}
+              aria-expanded={expandedWorld === 'education'}
+              className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
+                expandedWorld === 'education'
+                  ? 'bg-[#0E9AA7] text-white'
+                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+              }`}
+            >
+              <div className="space-y-1">
+                <span className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-85">
+                  EDITORIAL ASERTIVA // ESCUELA · TRANSPORTE · CASA · MOODLE
+                </span>
+                <span className="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+                  EDUCACIÓN &amp; ESTUDIO ASISTIDO
+                </span>
+              </div>
+              <span className="w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0">
+                {expandedWorld === 'education' ? <Minus size={24} /> : <Plus size={24} />}
+              </span>
+            </button>
+
+            {expandedWorld === 'education' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+                  <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
+                    Digitalizamos libros de inglés de preparatoria con fidelidad total al impreso e integrados con <strong>Moodle</strong>, sumando un agente de estudio asistido que acompaña al alumno <strong>donde sea</strong>: en el colegio, en el transporte o practicando en casa.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <a
+                      href="https://asertivaeducation.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
+                    >
+                      <span>Ver Editorial Asertiva</span>
+                      <ArrowUpRight size={15} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => openQuoteModal('Educación / Digitalización / Moodle')}
+                      className="px-5 py-3 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:bg-[#E67E51] hover:text-white transition-all inline-flex items-center gap-2"
+                    >
+                      <span>Platicar proyecto educativo</span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                  <div className="flex items-center justify-between gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                    <span>{ENGLISH_PROMPTS[promptIdx].context}</span>
+                    <button
+                      type="button"
+                      onClick={() => setPromptIdx((promptIdx + 1) % ENGLISH_PROMPTS.length)}
+                      className="px-2.5 py-1 bg-[#1C2B39] text-[#FFF7E2] hover:bg-[#E67E51] transition-colors"
+                    >
+                      CAMBIAR ESCENA ↻
+                    </button>
+                  </div>
+
+                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39]">
+                    <div className="p-4 space-y-1">
+                      <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#4A5B6B]">
+                        ESTUDIANTE:
+                      </span>
+                      <p className="text-sm sm:text-base font-bold text-[#1C2B39]">
+                        {ENGLISH_PROMPTS[promptIdx].student}
+                      </p>
+                    </div>
+                    <div className="p-4 space-y-1 bg-white">
+                      <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#0E9AA7]">
+                        AGENTE DE ESTUDIO ASISTIDO (MOODLE + IA):
+                      </span>
+                      <p className="text-sm sm:text-base font-medium text-[#1C2B39]">
+                        {ENGLISH_PROMPTS[promptIdx].coach}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* SLAB 4: TALLER & RECICLAJE ELECTRÓNICO (KINTSUGI) */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setExpandedWorld('kintsugi')}
+              aria-expanded={expandedWorld === 'kintsugi'}
+              className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
+                expandedWorld === 'kintsugi'
+                  ? 'bg-[#E67E51] text-white'
+                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+              }`}
+            >
+              <div className="space-y-1">
+                <span className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase tracking-widest opacity-90">
+                  EN DESARROLLO // REPARACIÓN · SEGUNDA VIDA · CERO DESPERDICIO
+                </span>
+                <span className="block text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.035em] leading-none">
+                  TALLER &amp; RECICLAJE KINTSUGI
+                </span>
+              </div>
+              <span className="w-12 h-12 border-2 border-current flex items-center justify-center flex-shrink-0">
+                {expandedWorld === 'kintsugi' ? <Minus size={24} /> : <Plus size={24} />}
+              </span>
+            </button>
+
+            {expandedWorld === 'kintsugi' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
+                  <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
+                    Estamos desarrollando nuestro centro de reciclaje y aprovechamiento electrónico. En lugar de alimentar la cultura de tirar y reemplazar, diagnosticamos, rescatamos componentes y devolvemos equipos listos para seguir trabajando.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openQuoteModal('Taller / Reciclaje Electrónico / Hardware')}
+                    className="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#E67E51] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
+                  >
+                    <span>Sumar o colaborar en el proyecto</span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                </div>
+
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                  <div className="grid grid-cols-2 border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                    <button
+                      type="button"
+                      onClick={() => setKintsugiMode('throwaway')}
+                      className={`py-2.5 px-3 ${
+                        kintsugiMode === 'throwaway'
+                          ? 'bg-[#1C2B39] text-[#FFF7E2]'
+                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                      }`}
+                    >
+                      MODELO DESECHABLE
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setKintsugiMode('repair')}
+                      className={`py-2.5 px-3 border-l-2 border-[#1C2B39] ${
+                        kintsugiMode === 'repair'
+                          ? 'bg-[#E67E51] text-white'
+                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                      }`}
+                    >
+                      OFICIO KINTSUGI
+                    </button>
+                  </div>
+
+                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] p-5 space-y-2">
+                    {kintsugiMode === 'repair' ? (
+                      <>
+                        <p className="font-extrabold uppercase text-base text-[#1C2B39]">
+                          Diagnóstico + Rescate + Segunda Vida
+                        </p>
+                        <p className="text-sm text-[#273B4E] leading-relaxed">
+                          Se aprovecha cada pieza útil, se optimiza el equipo para mostrador o aula y se frena la basura electrónica. Lo que tú contribuiste a reparar vale mil veces más.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-extrabold uppercase text-base text-[#C8323E]">
+                          Tirar sin revisar = Fuga de recursos
+                        </p>
+                        <p className="text-sm text-[#273B4E] leading-relaxed">
+                          Equipos con gran parte de su vida útil terminan desechados por falta de oficio técnico, obligando a gastar de nuevo sin necesidad.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* ACT IV: WORKSHOP LEDGER — REAL DEPLOYMENTS IN OPERATION           */}
+        {/* ================================================================= */}
+        <section id="casos-reales" className="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39]">
+          <div className="p-6 sm:p-10 lg:px-14 lg:py-12 border-b-2 border-[#1C2B39] flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <h2 className="text-[clamp(2.1rem,4.6vw,4.2rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em]">
+              MANIFIESTO DE PROYECTOS REALES
+            </h2>
+            <p className="text-sm sm:text-base font-medium text-[#334657] max-w-md">
+              Proyectos vivos que puedes abrir y comprobar ahora mismo.
+            </p>
+          </div>
+
+          <div className="divide-y-2 divide-[#1C2B39]">
+            {/* Row 1: Moda Miel MX */}
+            <Link
+              to="/modamiel"
+              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#D4386C] hover:text-white transition-colors group"
+            >
+              <div className="md:col-span-4">
+                <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">
+                  Moda Miel MX
+                </span>
+                <span className="font-['JetBrains_Mono',monospace] text-xs uppercase opacity-80">
+                  PASILLO 3 LOCAL 230 · MAYOREO
+                </span>
+              </div>
+              <p className="md:col-span-5 text-sm sm:text-base opacity-90">
+                Venta por paquete con descuento exacto de piezas, catálogo público en vivo y pedidos directos a WhatsApp y caja.
+              </p>
+              <div className="md:col-span-3 flex md:justify-end items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                <span className="px-3 py-1.5 border-2 border-current group-hover:bg-white group-hover:text-[#D4386C] transition-colors">
+                  ABRIR TIENDA /MODAMIEL ↗
+                </span>
+              </div>
+            </Link>
+
+            {/* Row 2: Editorial Asertiva (asertivaeducation.com) */}
             <a
-              href={waLink('Hola, quiero cotizar un sistema Reisbloc a la medida de mi negocio')}
+              href="https://asertivaeducation.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition-all flex items-center gap-2 shadow-lg shadow-emerald-600/30 hover:scale-105"
+              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#0E9AA7] hover:text-white transition-colors group"
             >
-              <Send size={18} />
-              <span>Chat en WhatsApp</span>
+              <div className="md:col-span-4">
+                <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">
+                  Editorial Asertiva
+                </span>
+                <span className="font-['JetBrains_Mono',monospace] text-xs uppercase opacity-80">
+                  EDUCACIÓN · LIBROS DIGITALES · MOODLE + IA
+                </span>
+              </div>
+              <p className="md:col-span-5 text-sm sm:text-base opacity-90">
+                Libros de inglés de preparatoria digitalizados fielmente para responder en línea, con estudio asistido por IA en el colegio, el transporte o en casa.
+              </p>
+              <div className="md:col-span-3 flex md:justify-end items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                <span className="px-3 py-1.5 border-2 border-current group-hover:bg-white group-hover:text-[#0E9AA7] transition-colors">
+                  ASERTIVAEDUCATION.COM ↗
+                </span>
+              </div>
             </a>
+
+            {/* Row 3: Combos + Café */}
+            <Link
+              to="/comboscafe"
+              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#4A2511] hover:text-[#FFF7E2] transition-colors group"
+            >
+              <div className="md:col-span-4">
+                <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">
+                  Combos + Café
+                </span>
+                <span className="font-['JetBrains_Mono',monospace] text-xs uppercase opacity-80">
+                  F&amp;B · DARK KITCHEN · MONITOR KDS
+                </span>
+              </div>
+              <p className="md:col-span-5 text-sm sm:text-base opacity-90">
+                Menú digital con auto-pedido, agente inteligente de órdenes y pantalla de cocina en tiempo real.
+              </p>
+              <div className="md:col-span-3 flex md:justify-end items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+                <span className="px-3 py-1.5 border-2 border-current group-hover:bg-[#FFF7E2] group-hover:text-[#4A2511] transition-colors">
+                  VER MENÚ /COMBOSCAFE ↗
+                </span>
+              </div>
+            </Link>
+
+            {/* Row 4: Los Chunches de Cons + San Judas */}
+            <div className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#F5EBD0]">
+              <div className="md:col-span-4">
+                <span className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight block">
+                  Los Chunches de Cons · San Judas Tadeo
+                </span>
+                <span className="font-['JetBrains_Mono',monospace] text-xs uppercase text-[#4A5B6B]">
+                  DOMINIOS AISLADOS &amp; DATOS PROTEGIDOS
+                </span>
+              </div>
+              <p className="md:col-span-5 text-sm sm:text-base text-[#273B4E]">
+                Ferretería con terminal bancaria integrada y costos privados resguardados, y juguetería minorista operando bajo arquitectura multi-tenant aislada.
+              </p>
+              <div className="md:col-span-3 flex md:justify-end">
+                <button
+                  type="button"
+                  onClick={() => openQuoteModal()}
+                  className="px-4 py-2 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase hover:bg-[#0E9AA7] transition-colors"
+                >
+                  SUMAR TU PROYECTO ↗
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ================================================================= */}
+        {/* ACT V: MONUMENTAL BRUTALIST POSTER CLOSE                          */}
+        {/* ================================================================= */}
+        <section className="max-w-[1440px] mx-auto bg-[#E67E51] text-[#1C2B39] border-b-2 border-[#1C2B39] p-6 sm:p-12 lg:p-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8 space-y-4">
+              <h2 className="text-[clamp(2.6rem,6.5vw,5.6rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#1C2B39]">
+                ¿ARMAMOS EL SIGUIENTE BLOQUE?
+              </h2>
+              <p className="text-lg sm:text-xl font-semibold text-[#1C2B39]/90 max-w-[52ch]">
+                Sin paquetes forzados ni letra chiquita. Nos cuentas qué quieres vender, automatizar, enseñar o rescatar y te respondemos directo por WhatsApp.
+              </p>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => openQuoteModal()}
+                className="w-full px-7 py-5 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase text-base shadow-[6px_6px_0px_#1C2B39] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0px_#1C2B39] active:translate-x-[6px] active:translate-y-[6px] active:shadow-none transition-all flex items-center justify-between"
+              >
+                <span>Escribir propuesta</span>
+                <ArrowUpRight size={22} />
+              </button>
+
+              <a
+                href={waLink('Hola equipo Reisbloc, quiero platicar sobre un proyecto')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full px-7 py-5 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-extrabold uppercase text-base hover:bg-[#0E9AA7] hover:text-white transition-colors flex items-center justify-between"
+              >
+                <span>WhatsApp directo</span>
+                <ArrowUpRight size={22} />
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* =================================================================== */}
+      {/* FOOTER                                                              */}
+      {/* =================================================================== */}
+      <footer className="bg-[#1C2B39] text-[#FFF7E2]">
+        <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img src="/icon.svg?v=2" alt="" aria-hidden="true" className="w-7 h-7 border border-white/30" />
+            <span className="font-extrabold text-lg uppercase tracking-tight">REISBLOC</span>
           </div>
 
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* FOOTER */}
-      {/* ========================================================================= */}
-      <footer className="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          
-          <div className="flex items-center gap-2">
-            <span className="font-black text-base text-white">REISBLOC <span className="text-teal-400 font-light">SYSTEMS</span></span>
-            <span className="text-[10px] text-amber-400 font-mono bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/40">
-              reisbloc.com &middot; store.reisbloc.com
-            </span>
-          </div>
-
-          <p className="text-[11px] text-center text-slate-500">
-            &copy; 2026 Reisbloc. Todos los derechos reservados. Certificado PCI-DSS v4.0 SAQ A & OWASP ASVS Nivel 2.
+          <p className="font-['JetBrains_Mono',monospace] text-xs text-[#FFF7E2]/80 text-center">
+            &copy; 2026 REISBLOC // COMERCIO · AGENTES IA · EDUCACIÓN · OFICIO KINTSUGI
           </p>
 
-          <div className="flex items-center gap-5 text-xs font-medium">
-            <Link to="/login" className="text-teal-400 hover:underline">Acceso POS</Link>
-            <Link to="/terms" className="hover:text-cyan-400 transition">Términos</Link>
-            <Link to="/privacy" className="hover:text-cyan-400 transition">Privacidad</Link>
+          <div className="flex items-center gap-6 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
+            <Link to="/login" className="text-[#5EEAD4] hover:underline">
+              Acceso POS
+            </Link>
+            <Link to="/terms" className="hover:text-[#E67E51] transition-colors">
+              Términos
+            </Link>
+            <Link to="/privacy" className="hover:text-[#E67E51] transition-colors">
+              Privacidad
+            </Link>
           </div>
-
         </div>
       </footer>
 
-      {/* ========================================================================= */}
-      {/* MODAL: COTIZACIÓN Y DISEÑO A LA MEDIDA */}
-      {/* ========================================================================= */}
+      {/* =================================================================== */}
+      {/* BRUTALIST QUOTE MODAL                                               */}
+      {/* =================================================================== */}
       {showContactModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-8 space-y-4 sm:space-y-5 shadow-2xl text-white relative max-h-[92vh] overflow-y-auto my-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quote-modal-title"
+          onClick={closeModals}
+          className="fixed inset-0 bg-[#1C2B39]/80 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="bg-[#FFF7E2] border-2 border-[#1C2B39] shadow-[8px_8px_0px_#1C2B39] max-w-lg w-full p-6 sm:p-8 space-y-5 text-[#1C2B39] relative max-h-[92vh] overflow-y-auto my-auto"
+          >
             <button
-              onClick={() => setShowContactModal(false)}
-              className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-white text-xl"
+              type="button"
+              onClick={closeModals}
+              aria-label="Cerrar ventana"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border-2 border-[#1C2B39] bg-[#FFF7E2] hover:bg-[#1C2B39] hover:text-[#FFF7E2] transition-colors"
             >
               <X size={20} />
             </button>
 
             {!contactSubmitted ? (
               <div>
-                <div className="space-y-1">
-                  <h3 className="text-xl sm:text-2xl font-black text-white">Diseñar Mi Solución a la Medida</h3>
-                  <p className="text-xs text-slate-400">Cuéntanos sobre tu negocio para generar una propuesta personalizada sin costo.</p>
+                <div className="space-y-1 pr-12">
+                  <h3
+                    id="quote-modal-title"
+                    className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight"
+                  >
+                    Platicar tu proyecto
+                  </h3>
+                  <p className="text-sm text-[#334657]">
+                    Respuesta humana por WhatsApp en menos de 2 horas, sin compromiso.
+                  </p>
                 </div>
 
-                <form onSubmit={handleContactSubmit} className="space-y-3.5 sm:space-y-4 pt-2 sm:pt-3">
+                <form onSubmit={handleContactSubmit} className="space-y-4 pt-5">
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Nombre de tu Negocio *</label>
+                    <label
+                      htmlFor="quote-business"
+                      className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5"
+                    >
+                      Negocio, colegio o proyecto *
+                    </label>
                     <input
+                      id="quote-business"
                       required
                       type="text"
-                      placeholder="Ej: Boutique Central o Restaurante El Farol"
+                      placeholder="Ej: Boutique Central, Colegio o Canal de Ventas"
                       value={formData.businessName}
                       onChange={e => setFormData({ ...formData, businessName: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-teal-400 focus:outline-none"
+                      className="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none focus:bg-[#FFFDF7]"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Tu Nombre *</label>
+                      <label
+                        htmlFor="quote-name"
+                        className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5"
+                      >
+                        Tu nombre *
+                      </label>
                       <input
+                        id="quote-name"
                         required
                         type="text"
                         placeholder="Tu nombre"
                         value={formData.contactName}
                         onChange={e => setFormData({ ...formData, contactName: e.target.value })}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-teal-400 focus:outline-none"
+                        className="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">WhatsApp / Teléfono *</label>
+                      <label
+                        htmlFor="quote-phone"
+                        className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5"
+                      >
+                        WhatsApp (10 dígitos) *
+                      </label>
                       <input
+                        id="quote-phone"
                         required
                         type="tel"
-                        placeholder="10 dígitos"
+                        inputMode="tel"
+                        placeholder="445 000 0000"
                         value={formData.phone}
-                        onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-sm text-white focus:border-teal-400 focus:outline-none"
+                        onChange={e => {
+                          setFormData({ ...formData, phone: e.target.value })
+                          if (phoneError) setPhoneError('')
+                        }}
+                        className="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none"
                       />
+                      {phoneError && (
+                        <p className="text-xs text-[#C8323E] font-bold mt-1">{phoneError}</p>
+                      )}
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Giro / Necesidad Principal</label>
+                    <label
+                      htmlFor="quote-needs"
+                      className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5"
+                    >
+                      Frente o necesidad
+                    </label>
                     <select
+                      id="quote-needs"
                       value={formData.needs}
                       onChange={e => setFormData({ ...formData, needs: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:border-teal-400 focus:outline-none"
+                      className="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none"
                     >
-                      <option value="Retail Boutique + Terminal Clip">Tienda Retail / Boutique + Terminal Clip</option>
-                      <option value="Mayoreo por Paquete + E-commerce WhatsApp">Venta por Paquete / Mayoreo + E-commerce</option>
-                      <option value="Distribucion Mayorista / Moda y Ropa">Distribución Mayorista / Ropa y Confección</option>
-                      <option value="POS Multi-Sucursal + Facturacion CFDI 4.0">Multi-sucursal + Facturación Electrónica SAT</option>
-                      <option value="Desarrollo 100% Personalizado">Desarrollo Especial a la Medida</option>
+                      <option value="Comercio / POS a la Medida">Comercio / POS a la Medida</option>
+                      <option value="Agentes de Ventas / WhatsApp Meta API + Memoria">Agentes de Ventas / WhatsApp Meta API + Memoria</option>
+                      <option value="Mayoreo / Tienda en Línea + WhatsApp">Mayoreo / Tienda en Línea + WhatsApp</option>
+                      <option value="F&B / Dark Kitchen + Cocina KDS">F&amp;B / Dark Kitchen + Cocina KDS</option>
+                      <option value="Educación / Digitalización / Moodle">Educación / Digitalización / Moodle + IA</option>
+                      <option value="Taller / Reciclaje Electrónico / Hardware">Taller / Reciclaje Electrónico / Hardware</option>
+                      <option value="Proyecto Especial a la Medida">Otro proyecto a la medida</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Detalles Adicionales (Opcional)</label>
+                    <label
+                      htmlFor="quote-notes"
+                      className="block font-['JetBrains_Mono',monospace] text-xs font-bold uppercase mb-1.5"
+                    >
+                      Detalles adicionales (opcional)
+                    </label>
                     <textarea
+                      id="quote-notes"
                       rows={2}
-                      placeholder="Número de cajas, sucursales o funciones especiales..."
+                      placeholder="Qué quieres resolver, presupuesto o dudas..."
                       value={formData.notes}
                       onChange={e => setFormData({ ...formData, notes: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-teal-400 focus:outline-none"
+                      className="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-slate-950 font-black text-sm shadow-xl flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
+                    className="w-full py-4 bg-[#E67E51] text-white border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm shadow-[4px_4px_0px_#1C2B39] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] transition-all flex items-center justify-center gap-2"
                   >
-                    <span>Enviar Solicitud por WhatsApp</span>
-                    <ArrowRight size={18} />
+                    <span>Enviar por WhatsApp</span>
+                    <ArrowUpRight size={18} />
                   </button>
                 </form>
               </div>
             ) : (
-              <div className="text-center py-8 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-3xl">
-                  <Check size={32} />
+              <div className="py-6 space-y-4">
+                <div className="w-12 h-12 border-2 border-[#1C2B39] bg-[#0E9AA7] text-white flex items-center justify-center">
+                  <Check size={26} />
                 </div>
-                <h4 className="text-2xl font-black text-white">¡Solicitud Lista!</h4>
-                <p className="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed">
-                  Abriendo canal directo de WhatsApp para atender tu propuesta a la medida de inmediato.
+                <h4 className="text-2xl font-extrabold uppercase">¡Mensaje listo!</h4>
+                <p className="text-sm text-[#334657] leading-relaxed">
+                  Si tu navegador bloqueó la ventana emergente, abre el chat directo con este botón:
                 </p>
-                <button
-                  onClick={() => setShowContactModal(false)}
-                  className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"
-                >
-                  Cerrar
-                </button>
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <a
+                    href={submittedWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-3 bg-[#0E9AA7] text-white border-2 border-[#1C2B39] font-extrabold uppercase text-xs inline-flex items-center justify-center gap-2 shadow-[3px_3px_0px_#1C2B39]"
+                  >
+                    <span>Abrir WhatsApp ahora</span>
+                    <ArrowUpRight size={16} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={closeModals}
+                    className="px-5 py-3 bg-[#F5EBD0] border-2 border-[#1C2B39] text-[#1C2B39] text-xs font-extrabold uppercase"
+                  >
+                    Cerrar
+                  </button>
+                </div>
               </div>
             )}
-
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* MODAL: VIDEO DEMOSTRACIÓN */}
-      {/* ========================================================================= */}
+      {/* =================================================================== */}
+      {/* BRUTALIST VIDEO DEMO MODAL                                          */}
+      {/* =================================================================== */}
       {showVideoModal && (
-        <div className="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl text-white relative">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="video-modal-title"
+          onClick={closeModals}
+          className="fixed inset-0 bg-[#1C2B39]/85 z-50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            className="bg-[#FFF7E2] border-2 border-[#1C2B39] shadow-[8px_8px_0px_#E67E51] max-w-3xl w-full p-5 sm:p-7 text-[#1C2B39] relative"
+          >
             <button
-              onClick={() => setShowVideoModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl z-10"
+              type="button"
+              onClick={closeModals}
+              aria-label="Cerrar video"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border-2 border-[#1C2B39] bg-[#FFF7E2] hover:bg-[#1C2B39] hover:text-[#FFF7E2] z-10"
             >
-              <X size={24} />
+              <X size={22} />
             </button>
-            
-            <div className="mb-4">
-              <h4 className="text-lg font-black text-white flex items-center gap-2">
-                <span className="text-amber-400">▶</span> Demostración en Vivo: Reisbloc POS & Clip Total 3
+
+            <div className="mb-4 pr-12">
+              <h4 id="video-modal-title" className="text-xl font-extrabold uppercase">
+                Demo en vivo: Reisbloc POS + Clip Total 3
               </h4>
-              <p className="text-xs text-slate-400">Mira cómo fluye una venta real sin digitación manual.</p>
+              <p className="font-['JetBrains_Mono',monospace] text-xs text-[#4A5B6B]">
+                COBRO AUTOMÁTICO SIN DIGITACIÓN MANUAL
+              </p>
             </div>
 
-            <div className="relative rounded-2xl overflow-hidden bg-black aspect-video border border-slate-800 flex items-center justify-center">
-              <video controls autoPlay className="w-full h-full object-cover">
-                <source src="/demo_video.mp4" type="video/mp4" />
-                Tu navegador no soporta reproducción de video HTML5.
-              </video>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800">
-              <span>¿Te interesa implementarlo en tu negocio?</span>
-              <button
-                onClick={() => {
-                  setShowVideoModal(false)
-                  setContactSubmitted(false)
-                  setShowContactModal(true)
-                }}
-                className="text-teal-400 font-bold hover:underline flex items-center gap-1"
-              >
-                <span>Solicitar Cotización</span>
-                <ArrowRight size={14} />
-              </button>
+            <div className="relative bg-[#1C2B39] aspect-video border-2 border-[#1C2B39] flex items-center justify-center">
+              {!videoError ? (
+                <video
+                  controls
+                  autoPlay
+                  onError={() => setVideoError(true)}
+                  className="w-full h-full object-cover"
+                >
+                  <source src="/demo_video.mp4" type="video/mp4" />
+                  Tu navegador no soporta reproducción de video HTML5.
+                </video>
+              ) : (
+                <div className="p-6 text-center text-[#FFF7E2] space-y-3">
+                  <p className="text-sm font-bold uppercase">
+                    El archivo de video no está disponible en este entorno.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openQuoteModal('Comercio / POS a la Medida')}
+                    className="px-5 py-3 bg-[#E67E51] text-white border-2 border-[#FFF7E2] text-xs font-extrabold uppercase"
+                  >
+                    Solicitar demo en vivo por WhatsApp
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
-
     </div>
   )
 }

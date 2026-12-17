@@ -43,10 +43,10 @@ export function resetTenantTheme() {
   root.style.setProperty('--login-primary-hover', DEFAULT_THEME.loginAccentHover || DEFAULT_THEME.primaryHoverColor)
 
   document.title = DEFAULT_THEME.name
-  const favicon = document.querySelector("link[rel*='icon']") as HTMLLinkElement
-  if (favicon) {
-    favicon.href = '/icon.svg'
-  }
+  document.querySelectorAll("link[rel*='icon']").forEach(el => {
+    const link = el as HTMLLinkElement
+    link.href = link.rel.includes('alternate') ? '/favicon.ico?v=2' : '/icon.svg?v=2'
+  })
 }
 
 export function useTenantTheme(): {
@@ -241,6 +241,7 @@ export function useTenantTheme(): {
     root.style.setProperty('--login-primary-hover', selectedTheme.loginAccentHover || selectedTheme.primaryHoverColor)
 
     // Favicon, Open Graph y Título dinámicos
+    const isRootLanding = location.pathname === '/'
     const appTitle = isMM
       ? 'Moda Miel MX'
       : isJG
@@ -249,7 +250,9 @@ export function useTenantTheme(): {
       ? 'Los Chunches de Cons'
       : isCC
       ? 'Combos + Café'
-      : (validSettings?.businessName || currentUser?.businessName || 'Reisbloc Store')
+      : isRootLanding
+      ? 'Reisbloc · Tecnología, Comercio, Educación y Oficio'
+      : (validSettings?.businessName || currentUser?.businessName || 'Reisbloc')
     document.title = appTitle
 
     const ogImage = isMM
@@ -260,7 +263,7 @@ export function useTenantTheme(): {
       ? `${window.location.origin}/images/los_chunches.jpeg`
       : isCC
       ? `${window.location.origin}/images/combos-cafe/og-image.jpg`
-      : `${window.location.origin}/images/logoNew.jpg`
+      : `${window.location.origin}/images/og-reisbloc.jpg`
 
     const setMetaTag = (selector: string, content: string) => {
       const el = document.querySelector(selector) as HTMLMetaElement | null
@@ -271,19 +274,25 @@ export function useTenantTheme(): {
     setMetaTag("meta[property='og:image']", ogImage)
     setMetaTag("meta[name='description']", `${appTitle} · ${selectedTheme.tagline}`)
 
-    const favicon = document.querySelector("link[rel*='icon']") as HTMLLinkElement
-    if (favicon) {
-      const customLogo = (validSettings as any)?.logo_url || (validSettings as any)?.logoUrl || currentUser?.avatar_url
-      favicon.href = isMM
-        ? '/images/moda-miel-mx-logo.jpeg'
-        : isJG
-        ? '/images/juguetes-san-judas-logo.jpeg'
-        : isLC
-        ? '/images/los_chunches.jpeg'
-        : isCC
-        ? '/images/combos-cafe/logo.jpeg'
-        : (customLogo || '/icon.svg')
-    }
+    const customLogo = (validSettings as any)?.logo_url || (validSettings as any)?.logoUrl || currentUser?.avatar_url
+    const targetFavicon = isMM
+      ? '/images/moda-miel-mx-logo.jpeg'
+      : isJG
+      ? '/images/juguetes-san-judas-logo.jpeg'
+      : isLC
+      ? '/images/los_chunches.jpeg'
+      : isCC
+      ? '/images/combos-cafe/logo.jpeg'
+      : (customLogo || '/icon.svg?v=2')
+
+    document.querySelectorAll("link[rel*='icon']").forEach(el => {
+      const link = el as HTMLLinkElement
+      if (!isMM && !isJG && !isLC && !isCC && !customLogo && link.rel.includes('alternate')) {
+        link.href = '/favicon.ico?v=2'
+      } else {
+        link.href = targetFavicon
+      }
+    })
   }, [location.search, location.hash, location.pathname, organizationSettings, currentUser])
 
   return {
