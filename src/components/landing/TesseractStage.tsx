@@ -96,18 +96,22 @@ export default function TesseractStage() {
       const width = rect.width
       const height = rect.height
 
+      // Smoothly morph between 2D (Flatland), 3D (Cube), and 4D (Tesseract)
       const target3 = s.mode === '2d' ? 0.0 : 1.0
       const target4 = s.mode === '4d' ? 1.0 : s.mode === '3d' ? 0.0 : 0.28
       s.dim3Factor += (target3 - s.dim3Factor) * 0.09
       s.dim4Factor += (target4 - s.dim4Factor) * 0.09
 
-      if (!s.isDragging && !prefersReducedMotion) {
-        s.angleXZ += s.velX
-        s.angleYZ += s.velY
-        s.angleXW += 0.0075 * s.dim4Factor
-        s.angleZW += 0.0052 * s.dim4Factor
-        s.velX += (0.0045 - s.velX) * 0.04
-        s.velY += (0.003 - s.velY) * 0.04
+      if (!s.isDragging) {
+        if (!prefersReducedMotion) {
+          s.angleXZ += s.velX
+          s.angleYZ += s.velY
+          s.angleXW += 0.0075 * s.dim4Factor
+          s.angleZW += 0.0052 * s.dim4Factor
+          // Dampen drag velocity smoothly back to ambient drift
+          s.velX += (0.0045 - s.velX) * 0.04
+          s.velY += (0.003 - s.velY) * 0.04
+        }
       }
 
       const xw = (s.angleXW + s.scrollOffset) * s.dim4Factor
@@ -126,15 +130,15 @@ export default function TesseractStage() {
 
       ctx.clearRect(0, 0, width, height)
 
+      // Subtle architectural crosshairs on warm paper/dark stage
       const cx = width / 2
       const cy = height / 2
-      // Scaled ~1.22x larger for close-up 125% visual presence
-      const baseScale = Math.min(width, height) * 0.275
+      const baseScale = Math.min(width, height) * 0.24
 
       ctx.save()
-      ctx.strokeStyle = 'rgba(28, 43, 57, 0.14)'
-      ctx.lineWidth = 1.25
-      ctx.setLineDash([5, 5])
+      ctx.strokeStyle = 'rgba(28, 43, 57, 0.12)'
+      ctx.lineWidth = 1
+      ctx.setLineDash([4, 4])
       ctx.beginPath()
       ctx.moveTo(cx, 0)
       ctx.lineTo(cx, height)
@@ -142,17 +146,21 @@ export default function TesseractStage() {
       ctx.lineTo(width, cy)
       ctx.stroke()
       ctx.beginPath()
-      ctx.arc(cx, cy, baseScale * 1.42, 0, Math.PI * 2)
+      ctx.arc(cx, cy, baseScale * 1.45, 0, Math.PI * 2)
       ctx.stroke()
       ctx.restore()
 
+      // Project 16 4D vertices -> 3D -> 2D screen coordinates
       const projected = VERTICES.map(v => {
+        // 4D XW rotation
         const x1 = v.x * cosXW - v.w * sinXW
         const w1 = v.x * sinXW + v.w * cosXW
 
+        // 4D ZW rotation
         const z1 = v.z * cosZW - w1 * sinZW
         const w2 = v.z * sinZW + w1 * cosZW
 
+        // 4D -> 3D stereographic-like perspective
         const wDist = 3.1
         const p4 = s.mode === '2d' ? (v.w > 0 ? 0.62 : 1.0) : wDist / (wDist - w2 * 0.85 * s.dim4Factor)
 
@@ -160,11 +168,13 @@ export default function TesseractStage() {
         const y3 = v.y * p4
         const z3 = z1 * p4
 
+        // 3D XZ & YZ rotation
         const rx = x3 * cosXZ - z3 * sinXZ
         const rz1 = x3 * sinXZ + z3 * cosXZ
         const ry = y3 * cosYZ - rz1 * sinYZ
         const rz2 = y3 * sinYZ + rz1 * cosYZ
 
+        // 3D -> 2D perspective
         const zDist = 4.2
         const p3 = zDist / (zDist - rz2 * 0.7 * s.dim3Factor)
 
@@ -172,9 +182,11 @@ export default function TesseractStage() {
           sx: cx + rx * p3 * baseScale,
           sy: cy + ry * p3 * baseScale,
           depth: rz2 + w2 * 0.5,
+          wVal: w2,
         }
       })
 
+      // Sort edges back-to-front for crisp depth layering
       const sortedEdges = [...EDGES].sort((e1, e2) => {
         const d1 = projected[e1.a].depth + projected[e1.b].depth
         const d2 = projected[e2.a].depth + projected[e2.b].depth
@@ -185,29 +197,33 @@ export default function TesseractStage() {
         const pa = projected[edge.a]
         const pb = projected[edge.b]
         const avgDepth = (pa.depth + pb.depth) * 0.5
-        const alpha = Math.min(1, Math.max(0.38, 0.7 + avgDepth * 0.18))
+        const alpha = Math.min(1, Math.max(0.35, 0.68 + avgDepth * 0.18))
 
         ctx.beginPath()
         ctx.moveTo(pa.sx, pa.sy)
         ctx.lineTo(pb.sx, pb.sy)
 
         if (edge.kind === 'bridge') {
+          // Kintsugi golden-coral 4th-dimension seams
           ctx.strokeStyle = `rgba(230, 126, 81, ${alpha})`
-          ctx.lineWidth = 3
+          ctx.lineWidth = 2.4
         } else if (edge.kind === 'inner') {
+          // Earthy teal inner hyper-cell
           ctx.strokeStyle = `rgba(14, 154, 167, ${alpha})`
-          ctx.lineWidth = 2.8
+          ctx.lineWidth = 2.2
         } else {
+          // Warm marine structural outer frame
           ctx.strokeStyle = `rgba(28, 43, 57, ${alpha})`
-          ctx.lineWidth = 3.4
+          ctx.lineWidth = 2.8
         }
         ctx.lineCap = 'square'
         ctx.stroke()
       }
 
+      // Draw crisp square brutalist nodes at the 16 vertices
       for (let i = 0; i < projected.length; i++) {
         const p = projected[i]
-        const size = p.depth > 0 ? 7.5 : 5.5
+        const size = p.depth > 0 ? 6 : 4.5
         ctx.fillStyle = (i & 8) !== 0 ? '#E67E51' : '#1C2B39'
         ctx.fillRect(p.sx - size / 2, p.sy - size / 2, size, size)
       }
@@ -259,17 +275,17 @@ export default function TesseractStage() {
   }
 
   return (
-    <div className="flex flex-col h-full min-h-[460px] lg:min-h-[620px] bg-[#F5EBD0] select-none">
+    <div className="flex flex-col h-full min-h-[420px] lg:min-h-[540px] bg-[#F5EBD0] select-none">
       {/* Top Telemetry Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b-2 border-[#1C2B39] bg-[#FFF7E2] font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase tracking-wider text-[#1C2B39]">
-        <span>FIG.01 // TESERACTO 4D</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b-2 border-[#1C2B39] bg-[#FFF7E2] font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase tracking-wider text-[#1C2B39]">
+        <span>FIG.01 // TESERACTO INTERACTIVO</span>
         <span className="tabular-nums text-[#0E9AA7]">
           θ_XW:{telemetry.xw}° · θ_ZW:{telemetry.zw}°
         </span>
       </div>
 
       {/* Interactive 4D Canvas */}
-      <div className="relative flex-1 min-h-[360px]">
+      <div className="relative flex-1 min-h-[310px]">
         <canvas
           ref={canvasRef}
           onPointerDown={onPointerDown}
@@ -280,7 +296,7 @@ export default function TesseractStage() {
           className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
         />
 
-        <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-xs font-['JetBrains_Mono',monospace] font-bold uppercase text-[#1C2B39]/80">
+        <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-['JetBrains_Mono',monospace] font-bold uppercase text-[#1C2B39]/75">
           <span>[ARRASTRA O HAZ SCROLL]</span>
           <span>16 VÉRTICES / 32 ARISTAS</span>
         </div>
@@ -296,7 +312,7 @@ export default function TesseractStage() {
           type="button"
           onClick={() => setMode('2d')}
           aria-pressed={mode === '2d'}
-          className={`py-4 px-2 font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase transition-colors ${
+          className={`py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors ${
             mode === '2d'
               ? 'bg-[#1C2B39] text-[#FFF7E2]'
               : 'text-[#1C2B39] hover:bg-[#E6DCC3]'
@@ -308,7 +324,7 @@ export default function TesseractStage() {
           type="button"
           onClick={() => setMode('3d')}
           aria-pressed={mode === '3d'}
-          className={`py-4 px-2 font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase transition-colors ${
+          className={`py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors ${
             mode === '3d'
               ? 'bg-[#0E9AA7] text-white'
               : 'text-[#1C2B39] hover:bg-[#E6DCC3]'
@@ -320,7 +336,7 @@ export default function TesseractStage() {
           type="button"
           onClick={() => setMode('4d')}
           aria-pressed={mode === '4d'}
-          className={`py-4 px-2 font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase transition-colors ${
+          className={`py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors ${
             mode === '4d'
               ? 'bg-[#E67E51] text-white'
               : 'text-[#1C2B39] hover:bg-[#E6DCC3]'
