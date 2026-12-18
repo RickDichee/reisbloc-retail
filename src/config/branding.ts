@@ -321,7 +321,7 @@ export const MODA_MIEL_THEME: TenantThemeConfig = {
   borderColor: '#FCEBF2',        // Soft Rose Border
   fontSerif: "'Playfair Display', Georgia, serif",
   fontScript: "'Dancing Script', cursive",
-  fontSans: "'Outfit', sans-serif",
+  fontSans: "'Bricolage Grotesque', 'Outfit', sans-serif",
   badgeText: 'TODO POR PAQUETE',
   onPrimarySoft: '#FFD6E8',
   loginAccent: '#EC4899',
@@ -352,7 +352,7 @@ export const LOS_CHUNCHES_THEME: TenantThemeConfig = {
   borderColor: '#F3DFEA',        // Borde rosa empolvado sutil
   fontSerif: "'Luckiest Guy', 'Boogaloo', 'Playfair Display', Georgia, serif",
   fontScript: "'Pacifico', 'Dancing Script', cursive",
-  fontSans: "'Outfit', sans-serif",
+  fontSans: "'Bricolage Grotesque', 'Outfit', sans-serif",
   badgeText: 'LOS CHUNCHES DE CONS',
   onPrimarySoft: '#FFD0EA',
   loginAccent: '#C83E74',
@@ -385,7 +385,7 @@ export const JUGUETES_THEME: TenantThemeConfig = {
   borderColor: '#EFE4E2',        // Borde cálido suave
   fontSerif: "'Fredoka One', 'Lilita One', Georgia, serif",
   fontScript: "'Dancing Script', cursive",
-  fontSans: "'Outfit', sans-serif",
+  fontSans: "'Bricolage Grotesque', 'Outfit', sans-serif",
   badgeText: 'JUGUETES Y NOVEDADES',
   onPrimarySoft: '#FFEB99',
   loadingBg: 'linear-gradient(135deg, #9E2430 0%, #B82D3B 50%, #7A1822 100%)',
@@ -416,7 +416,7 @@ export const COMBOS_CAFE_THEME: TenantThemeConfig = {
   borderColor: '#EADBC8',        // Borde Crema Tostada
   fontSerif: "'Playfair Display', Georgia, serif",
   fontScript: "'Dancing Script', cursive",
-  fontSans: "'Outfit', sans-serif",
+  fontSans: "'Bricolage Grotesque', 'Outfit', sans-serif",
   badgeText: 'DARK KITCHEN · TEXTICUITZEO',
   onPrimarySoft: '#FCD34D',
   loadingBg: 'linear-gradient(135deg, #4A2511 0%, #6D371A 50%, #2C1509 100%)',
@@ -446,7 +446,7 @@ export const DEFAULT_THEME: TenantThemeConfig = {
   borderColor: '#E2E8F0',
   fontSerif: "Georgia, serif",
   fontScript: "cursive",
-  fontSans: "'Outfit', sans-serif",
+  fontSans: "'Bricolage Grotesque', 'Outfit', sans-serif",
   badgeText: 'SISTEMA POS SAAS',
   onPrimarySoft: '#FBBF24',
   loginAccent: '#F59E0B',

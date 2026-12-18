@@ -131,8 +131,9 @@ export default function NavBar() {
   const isMM = BRANDING.isModaMiel
   const isJG = BRANDING.isJuguetes || currentUser?.organizationId === '324fd41f-b8af-4aef-9ea6-2f954350775a' || isSanJudasUserEmail(currentUser?.email) || (typeof window !== 'undefined' && window.location.hostname.includes('sanjudas'))
   const isLC = BRANDING.isLosChunches
+  const isCC = BRANDING.isCombosCafe || currentUser?.organizationId === 'c0b05caf-e000-4a11-9000-202612050001'
   // isBranded: true cuando el tenant tiene colores propios (no el default oscuro)
-  const isBranded = isMM || isJG || isLC
+  const isBranded = isMM || isJG || isLC || isCC
   const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null
   const canShowOnlineStore = !isJG && (activeOrgId ? tenantHasFeature(activeOrgId, 'onlineStoreModule') : false)
   const canShowAiModules = tenantHasFeature(activeOrgId, 'aiModules')
@@ -445,17 +446,19 @@ export default function NavBar() {
 
             {/* Drawer Footer */}
             <div className="p-3 border-t border-slate-200 bg-slate-50 space-y-2 safe-bottom">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMenuOpen(false)
-                  setShowOrgSwitcher(true)
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition-colors"
-              >
-                <Building2 size={16} />
-                <span>Cambiar de Negocio / Cliente</span>
-              </button>
+              {!isBranded && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false)
+                    setShowOrgSwitcher(true)
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition-colors"
+                >
+                  <Building2 size={16} />
+                  <span>Cambiar de Negocio / Cliente</span>
+                </button>
+              )}
 
               <button
                 type="button"
