@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ShoppingCart, Search, MessageCircle, Plus, Minus, Package, Trash2, X } from 'lucide-react'
+import { ShoppingCart, Search, MessageCircle, Plus, Minus, Package, Trash2, X, MapPin } from 'lucide-react'
 import supabaseService from '@/services/supabaseService'
 import { useAppStore } from '@/store/appStore'
 import { Product } from '@/types'
@@ -12,6 +12,12 @@ interface CartItem {
 
 const LOS_CHUNCHES_ORG_ID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'
 const WHATSAPP_NUMBER = '524431244490'
+const STORE_ADDRESS = 'Lago de Chapala 131, Col. Ventura Puente, 58020 Morelia, Mich.'
+const STORE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE_ADDRESS)}`
+const STORE_HOURS = [
+  { days: 'Lunes a sábado', hours: '9:00 a 19:00' },
+  { days: 'Domingo', hours: '8:00 a 14:00' }
+]
 const CART_STORAGE_KEY = 'loschunches_cart_v1'
 
 const whatsappLink = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
@@ -224,8 +230,8 @@ export default function LosChunchesBrandPage() {
       {/* INTRO */}
       <section className="px-4 pt-6 pb-4 sm:pt-10 max-w-3xl mx-auto text-center">
         <p className="text-base sm:text-lg text-slate-700 font-medium leading-relaxed">
-          Blancos, hogar, belleza, decoración, herramientas y muebles de las mejores tiendas americanas hasta con{' '}
-          <span className="font-black text-[#C83E74]">60% de descuento</span>. Pedidos directo por WhatsApp.
+          Blancos, hogar, belleza, decoración, herramientas y muebles de las mejores tiendas americanas con hasta{' '}
+          <span className="font-black text-[#C83E74]">60% de descuento</span> frente a su precio de lista. Pedidos directo por WhatsApp.
         </p>
       </section>
 
@@ -464,6 +470,16 @@ export default function LosChunchesBrandPage() {
       <footer className="mt-16 border-t border-[#F3DFEA] bg-white py-8 px-4 text-center">
         <div className="max-w-4xl mx-auto space-y-3">
           <p className="font-black text-[#C83E74] text-base uppercase">Los Chunches de Cons</p>
+          <address className="not-italic text-sm text-slate-700 space-y-1">
+            <p>
+              <a href={STORE_MAPS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-2 hover:text-slate-900">
+                <MapPin size={16} aria-hidden="true" /> {STORE_ADDRESS}
+              </a>
+            </p>
+            {STORE_HOURS.map((h) => (
+              <p key={h.days}><span className="font-semibold">{h.days}:</span> {h.hours}</p>
+            ))}
+          </address>
           <a
             href={generalWhatsApp}
             target="_blank"
