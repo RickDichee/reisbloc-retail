@@ -197,7 +197,7 @@ export default function JuguetesBrandPage() {
   const loadProducts = async () => {
     try {
       setLoading(true)
-            const juguetesProducts = await supabaseService.getAllProducts(JUGUETES_ORG_ID)
+      const juguetesProducts = await supabaseService.getPublicProducts(JUGUETES_ORG_ID)
       const visible = juguetesProducts.filter(p => p.active !== false)
       setProducts(visible)
       setFilteredProducts(visible)
