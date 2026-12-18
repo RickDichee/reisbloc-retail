@@ -14,7 +14,11 @@
   --border-light: #e2e8f0;
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-script: 'Dancing Script', 'Great Vibes', cursive;
-  --font-sans: 'Outfit', sans-serif;
+  --font-sans: 'Bricolage Grotesque', 'Outfit', sans-serif;
+}
+
+body {
+  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
 }
 
 .font-serif-display {

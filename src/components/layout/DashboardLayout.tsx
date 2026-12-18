@@ -57,7 +57,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     const userRole = ['superadmin', 'owner'].includes(rawRole) ? 'admin' : rawRole;
     const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null;
     const isJuguetesTenant = BRANDING.isJuguetes || activeOrgId === '324fd41f-b8af-4aef-9ea6-2f954350775a' || isSanJudasUserEmail(currentUser?.email) || (typeof window !== 'undefined' && window.location.hostname.includes('sanjudas'));
-    const isBrandedTenant = BRANDING.isModaMiel || isJuguetesTenant || BRANDING.isLosChunches || BRANDING.isCombosCafe;
+    const isCombosCafeTenant = BRANDING.isCombosCafe || activeOrgId === 'c0b05caf-e000-4a11-9000-202612050001';
+    const isBrandedTenant = BRANDING.isModaMiel || isJuguetesTenant || BRANDING.isLosChunches || isCombosCafeTenant;
     const isPosPage = location.pathname === '/pos' || location.pathname.startsWith('/pos');
     const canShowOnlineStore = !isJuguetesTenant && (activeOrgId ? tenantHasFeature(activeOrgId, 'onlineStoreModule') : false);
     const canShowAiModules = tenantHasFeature(activeOrgId, 'aiModules');
