@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.0.2",
+    "@capacitor/cli": "^8.7.1",
     "@capacitor/core": "^8.0.2",
     "@types/node": "^20.17.19",
     "@types/react": "^18.3.18",
