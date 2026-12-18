@@ -12,6 +12,11 @@ interface CartItem {
 
 const LOS_CHUNCHES_ORG_ID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d'
 const WHATSAPP_NUMBER = '524431244490'
+const TIKTOK_URL = 'https://www.tiktok.com/@los.chunches.de.c'
+const DISPLAY_FONT = { fontFamily: "'Lilita One', 'Outfit', sans-serif" }
+// Etiqueta de precio estilo liquidación: muesca a la izquierda
+const PRICE_TAG_SHAPE = { clipPath: 'polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%)' }
+
 const STORE_ADDRESS = 'Lago de Chapala 131, Col. Ventura Puente, 58020 Morelia, Mich.'
 const STORE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE_ADDRESS)}`
 const STORE_HOURS = [
@@ -43,6 +48,13 @@ const categoryKey = (value?: string) => (value || '').trim().toLowerCase()
 const categoryLabel = (value: string) => {
   const t = value.trim().toLowerCase()
   return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
+// Nombres en MAYÚSCULAS del catálogo se muestran en formato de título
+const displayName = (name: string) => {
+  const n = name.trim()
+  if (n !== n.toUpperCase()) return n
+  return n.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase())
 }
 
 function loadStoredCart(): CartItem[] {
@@ -198,7 +210,7 @@ export default function LosChunchesBrandPage() {
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-[#C83E74] bg-white flex-shrink-0">
               <img src="/images/los_chunches.jpeg" alt="Logotipo Los Chunches de Cons" className="w-full h-full object-cover" />
             </div>
-            <h1 className="text-lg sm:text-2xl font-black tracking-tight text-[#C83E74] uppercase leading-tight">
+            <h1 style={DISPLAY_FONT} className="text-xl sm:text-3xl tracking-wide text-[#C83E74] uppercase leading-none">
               Los Chunches{' '}
               <span className="text-slate-900 font-['Pacifico','Dancing_Script',cursive] capitalize text-xl sm:text-3xl font-bold">
                 de Cons
@@ -228,8 +240,11 @@ export default function LosChunchesBrandPage() {
       </div>
 
       {/* INTRO */}
-      <section className="px-4 pt-6 pb-4 sm:pt-10 max-w-3xl mx-auto text-center">
-        <p className="text-base sm:text-lg text-slate-700 font-medium leading-relaxed">
+      <section className="px-4 pt-8 pb-5 sm:pt-12 max-w-3xl mx-auto text-center">
+        <h2 style={DISPLAY_FONT} className="text-3xl sm:text-5xl text-[#2B4882] leading-tight tracking-wide text-balance">
+          Mercancía americana a precio de liquidación
+        </h2>
+        <p className="mt-3 text-base sm:text-lg text-slate-700 font-medium leading-relaxed">
           Blancos, hogar, belleza, decoración, herramientas y muebles de las mejores tiendas americanas con hasta{' '}
           <span className="font-black text-[#C83E74]">60% de descuento</span> frente a su precio de lista. Pedidos directo por WhatsApp.
         </p>
@@ -305,7 +320,7 @@ export default function LosChunchesBrandPage() {
               return (
                 <li
                   key={p.id}
-                  className="bg-white rounded-2xl overflow-hidden border border-[#F3DFEA] flex flex-col"
+                  className="bg-white rounded-xl overflow-hidden border-2 border-[#EBC9D9] flex flex-col"
                 >
                   <div className="relative aspect-square bg-stone-100 overflow-hidden">
                     {photo ? (
@@ -326,11 +341,17 @@ export default function LosChunchesBrandPage() {
                   <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-3">
                     <div>
                       {p.category && <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">{categoryLabel(p.category)}</p>}
-                      <h3 className="font-bold text-sm sm:text-base text-slate-900 line-clamp-2 mt-0.5">{p.name}</h3>
+                      <h3 className="font-bold text-sm sm:text-base text-slate-900 line-clamp-2 mt-0.5">{displayName(p.name)}</h3>
                     </div>
 
                     <div>
-                      <p className="text-xl sm:text-2xl font-black text-[#C83E74] tabular-nums">${Number(p.price).toFixed(2)}</p>
+                      <p
+                        style={{ ...DISPLAY_FONT, ...PRICE_TAG_SHAPE }}
+                        className="inline-block bg-[#FFD54A] text-[#1F2F55] text-2xl sm:text-3xl leading-none tabular-nums pl-5 pr-3 py-1.5"
+                        aria-label={`Precio ${Number(p.price).toFixed(2)} pesos`}
+                      >
+                        ${Number(p.price).toFixed(2)}
+                      </p>
                       <button
                         onClick={() => addToCart(p)}
                         disabled={soldOut}
@@ -465,6 +486,20 @@ export default function LosChunchesBrandPage() {
           </div>
         </div>
       )}
+
+      {/* LA TIENDA POR DENTRO */}
+      <section className="max-w-3xl mx-auto px-4 mt-14 text-center">
+        <h2 style={DISPLAY_FONT} className="text-2xl sm:text-4xl text-[#2B4882] tracking-wide">Mira la tienda por dentro</h2>
+        <p className="mt-2 text-base text-slate-700">Los lotes nuevos, la bodega y los productos en video, en nuestro TikTok.</p>
+        <a
+          href={TIKTOK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-flex min-h-12 items-center px-6 bg-[#2B4882] hover:bg-[#223a6b] text-white font-bold rounded-2xl text-base"
+        >
+          Ver @los.chunches.de.c en TikTok
+        </a>
+      </section>
 
       {/* FOOTER */}
       <footer className="mt-16 border-t border-[#F3DFEA] bg-white py-8 px-4 text-center">
