@@ -97,3 +97,26 @@
 5. **Módulo Analytics Universal:** Proyecciones estadísticas predictivas integradas al sidebar en la sección "Analítica & Proyecciones", accesibles para administradores de todos los tenants.
 6. **Armonía de Color en Moda Miel:** Corrección del token `--primary` a `#D4386C` (Rose Berry) con hover `#B52656`, manteniendo el alto contraste sobre el fondo oscuro fintech.
 7. **Blindaje Defensivo en Gestión de Personal:** Recuperación transparente ante inconsistencias de esquema (`pin` ausente en tabla `users`) permitiendo guardar perfiles de empleados sin error 400.
+
+
+---
+
+## Deuda Técnica · Los Chunches de Cons (POS & Operación)
+
+> **Recordatorio programado:** **Domingo 20 de diciembre de 2026**
+> **Rama sugerida:** `feat/chunches-pos-redesign` (desde `main`, pruebas primero en DEV `jnyyaclrelqcqzjummwe`).
+
+La tienda pública (`src/pages/LosChunchesBrandPage.tsx`) quedó rediseñada con estética de campaña moderna y paleta mate (`#FAF6F3`, `#2B2126`, `#6B5A60`, `#B4506C`, `#A64862`, `#2F7D5B`). Queda pendiente alinear el **POS de mostrador** (`https://loschunchesdecons.reisbloc.com/pos`) como deuda técnica prioritaria:
+
+1. **Alineación de tokens de tema (`src/config/branding.ts`, `src/hooks/useTenantTheme.ts`, `src/styles/globals.css`):**
+   - Actualizar `LOS_CHUNCHES_THEME` de rosa chillón (`#C83E74`) y canvas `#FDF8FA` a la paleta mate (`--primary: #B4506C`, `--primary-hover: #A64862`, `--bg-canvas: #FAF6F3`, `--border-light: #E8DCE0`) sin afectar a otros tenants (`Moda Miel`, `Juguetes`, `Combos + Café`).
+2. **Escaneo rápido en mostrador (`src/components/pos/ProductGrid.tsx`):**
+   - Verificar con captura real (tablet y laptop vía `playwright-cli`) que `isBrandedTenant` no herede tarjetas pesadas ni bajo contraste bajo luz de tienda.
+   - Asegurar precio grande en `tabular-nums`, objetivos táctiles ≥ 44px y jerarquía clara para cobro rápido.
+3. **Auditoría de ajuste de precios y ticket (`src/pages/POS.tsx`, `src/components/pos/ReceiptTicket.tsx`):**
+   - Hacer visible y auditable cualquier ajuste manual de precio en el ticket (`ticketPriceAdjustment` en `tenantFeatures.ts`).
+   - Verificar estado offline/sincronización visible en barra superior para la cajera.
+4. **Limpieza de datos en catálogo (Admin / Supabase DEV → PROD):**
+   - Normalizar categorías duplicadas en BD (`Herramienta` vs `Herramientas`, `Cocina` vs `Cocina electrodomestico`) y subir fotos reales de productos faltantes.
+5. **Documentación del sistema:**
+   - Ejecutar `/impeccable document` tras cerrar el POS para consolidar `DESIGN.md` del tenant.

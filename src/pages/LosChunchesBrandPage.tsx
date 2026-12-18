@@ -330,9 +330,9 @@ export default function LosChunchesBrandPage() {
               return (
                 <li
                   key={p.id}
-                  className="bg-white rounded-xl overflow-hidden border border-[#E8DCE0] flex flex-col transition-colors hover:border-[#D4B8C2]"
+                  className="bg-white rounded-xl overflow-hidden border border-[#D4BFC6] ring-1 ring-[#EFE6E9] ring-inset flex flex-col transition-all hover:border-[#B4506C]/70 hover:shadow-[0_6px_20px_-8px_rgba(43,33,38,0.12)]"
                 >
-                  <div className="relative aspect-square bg-[#F4EFEA] overflow-hidden">
+                  <div className="relative aspect-square bg-[#F4EFEA] overflow-hidden border-b border-[#E8DCE0]">
                     {photo ? (
                       <img src={photo} alt={displayName(p.name)} loading="lazy" className="w-full h-full object-cover" />
                     ) : (
