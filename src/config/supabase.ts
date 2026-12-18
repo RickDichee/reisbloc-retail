@@ -18,18 +18,18 @@ const PROD_PUBLISHABLE_KEY = 'sb_publishable_99WitkcTh0U8rQ1qt3sgGQ_2uDwzz_D'
 const DEV_SUPABASE_URL = 'https://jnyyaclrelqcqzjummwe.supabase.co'
 const DEV_PUBLISHABLE_KEY = 'sb_publishable_5YHF5VWvNfoaYNXL-xGECw_J5IXdRAa'
 
-// Detección estricta de dominios de Producción (mientras sanjudastadeo y loschunches están en fase DEV apuntan a jnyyaclrelqcqzjummwe)
+// Detección estricta de dominios de Producción
 const hostname = (typeof window !== 'undefined' ? window.location.hostname : '').toLowerCase()
 const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.') || hostname === ''
-const isStagingTenantDomain =
-  hostname === 'sanjudastadeo.reisbloc.com' ||
-  hostname === 'loschunchesdecons.reisbloc.com'
-const isProductionDomain = 
-  !isLocalhost &&
-  !isStagingTenantDomain && (
+const isProductionDomain =
+  !isLocalhost && (
     hostname === 'store.reisbloc.com' ||
     hostname === 'modamielmx.reisbloc.com' ||
     hostname === 'modamiel.reisbloc.com' ||
+    hostname === 'sanjudastadeo.reisbloc.com' ||
+    hostname === 'loschunchesdecons.reisbloc.com' ||
+    hostname === 'loschunchesdecons.com' ||
+    hostname === 'www.loschunchesdecons.com' ||
     (hostname.endsWith('.reisbloc.com') && !hostname.includes('dev'))
   )
 
