@@ -447,7 +447,7 @@ export default function LosChunchesBrandPage() {
     async function loadProducts() {
       try {
         setLoading(true)
-        const fetched = await supabaseService.getProducts(LOS_CHUNCHES_ORG_ID)
+        const fetched = await supabaseService.getPublicProducts(LOS_CHUNCHES_ORG_ID)
         if (fetched && fetched.length > 0) {
           // Asignar fotos reales armónicas a los productos cargados
           const hydrated = fetched.map(p => ({
