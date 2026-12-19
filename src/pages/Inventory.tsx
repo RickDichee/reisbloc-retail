@@ -59,9 +59,9 @@ export default function Inventory() {
   }, [loadInventory])
 
   if (!currentUser) return <Navigate to="/login" replace />
-  if (!hasAnyRole(['admin', 'manager', 'supervisor', 'employee', 'cashier'])) return <Navigate to="/pos" replace />
+  if (!hasAnyRole(['admin', 'manager', 'supervisor', 'employee', 'cashier', 'superadmin', 'owner'])) return <Navigate to="/pos" replace />
 
-  const canCreateProduct = ['admin', 'manager', 'employee', 'cashier'].includes(currentUser?.role || '')
+  const canCreateProduct = ['admin', 'manager', 'employee', 'cashier', 'superadmin', 'owner'].includes(normalizedRole)
 
   const handleShareProduct = async (product: any) => {
     const text = `
