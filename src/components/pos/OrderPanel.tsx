@@ -63,7 +63,7 @@ export function OrderPanel({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-3 sm:p-4 flex flex-col h-full">
+    <div className="p-3 sm:p-4 flex flex-col h-full min-h-0">
       {/* Header Compacto */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
         <div>
@@ -73,7 +73,7 @@ export function OrderPanel({
               Ticket #{tableNumber}
             </h2>
           </div>
-          <p className="text-[10px] font-bold text-slate-400 mt-0.5">
+          <p className="text-xs font-bold text-slate-600 mt-0.5">
             {items.length} prod • {totalPieces} pzas total
           </p>
         </div>
@@ -81,7 +81,7 @@ export function OrderPanel({
         {items.length > 0 && (
           <button
             onClick={onClear}
-            className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-[10px] font-black uppercase flex items-center gap-1 transition-all"
+            className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-[11px] font-black uppercase flex items-center gap-1 transition-all"
             title="Vaciar ticket y liberar caja para nuevas ventas"
           >
             <Trash2 size={12} />
@@ -102,8 +102,8 @@ export function OrderPanel({
           <div className="w-10 h-10 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center text-slate-300 mb-2">
             <ShoppingBag size={20} />
           </div>
-          <p className="text-xs font-black text-slate-400 uppercase tracking-wider">Ticket Vacío</p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Selecciona productos para cobrar</p>
+          <p className="text-xs font-black text-slate-600 uppercase tracking-wider">Ticket Vacío</p>
+          <p className="text-xs text-slate-600 mt-0.5">Selecciona productos para cobrar</p>
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto space-y-2 py-2 pr-1 custom-scrollbar">
@@ -117,14 +117,14 @@ export function OrderPanel({
                   <p className="text-xs font-black text-slate-900 truncate leading-tight">{item.productName}</p>
                   {(item.sku || (item as any).barcode) && (
                     <div className="mt-0.5">
-                      <span className="text-[10px] font-mono font-black text-slate-900 bg-amber-200/80 px-1.5 py-0.5 rounded uppercase tracking-wider inline-block">
+                      <span className="text-[11px] font-mono font-black text-slate-900 bg-amber-200/80 px-1.5 py-0.5 rounded uppercase tracking-wider inline-block">
                         SKU: {item.sku || (item as any).barcode}
                       </span>
                     </div>
                   )}
                   {editingPriceId === item.id ? (
                     <div className="flex items-center gap-1 mt-1">
-                      <span className="text-[10px] font-bold text-slate-400">$</span>
+                      <span className="text-[11px] font-bold text-slate-600">$</span>
                       <input
                         type="number"
                         value={editingPriceVal}
@@ -151,7 +151,7 @@ export function OrderPanel({
                           }
                           setEditingPriceId(null)
                         }}
-                        className="text-[10px] bg-indigo-600 text-white font-bold px-1.5 py-0.5 rounded"
+                        className="text-[11px] bg-indigo-600 text-white font-bold px-1.5 py-0.5 rounded"
                       >
                         ✓
                       </button>
@@ -187,14 +187,14 @@ export function OrderPanel({
                 {item.notes ? (
                   <button
                     onClick={() => onEditNote(item)}
-                    className="text-[9.5px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded truncate max-w-[120px]"
+                    className="text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded truncate max-w-[120px]"
                   >
                     📝 {item.notes}
                   </button>
                 ) : (
                   <button
                     onClick={() => onEditNote(item)}
-                    className="text-[9.5px] font-bold text-slate-400 hover:text-slate-600"
+                    className="text-[11px] font-bold text-slate-600 hover:text-slate-600"
                   >
                     + Nota
                   </button>
@@ -255,7 +255,7 @@ export function OrderPanel({
                   <button
                     type="button"
                     onClick={() => onRemove(item.id)}
-                    className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors ml-1"
+                    className="p-1 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors ml-1"
                     title="Eliminar producto del ticket"
                   >
                     <Trash2 size={14} />

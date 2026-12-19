@@ -1442,7 +1442,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
           <button
             type="button"
             onClick={() => setLoading(false)}
-            className="mt-2 text-xs text-slate-400 hover:text-slate-600 underline font-medium cursor-pointer"
+            className="mt-2 text-xs text-slate-600 hover:text-slate-600 underline font-medium cursor-pointer"
           >
             Continuar a caja sin esperar
           </button>
@@ -1458,12 +1458,12 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
         <div className="flex md:hidden flex-col gap-2 bg-white p-2.5 rounded-xl border border-gray-200 shadow-xs shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
               <span className="text-xs font-black text-slate-800 uppercase tracking-tight">
                 {registers[tableNumber.toString()] || `Caja ${tableNumber}`}
               </span>
               {usesPackByDefault && (
-                <span className="text-[9px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-black uppercase">
+                <span className="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-black uppercase">
                   {priceMode}
                 </span>
               )}
@@ -1478,7 +1478,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               </button>
               <button
                 onClick={() => setIsHeaderExpanded(!isHeaderExpanded)}
-                className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[10px] font-black uppercase flex items-center gap-1 transition-all border border-slate-200"
+                className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-[11px] font-black uppercase flex items-center gap-1 transition-all border border-slate-200"
               >
                 {isHeaderExpanded ? 'Ocultar Cajas 🔼' : 'Cajas / Más 🔽'}
               </button>
@@ -1487,10 +1487,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
 
           {/* Buscador móvil siempre accesible */}
           <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-600" />
             <input
               type="text"
-              className="w-full pl-8 pr-7 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-xs font-bold text-slate-900 focus:bg-white focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 transition-all outline-none placeholder:text-slate-400"
+              className="w-full pl-8 pr-7 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-xs font-bold text-slate-900 focus:bg-white focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 transition-all outline-none placeholder:text-slate-600"
               placeholder="🔍 Escanear código o buscar..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -1500,7 +1500,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-700 rounded-full"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-600 hover:text-slate-700 rounded-full"
               >
                 <X size={13} />
               </button>
@@ -1516,8 +1516,8 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
             {/* Selector de Cajas */}
             <div className="flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80 flex-wrap">
               <div className="flex items-center gap-1.5 pl-1.5 pr-2 text-slate-500">
-                <LayoutGrid size={16} className="text-slate-400" />
-                <span className="text-[10px] font-black uppercase tracking-wider hidden sm:inline text-slate-400">Cajas:</span>
+                <LayoutGrid size={16} className="text-slate-600" />
+                <span className="text-[11px] font-black uppercase tracking-wider hidden sm:inline text-slate-600">Cajas:</span>
               </div>
               {tableButtons.map(num => {
                 const isEditing = editingRegisterId === num
@@ -1574,7 +1574,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                               }
                             }
                           }}
-                          className="text-[10px] font-bold bg-transparent outline-none text-slate-700 max-w-20 sm:max-w-24 cursor-pointer"
+                          className="text-[11px] font-bold bg-transparent outline-none text-slate-700 max-w-20 sm:max-w-24 cursor-pointer"
                         >
                           <option value="">-- Libre --</option>
                           {users.map(u => (
@@ -1583,7 +1583,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                         </select>
                         <button 
                           onClick={() => handleSaveRegisterName(num)}
-                          className="text-[10px] bg-slate-900 text-white px-1.5 py-0.5 rounded font-bold hover:bg-slate-800 shrink-0"
+                          className="text-[11px] bg-slate-900 text-white px-1.5 py-0.5 rounded font-bold hover:bg-slate-800 shrink-0"
                         >
                           OK
                         </button>
@@ -1604,7 +1604,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                         }`}
                         title={currentUser?.role === 'admin' ? "Doble clic para editar caja/cajero" : undefined}
                       >
-                        {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />}
+                        {isSelected && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />}
                         <span>
                           {registerName}
                           {assignedName ? ` (${assignedName})` : ''}
@@ -1656,7 +1656,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
             <div className="flex items-center gap-2 shrink-0">
               {!navigator.onLine && (
                 <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl text-amber-800 text-[11px] font-bold">
-                  <AlertTriangle size={14} className="text-amber-600 animate-pulse shrink-0" />
+                  <AlertTriangle size={14} className="text-amber-700 shrink-0" />
                   <span className="hidden sm:inline">WiFi Local:</span>
                   <input
                     type="text"
@@ -1707,7 +1707,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               >
                 <ShoppingBag size={15} />
                 <span className="uppercase text-[11px] hidden sm:inline">Pedidos</span>
-                <span className="bg-slate-950 text-amber-300 font-mono text-[10px] px-1.5 py-0.5 rounded-full font-black">
+                <span className="bg-slate-950 text-amber-300 font-mono text-[11px] px-1.5 py-0.5 rounded-full font-black">
                   {activeOrdersList.length}
                 </span>
               </button>
@@ -1719,7 +1719,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-indigo-600" />
             <input
               type="text"
-              className="w-full pl-12 pr-12 py-3 sm:py-3.5 border-2 border-slate-300 rounded-2xl bg-white text-sm sm:text-base font-extrabold text-slate-900 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all shadow-xs outline-none placeholder:text-slate-400 placeholder:font-bold"
+              className="w-full pl-12 pr-12 py-3 sm:py-3.5 border-2 border-slate-300 rounded-2xl bg-white text-sm sm:text-base font-extrabold text-slate-900 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all shadow-xs outline-none placeholder:text-slate-600 placeholder:font-bold"
               placeholder="🔍 ESCANEAR CÓDIGO DE BARRAS O BUSCAR POR PRODUCTO / SKU..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -1729,7 +1729,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 transition-colors"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-600 hover:text-slate-700 rounded-full hover:bg-slate-100 transition-colors"
                 title="Limpiar búsqueda"
               >
                 <X size={18} />
@@ -1847,17 +1847,17 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 {selectedClient ? (
                   <div className="w-full flex items-center justify-between px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl shadow-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 bg-emerald-500 text-slate-950 font-black rounded-md flex items-center justify-center text-[10px] shrink-0">
+                      <div className="w-6 h-6 bg-emerald-500 text-slate-950 font-black rounded-md flex items-center justify-center text-[11px] shrink-0">
                         {selectedClient.name[0].toUpperCase()}
                       </div>
                       <div className="text-left min-w-0">
-                        <p className="text-[7.5px] font-black text-emerald-600 uppercase tracking-widest leading-none mb-0.5">Cliente CRM</p>
+                        <p className="text-[11px] font-black text-emerald-700 uppercase tracking-widest leading-none mb-0.5">Cliente CRM</p>
                         <p className="text-xs font-black text-slate-800 leading-none truncate">{selectedClient.name}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => setSelectedClient(null)}
-                      className="p-1 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded-lg transition-colors shrink-0"
+                      className="p-1 hover:bg-red-50 text-slate-600 hover:text-red-500 rounded-lg transition-colors shrink-0"
                       title="Quitar cliente"
                     >
                       <X size={14} />
@@ -1872,10 +1872,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                     className="w-full flex items-center justify-between px-3 py-2 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl transition-all group"
                   >
                     <div className="flex items-center gap-2 text-slate-600">
-                      <User size={14} className="text-slate-400 group-hover:text-slate-600 transition-colors" />
-                      <span className="text-[9.5px] font-black uppercase tracking-wider">Asociar Cliente CRM</span>
+                      <User size={14} className="text-slate-600 group-hover:text-slate-600 transition-colors" />
+                      <span className="text-[11px] font-black uppercase tracking-wider">Asociar Cliente CRM</span>
                     </div>
-                    <Plus size={13} className="text-slate-400" />
+                    <Plus size={13} className="text-slate-600" />
                   </button>
                 )}
               </div>
@@ -2013,15 +2013,15 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 <ShoppingBag size={20} />
               </div>
               {items.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+                <span className="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-950 font-black text-[11px] w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
                   {items.reduce((acc, i) => acc + i.quantity, 0)}
                 </span>
               )}
             </div>
             <div>
-              <p className="text-[9.5px] font-black text-amber-400 uppercase tracking-widest leading-none">Ticket #{tableNumber}</p>
+              <p className="text-[11px] font-black text-amber-400 uppercase tracking-widest leading-none">Ticket #{tableNumber}</p>
               <p className="text-base font-black text-white leading-tight">
-                ${currentTotal.toFixed(2)} <span className="text-xs text-slate-400 font-medium">({items.length} items)</span>
+                ${currentTotal.toFixed(2)} <span className="text-xs text-slate-300 font-medium">({items.length} items)</span>
               </p>
             </div>
           </div>
@@ -2087,7 +2087,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                   {selectedClient ? (
                     <div className="w-full flex items-center justify-between px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-xl">
                       <span className="text-xs font-black text-slate-800 truncate">👤 {selectedClient.name}</span>
-                      <button onClick={() => setSelectedClient(null)} className="text-slate-400 hover:text-red-500">
+                      <button onClick={() => setSelectedClient(null)} className="text-slate-600 hover:text-red-500">
                         <X size={14} />
                       </button>
                     </div>
@@ -2250,7 +2250,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
             <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-black text-slate-900">✅ Venta Completada</h2>
-                <span className="text-2xl font-black text-emerald-600">${receiptModal.total.toFixed(2)}</span>
+                <span className="text-2xl font-black text-emerald-700">${receiptModal.total.toFixed(2)}</span>
               </div>
 
               <div className="flex items-center justify-between bg-slate-100 p-2 rounded-xl text-xs font-bold">
@@ -2398,7 +2398,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                         <span className="font-bold text-slate-800 line-clamp-1">{item.name}</span>
                         <div className="text-right shrink-0 ml-4">
                           <div className="text-red-600 font-black">-{item.deficit}</div>
-                          <div className="text-[10px] text-slate-400">Stock actual: {item.current}</div>
+                          <div className="text-[11px] text-slate-600">Stock actual: {item.current}</div>
                         </div>
                       </div>
                     ))}
@@ -2443,7 +2443,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               <div className="bg-slate-900 p-5 text-white flex justify-between items-center shrink-0">
                 <div>
                   <h2 className="text-lg font-black uppercase tracking-tighter">Asociar Cliente CRM</h2>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Reisbloc Loyalty & CRM</p>
+                  <p className="text-[11px] text-slate-300 font-bold uppercase tracking-widest">Reisbloc Loyalty & CRM</p>
                 </div>
                 <button
                   onClick={() => setShowClientSelector(false)}
@@ -2456,7 +2456,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               <div className="p-6 flex flex-col gap-4 overflow-hidden flex-1">
                 {/* Search Bar */}
                 <div className="relative shrink-0">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-600" size={16} />
                   <input
                     type="text"
                     placeholder="Buscar por Nombre o Teléfono..."
@@ -2474,7 +2474,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                   ).length === 0 ? (
                     <div className="text-center py-12 flex flex-col items-center">
                       <Users className="text-slate-200 mb-2" size={40} />
-                      <p className="text-xs text-slate-400 font-bold">No se encontraron clientes</p>
+                      <p className="text-xs text-slate-600 font-bold">No se encontraron clientes</p>
                     </div>
                   ) : (
                     clients
@@ -2502,16 +2502,16 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                           >
                             <div>
                               <p className="text-sm font-black text-slate-800">{client.name}</p>
-                              {client.phone && <p className="text-[10px] text-slate-400 font-bold">{maskPhone(client.phone)}</p>}
+                              {client.phone && <p className="text-[11px] text-slate-600 font-bold">{maskPhone(client.phone)}</p>}
                             </div>
 
                             <div className="text-right shrink-0">
                               {clientDebt > 0 ? (
-                                <span className="text-[10px] bg-red-100 text-red-700 border border-red-300 px-2.5 py-1 rounded-md font-black uppercase tracking-wider block">
+                                <span className="text-[11px] bg-red-100 text-red-700 border border-red-300 px-2.5 py-1 rounded-md font-black uppercase tracking-wider block">
                                   🔴 Adeudo: ${clientDebt.toFixed(2)}
                                 </span>
                               ) : (
-                                <span className="text-[10px] bg-slate-200/60 group-hover:bg-slate-900 group-hover:text-white px-2.5 py-1 rounded-md font-black uppercase tracking-wider transition-all">
+                                <span className="text-[11px] bg-slate-200/60 group-hover:bg-slate-900 group-hover:text-white px-2.5 py-1 rounded-md font-black uppercase tracking-wider transition-all">
                                   Seleccionar
                                 </span>
                               )}
@@ -2555,7 +2555,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               <div className="bg-slate-900 p-5 text-white flex justify-between items-center">
                 <div>
                   <h2 className="text-lg font-black uppercase tracking-tighter">Registrar Cliente</h2>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Alta rápida desde Caja</p>
+                  <p className="text-[11px] text-slate-300 font-bold uppercase tracking-widest">Alta rápida desde Caja</p>
                 </div>
                 <button
                   onClick={() => setShowNewClientModal(false)}
@@ -2567,7 +2567,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
 
               <form onSubmit={handleCreateQuickClient} className="p-6 space-y-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Nombre Completo *</label>
+                  <label className="text-[11px] font-black text-slate-600 uppercase tracking-widest">Nombre Completo *</label>
                   <input
                     required
                     type="text"
@@ -2580,7 +2580,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Teléfono móvil (10 dígitos)</label>
+                    <label className="text-[11px] font-black text-slate-600 uppercase tracking-widest">Teléfono móvil (10 dígitos)</label>
                     <input
                       type="tel"
                       value={newClientPhone}
@@ -2591,7 +2591,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Correo Electrónico</label>
+                    <label className="text-[11px] font-black text-slate-600 uppercase tracking-widest">Correo Electrónico</label>
                     <input
                       type="email"
                       value={newClientEmail}
@@ -2838,7 +2838,7 @@ function ManualAdjustModal({
             <SlidersHorizontal size={20} className="text-indigo-600" />
             <h2 className="text-base font-black uppercase">Ajuste Manual de Ticket (Caja {tableNumber})</h2>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+          <button onClick={onClose} className="text-slate-600 hover:text-slate-600 font-bold">✕</button>
         </div>
 
         {adjustedItems.length === 0 ? (
@@ -2852,7 +2852,7 @@ function ManualAdjustModal({
                 <div key={item.id} className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {((item as any).sku || (item as any).barcode) && (
-                      <span className="bg-amber-200 text-slate-900 font-mono font-black text-[10px] px-1.5 py-0.5 rounded border border-amber-300 shrink-0">
+                      <span className="bg-amber-200 text-slate-900 font-mono font-black text-[11px] px-1.5 py-0.5 rounded border border-amber-300 shrink-0">
                         SKU: {(item as any).sku || (item as any).barcode}
                       </span>
                     )}
@@ -2860,7 +2860,7 @@ function ManualAdjustModal({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[9px] font-black text-slate-400 uppercase block mb-1">Piezas (Cantidad):</label>
+                      <label className="text-[11px] font-black text-slate-600 uppercase block mb-1">Piezas (Cantidad):</label>
                       <input
                         type="number"
                         min="1"
@@ -2870,7 +2870,7 @@ function ManualAdjustModal({
                       />
                     </div>
                     <div>
-                      <label className="text-[9px] font-black text-slate-400 uppercase block mb-1">Precio Unitario ($):</label>
+                      <label className="text-[11px] font-black text-slate-600 uppercase block mb-1">Precio Unitario ($):</label>
                       <input
                         type="number"
                         step="0.01"
@@ -2891,7 +2891,7 @@ function ManualAdjustModal({
             </div>
 
             <div>
-              <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+              <label className="block text-[11px] font-black text-slate-600 uppercase tracking-widest mb-1.5">
                 Motivo del Ajuste (Log Obligatorio para Auditoría)
               </label>
 
@@ -2908,7 +2908,7 @@ function ManualAdjustModal({
                     key={chip}
                     type="button"
                     onClick={() => setReason(chip)}
-                    className={`px-2.5 py-1 rounded-xl text-[10px] font-bold border transition-all ${
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${
                       reason === chip
                         ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
