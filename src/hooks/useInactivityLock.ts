@@ -6,12 +6,12 @@ interface UseInactivityLockOptions {
   timeoutSeconds?: number
 }
 
-const STORAGE_PREFIX = 'pos_inactivity_locked_'
+const STORAGE_PREFIX = 'pos_inactivity_locked_v2_'
 
 export function useInactivityLock({
   enabled,
   userId,
-  timeoutSeconds = 300,
+  timeoutSeconds = 0,
 }: UseInactivityLockOptions) {
   const storageKey = userId ? `${STORAGE_PREFIX}${userId}` : null
 

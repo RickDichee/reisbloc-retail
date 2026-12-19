@@ -66,7 +66,7 @@ export default function POS() {
   } = useInactivityLock({
     enabled: Boolean(currentUser),
     userId: currentUser?.id,
-    timeoutSeconds: organizationSettings?.posInactivityTimeoutSeconds ?? 300,
+    timeoutSeconds: Number(organizationSettings?.posInactivityTimeoutSeconds ?? 0),
   })
 
   const currentBusinessTitle = organizationSettings?.ticketBusinessName || organizationSettings?.businessName || organizationSettings?.name || currentUser?.businessName || BRANDING.appName
