@@ -33,6 +33,7 @@ import { InactivityLockModal } from '@/components/pos/InactivityLockModal'
 import TicketEditModal, { EditableSaleRecord } from '@/components/pos/TicketEditModal'
 import { isAdminOrManagement } from '@/config/roles'
 import { resolveProductPackPricing, stripProductIdPostfix } from '@/utils/packPricing'
+import { maskPhone } from '@/utils/piiMask'
 
 export default function POS() {
   const {
@@ -2507,7 +2508,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                           >
                             <div>
                               <p className="text-sm font-black text-slate-800">{client.name}</p>
-                              {client.phone && <p className="text-[10px] text-slate-400 font-bold">{client.phone}</p>}
+                              {client.phone && <p className="text-[10px] text-slate-400 font-bold">{maskPhone(client.phone)}</p>}
                             </div>
 
                             <div className="text-right shrink-0">
