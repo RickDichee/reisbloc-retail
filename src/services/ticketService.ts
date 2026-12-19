@@ -1,6 +1,7 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { supabase } from '@/config/supabase';
+import { sanitizeHTML } from '@/utils/sanitize';
 import { whatsappService } from './whatsappService';
 
 export interface TicketData {
@@ -32,7 +33,7 @@ export interface TicketData {
 export const ticketService = {
   async generatePDFFromHTML(html: string): Promise<Blob> {
     const container = document.createElement('div');
-    container.innerHTML = html;
+    container.innerHTML = sanitizeHTML(html);
     container.style.position = 'absolute';
     container.style.left = '-9999px';
     container.style.top = '0';
@@ -67,7 +68,7 @@ export const ticketService = {
 
   async generateImageFromHTML(html: string): Promise<{ blob: Blob; dataUrl: string }> {
     const container = document.createElement('div');
-    container.innerHTML = html;
+    container.innerHTML = sanitizeHTML(html);
     container.style.position = 'absolute';
     container.style.left = '-9999px';
     container.style.top = '0';
