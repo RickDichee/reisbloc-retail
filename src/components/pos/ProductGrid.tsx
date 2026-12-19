@@ -55,11 +55,11 @@ export function ProductGrid({
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
+    <div className="h-full flex flex-col min-h-0">
 
       {/* 📦 / 🛍️ Modo de Venta: Paquete (exclusivo para tenants mayoristas con paquetes) */}
       {showPackageOption && (
-        <div className="p-3 bg-slate-900 text-white rounded-t-xl shrink-0 flex items-center justify-between border-b border-slate-800">
+        <div className="p-3 bg-slate-900 text-white shrink-0 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-2.5">
             {isPackageMode ? (
               <Package size={20} className="text-amber-400 shrink-0" />
@@ -67,7 +67,7 @@ export function ProductGrid({
               <ShoppingBag size={20} className={isBrandedTenant ? 'text-[var(--primary)] shrink-0' : 'text-emerald-400 shrink-0'} />
             )}
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Venta en Mostrador</p>
+              <p className="text-[11px] font-black text-slate-300 uppercase tracking-widest leading-none">Venta en Mostrador</p>
               <p className="text-xs font-black uppercase text-white tracking-tight mt-0.5">
                 {isPackageMode ? '📦 Venta por Paquete Completo' : '🛍️ Venta por Pieza Individual'}
               </p>
@@ -79,10 +79,10 @@ export function ProductGrid({
               <button
                 type="button"
                 onClick={() => onTogglePackageMode(false)}
-                className={`px-2.5 py-1 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-lg font-black text-[11px] uppercase tracking-wider transition-all flex items-center gap-1 ${
                   !isPackageMode
                     ? (isBrandedTenant ? 'bg-[var(--primary)] text-white shadow-xs' : 'bg-emerald-500 text-slate-950 shadow-xs')
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <ShoppingBag size={12} />
@@ -91,10 +91,10 @@ export function ProductGrid({
               <button
                 type="button"
                 onClick={() => onTogglePackageMode(true)}
-                className={`px-2.5 py-1 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-lg font-black text-[11px] uppercase tracking-wider transition-all flex items-center gap-1 ${
                   isPackageMode
                     ? 'bg-amber-400 text-slate-950 shadow-xs'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Package size={12} />
@@ -180,11 +180,11 @@ export function ProductGrid({
                   {/* Badge de Paquete si está en modo paquete */}
                   {isPackageMode && (
                     hasConfiguredPack ? (
-                      <div className="bg-amber-400 text-slate-950 font-black text-[9px] uppercase px-2 py-0.5 text-center tracking-wider">
+                      <div className="bg-amber-400 text-slate-950 font-black text-[11px] uppercase px-2 py-0.5 text-center tracking-wider">
                         📦 Paquete ({packQty} pzas)
                       </div>
                     ) : (
-                      <div className="bg-rose-500 text-white font-black text-[9px] uppercase px-2 py-0.5 text-center tracking-wider">
+                      <div className="bg-rose-500 text-white font-black text-[11px] uppercase px-2 py-0.5 text-center tracking-wider">
                         ⚠️ Definir pzas/paq
                       </div>
                     )
@@ -212,21 +212,21 @@ export function ProductGrid({
                     <div>
                       {/* SKU Tag destacado */}
                       {(product.sku || product.barcode) && (
-                        <div className="mb-1 flex items-center justify-between gap-1">
-                          <span className="inline-flex items-center text-[9.5px] font-mono font-black bg-slate-900 text-amber-300 px-1.5 py-0.5 rounded uppercase tracking-wider shadow-2xs truncate">
+                        <div className="mb-1 flex items-center justify-between gap-1 min-w-0">
+                          <span className="inline-flex items-center text-[11px] font-mono font-black bg-slate-900 text-amber-300 px-1.5 py-0.5 rounded uppercase tracking-wider shadow-2xs truncate">
                             {product.sku || product.barcode}
                           </span>
                           {product.category && (
-                            <span className="text-[9px] font-bold text-slate-400 uppercase truncate">
+                            <span className="text-[11px] font-bold text-slate-600 uppercase truncate min-w-0">
                               {product.category}
                             </span>
                           )}
                         </div>
                       )}
 
-                      <h3 className="font-extrabold text-slate-900 leading-tight line-clamp-2 text-xs sm:text-sm" title={product.name}>
+                      <h2 className="font-extrabold text-slate-900 leading-tight line-clamp-2 text-xs sm:text-sm" title={product.name}>
                         {product.name}
-                      </h3>
+                      </h2>
                     </div>
 
                     <div className="mt-1.5 pt-1.5 border-t border-slate-100 flex items-baseline justify-between gap-1">
@@ -236,9 +236,9 @@ export function ProductGrid({
                           {currency.format(isPackageMode ? unitPackPrice : rawPrice)}
                         </span>
                         {isPackageMode ? (
-                          <span className="text-[9px] font-bold text-slate-400 uppercase">/ pz paq</span>
+                          <span className="text-[11px] font-bold text-slate-600 uppercase">/ pz paq</span>
                         ) : (
-                          <span className="text-[9px] font-bold text-slate-400 uppercase">c/u</span>
+                          <span className="text-[11px] font-bold text-slate-600 uppercase">c/u</span>
                         )}
                       </div>
 
@@ -246,15 +246,15 @@ export function ProductGrid({
                       {product.hasInventory && (
                         <div>
                           {isOutOfStock(product) ? (
-                            <span className="text-[10px] text-red-600 font-bold flex items-center gap-0.5">
+                            <span className="text-[11px] text-red-600 font-bold flex items-center gap-0.5">
                               <AlertTriangle size={8} /> Agotado
                             </span>
                           ) : isLowStock(product) ? (
-                            <span className="text-[10px] text-amber-600 font-bold flex items-center gap-0.5">
+                            <span className="text-[11px] text-amber-700 font-bold flex items-center gap-0.5">
                               <AlertTriangle size={8} /> {product.currentStock}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-emerald-600 font-bold">
+                            <span className="text-[11px] text-emerald-700 font-bold">
                               {product.currentStock} pzas
                             </span>
                           )}

@@ -186,7 +186,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                 <h1 className="text-sm font-black text-slate-900 tracking-tight truncate leading-tight">
                                     {organizationSettings?.businessName || BRANDING.appName}
                                 </h1>
-                                <p className="text-[11px] text-slate-500 font-semibold truncate mt-0.5">{BRANDING.receiptTagline}</p>
+                                <p className="text-xs text-slate-600 font-semibold truncate mt-0.5">{BRANDING.receiptTagline}</p>
                             </div>
                         )}
                     </div>
@@ -195,7 +195,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                     <button
                         type="button"
                         onClick={() => setIsSidebarOpen(false)}
-                        className="md:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+                        className="md:hidden p-1.5 text-slate-600 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
                         aria-label="Cerrar barra lateral"
                     >
                         <X size={18} />
@@ -212,7 +212,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                         {isCollapsed ? (
                                             <div className="h-px bg-slate-200 w-8" />
                                         ) : (
-                                            <p className="text-[10.5px] font-black font-mono text-slate-400 uppercase tracking-widest">
+                                            <p className="text-[11px] font-black font-mono text-slate-600 uppercase tracking-widest">
                                                 {item.label}
                                             </p>
                                         )}
@@ -282,7 +282,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                                 )}
                                             </div>
                                             {(item as any).desc && (
-                                                <p className={`text-[11px] truncate leading-tight mt-0.5 font-medium transition-colors ${
+                                                <p className={`text-xs truncate leading-tight mt-0.5 font-medium transition-colors ${
                                                     isActive
                                                         ? 'text-slate-600'
                                                         : 'text-slate-500 group-hover:text-slate-600'
@@ -312,8 +312,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                             <div className="overflow-hidden animate-fadeIn min-w-0">
                                 <p className="text-xs font-black text-slate-900 truncate">{currentUser?.username || 'Usuario'}</p>
                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="text-[10px] text-slate-500 uppercase font-mono font-bold tracking-wider">{currentUser?.role || 'Staff'}</span>
-                                    <span className="text-[10px] font-mono text-slate-400">&middot; Plan {planName}</span>
+                                    <span className="text-[11px] text-slate-600 uppercase font-mono font-bold tracking-wider">{currentUser?.role || 'Staff'}</span>
+                                    <span className="text-[11px] font-mono text-slate-600">&middot; Plan {planName}</span>
                                 </div>
                             </div>
                         )}
@@ -379,7 +379,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                     }`}
                                 >
                                     <Icon size={18} className={isActive ? (isBrandedTenant ? 'text-[var(--primary)]' : 'text-teal-600') : 'text-slate-500'} />
-                                    <span className="text-[9.5px] uppercase tracking-tight text-center font-mono">{item.label}</span>
+                                    <span className="text-[11px] uppercase tracking-tight text-center font-mono">{item.label}</span>
                                 </button>
                             );
                         })}
@@ -389,7 +389,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                             className="flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-w-[56px] min-h-[46px] text-slate-500 font-semibold active:scale-95"
                         >
                             <Menu size={18} />
-                            <span className="text-[9.5px] uppercase tracking-tight font-mono">Menú</span>
+                            <span className="text-[11px] uppercase tracking-tight font-mono">Menú</span>
                         </button>
                     </div>
                 )}

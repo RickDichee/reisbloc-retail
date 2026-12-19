@@ -200,7 +200,7 @@ export default function NavBar() {
                   <h1 className="font-black text-xs sm:text-sm tracking-tight text-white leading-none truncate max-w-[130px] sm:max-w-[180px]">
                     {organizationSettings?.businessName || currentUser?.businessName || BRANDING.appName}
                   </h1>
-                  <span className={`text-[9px] font-mono font-bold block uppercase tracking-widest mt-0.5 ${
+                  <span className={`text-[11px] font-mono font-bold block uppercase tracking-widest mt-0.5 ${
                     isBranded ? 'text-[var(--on-primary-soft)]' : 'text-amber-400'
                   }`}>
                     {BRANDING.whiteLabelName}
@@ -278,7 +278,7 @@ export default function NavBar() {
                     {currentUser?.username?.charAt(0).toUpperCase() || 'U'}
                   </div>
                   <div className="text-left hidden md:block">
-                    <div className="text-[9px] font-mono font-bold uppercase tracking-wider text-slate-300 leading-none mb-0.5">
+                    <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 leading-none mb-0.5">
                       {currentRole}
                     </div>
                     <div className="text-xs font-bold text-white leading-none truncate max-w-[90px]">
@@ -347,14 +347,14 @@ export default function NavBar() {
                     {organizationSettings?.businessName || BRANDING.appName}
                   </h3>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded border font-bold ${
+                    <span className={`text-[11px] font-mono uppercase px-1.5 py-0.2 rounded border font-bold ${
                       isBranded
                         ? 'bg-[var(--primary)]/10 text-[var(--primary)] border-[var(--primary)]/30'
                         : 'bg-teal-50 text-teal-700 border-teal-200'
                     }`}>
                       {currentRole}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-semibold truncate">
+                    <span className="text-[11px] text-slate-600 font-semibold truncate">
                       {currentUser?.username}
                     </span>
                   </div>
@@ -363,7 +363,7 @@ export default function NavBar() {
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                className="p-1.5 text-slate-600 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
                 aria-label="Cerrar menú"
               >
                 <X size={18} />
@@ -381,7 +381,7 @@ export default function NavBar() {
 
                 return (
                   <div key={catIdx} className="space-y-1">
-                    <p className="text-[10.5px] font-black uppercase tracking-widest text-slate-400 px-2.5 py-0.5 font-mono">
+                    <p className="text-[11px] font-black uppercase tracking-widest text-slate-600 px-2.5 py-0.5 font-mono">
                       {category.title === 'Inteligencia Artificial' && !canShowAiModules ? 'Analítica & Proyecciones' : category.title}
                     </p>
                     <div className="space-y-1">
@@ -422,7 +422,7 @@ export default function NavBar() {
                                   {item.label}
                                 </span>
                                 {(item as any).desc && (
-                                  <p className="text-[11px] text-slate-500 truncate leading-tight mt-0.5 font-medium">
+                                  <p className="text-xs text-slate-600 truncate leading-tight mt-0.5 font-medium">
                                     {(item as any).desc}
                                   </p>
                                 )}
@@ -433,7 +433,7 @@ export default function NavBar() {
                                 isBranded ? 'bg-[var(--primary)]' : 'bg-teal-500'
                               }`} />
                             ) : (
-                              <ChevronRight size={14} className="text-slate-400 shrink-0 ml-1" />
+                              <ChevronRight size={14} className="text-slate-600 shrink-0 ml-1" />
                             )}
                           </Link>
                         )
