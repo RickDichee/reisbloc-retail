@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import logger from '@/utils/logger'
+import auditService from '@/services/auditService'
 import { Navigate } from 'react-router-dom'
 import { useAppStore } from '@/store/appStore'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -180,6 +181,22 @@ export default function Closing() {
       }
 
       await supabaseService.saveClosing(closingRecord)
+
+      // 🔒 Auditoría inmutable SOC 2 del arqueo / cierre de caja
+      auditService.logDailyClose(
+        currentUser?.id || '',
+        `closing_${selectedDate}`,
+        closingData.totalSales || 0,
+        closingData.totalCash || 0,
+        closingData.totalDigital || 0,
+        undefined,
+        {
+          totalCard: closingData.totalClip || 0,
+          totalDiscounts: closingData.totalDiscounts || 0,
+          transactionCount: closingData.transactionCount || 0,
+          notes: notes || undefined,
+        }
+      ).catch(() => {})
 
       alert('✅ Cierre de caja guardado exitosamente')
       setConfirmed(false)

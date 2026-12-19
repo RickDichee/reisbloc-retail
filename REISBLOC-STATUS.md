@@ -1,20 +1,19 @@
 # REISBLOC-STATUS.md — Estado Operativo del Sistema
 
-**Versión:** 4.3.0  
-**Fecha de actualización:** 5 de Diciembre de 2026  
+**Versión:** 4.4.0  
+**Fecha de actualización:** 19 de Diciembre de 2026  
 **Ambiente Activo en Desarrollo:** Supabase DEV (`jnyyaclrelqcqzjummwe`)  
 **Ambiente de Producción Protegido:** Supabase PROD (`nmovxyaibnixvxtepbod`)
 
 ---
 
-## 🚨 RECORDATORIO DE PRIORIDAD MÁXIMA: HARDENING DE SEGURIDAD (SOC 2, ISO 27001, ISO 27701)
+## 🚨 ESTADO DEL HARDENING DE SEGURIDAD (SOC 2, ISO 27001, ISO 27701)
 
-> 📅 **PROGRAMADO PARA:** Miércoles 4 o Jueves 5 de Noviembre de 2026 (por la tarde).  
-> 🎯 **OBJETIVO:** Iniciar formalmente el proceso de hardening en rama dedicada `feat/security-hardening-soc2-iso` cubriendo:
-> 1. **Fase 1 (App & Frontend Hygiene):** Sanitización de logs en producción, protección de estado en `localStorage` / IndexedDB, bloqueo de terminal POS por PIN por inactividad.
-> 2. **Fase 2 (Protección de PII / ISO 27701):** Enmascaramiento de datos personales en `/clients` y `/pos`, flujo de derecho al olvido / anonimización contable.
-> 3. **Fase 3 (Integridad de Procesamiento / SOC 2):** Trazabilidad inmutable en `auditService.ts` de arqueos, cancelaciones y descuentos.
-> 4. **Fase 4 (Cabeceras de Red & CSP):** Endurecimiento de Content-Security-Policy y Permissions-Policy en `vercel.json`.
+> 📅 **EJECUTADO EN RAMA:** `feat/security-hardening-soc2-iso` (19 de Diciembre de 2026, sin merge a `main` hasta validar en DEV/Staging).
+> - [x] **Fase 1 (App & Frontend Hygiene):** Sanitización de logs en producción (`logger.ts`, `main.tsx`), protección de estado en `localStorage`/IndexedDB (stripping de `pin`), bloqueo de terminal POS por PIN por inactividad (`useInactivityLock.ts`, `InactivityLockModal.tsx`).
+> - [x] **Fase 2 (Protección de PII / ISO 27701):** Enmascaramiento por defecto de teléfono/correo en `/clients`, `ClientHistoryModal` y selector de clientes en `/pos` (`src/utils/piiMask.ts`), reveal auditado (`CLIENT_PII_REVEALED`) solo para `admin`/`manager`, y anonimización contable (derecho al olvido / ARCO, `CLIENT_ANONYMIZED`).
+> - [x] **Fase 3 (Integridad de Procesamiento / SOC 2):** Huella SHA-256 tamper-evident y severidad en `auditService.ts`, eliminación del `fetch` externo a `api.ipify.org`, trazabilidad de arqueos (`Closing.tsx`), descuentos/ajustes y enmiendas/anulaciones (`POS.tsx`).
+> - [~] **Fase 4 (Cabeceras de Red & CSP):** `object-src 'none'; base-uri 'self';` aplicado en `vercel.json`. **Deuda pendiente:** retirar `'unsafe-inline'` y `'unsafe-eval'` de `script-src` tras migrar/validar scripts externos y probar en modo `Report-Only` antes de enforce estricto.
 >
 > ⚠️ **REGLA DE ORO:** Todas las validaciones y pruebas se ejecutan exclusivamente en Supabase DEV (`jnyyaclrelqcqzjummwe`). PROD (`nmovxyaibnixvxtepbod`) permanece intocado.
 
@@ -22,15 +21,16 @@
 
 ## 📌 RECORDATORIOS PROGRAMADOS `[IMPORTANTE]`
 
-### 1. `[IMPORTANTE]` Viernes 18 de Diciembre de 2026 (Madrugada) — Nuevo Security Hardening
-> 🌙 **VENTANA DE BAJO TRÁFICO:** Crear rama limpia desde `main` (`feat/security-hardening-soc2-iso`) para ejecutar el hardening sin afectar usuarios activos en producción:
-> - Validar primero en **Supabase DEV** (`jnyyaclrelqcqzjummwe`) y luego en **Staging** antes de abrir PR a `main`.
-> - Nota: la rama anterior `feat/security-hardening-deps` fue eliminada el 14 Dic 2026 (quedó respaldo local en `git stash` como `backup-pre-friday-hardening-dec14` por si se necesita consultar algo).
+### 1. `[EN CURSO]` Rama `feat/security-hardening-soc2-iso` — Validar en DEV/Staging y Deuda CSP Estricta
+> 🌙 **SIGUIENTE PASO:**
+> - Resolver el binding nativo de `rolldown` en `node_modules` (si se requiere build local) y validar las Fases 1–3 en **Supabase DEV** (`jnyyaclrelqcqzjummwe`) y **Staging** antes de abrir PR a `main`.
+> - **Deuda CSP:** Retirar `'unsafe-inline'` y `'unsafe-eval'` de `script-src` en `vercel.json` (validar primero con `Content-Security-Policy-Report-Only`).
+> - Nota: la rama anterior `feat/security-hardening-deps` fue eliminada el 14 Dic 2026 (respaldo local en `git stash` como `backup-pre-friday-hardening-dec14`).
 
-### 2. `[IMPORTANTE]` Miércoles 16 de Diciembre de 2026 — Deuda Técnica `@solana/web3.js` v3 (PR #20) y Catálogo/Inventario Moda Miel
-> 🗓️ **REGLA ACTIVA PARA AGENTES:** A partir del **miércoles 16 de diciembre de 2026**, recordar al propietario atender estas dos deudas técnicas **paso a paso** (siempre probando primero en **DEV** `jnyyaclrelqcqzjummwe` → **Staging** → PR a `main`):
-> 1. **Solana v3 (`@solana/web3.js` PR #20):** Si `package.json` sigue en `^1.x`, crear rama `feat/solana-v3`, migrar `src/services/cryptoPaymentService.ts` (`Connection`, `PublicKey`, `getSignaturesForAddress`) a v3 / `@solana/kit` (`createSolanaRpc`, `address`, `.send()`), y validar con Node `>=22` (`npm run build`, `npm run lint`).
-> 2. **Productos activos en `modamielmx.reisbloc.com` (`retail_products` / RPC `SECURITY DEFINER`):** Revisar con extremo cuidado en **DEV** por qué `anon` / usuarios de Moda Miel no ven productos tras el `REVOKE ALL ... FROM anon` (`20261204120000`), verificar `auth_uid` en `public.users` y diseñar sin regresiones el RPC seguro de solo lectura (sin exponer `unit_cost`).
+### 2. `[ACTUALIZADO]` Miércoles 16 de Diciembre de 2026 — Deuda Técnica `@solana/web3.js` v3 (PR #20) y Catálogo/Inventario Moda Miel
+> 🗓️ **ESTADO:**
+> 1. **Solana v3 (`@solana/web3.js` PR #20):** `package.json` ya está en `^3.2.1`.
+> 2. **Productos activos en `modamielmx.reisbloc.com` (`retail_products` / RPC `SECURITY DEFINER`):** Revisar en **DEV** que `anon` / usuarios de Moda Miel vean productos tras el `REVOKE ALL ... FROM anon` (`20261204120000`) usando RPC seguro de solo lectura (sin exponer `unit_cost`).
 
 ---
 

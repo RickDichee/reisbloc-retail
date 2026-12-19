@@ -34,6 +34,7 @@ import TicketEditModal, { EditableSaleRecord } from '@/components/pos/TicketEdit
 import { isAdminOrManagement } from '@/config/roles'
 import { resolveProductPackPricing, stripProductIdPostfix } from '@/utils/packPricing'
 import { maskPhone } from '@/utils/piiMask'
+import auditService from '@/services/auditService'
 
 export default function POS() {
   const {
@@ -988,22 +989,15 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
 
       updateDraftItemPrice(tableNumber, itemId, newPrice)
       
-      // 📝 Registro de Auditoría Completo (Obligatorio con logs de todo)
-      supabaseService.createAuditLog({
-        userId: currentUser.id,
-        action: isPriceReduction ? 'POS_SPECIAL_PRICE_EXCEPTION_APPLIED' : 'POS_PRICE_ADJUSTED',
-        entityType: 'POS',
-        entityId: `caja-${tableNumber}`,
-        newValue: { 
-          itemId, 
-          oldPrice: item.unitPrice, 
-          newPrice, 
-          difference: newPrice - item.unitPrice,
-          productName: item.name || 'Producto', 
-          isException: isPriceReduction, 
-          adjustedBy: currentUser.name || currentUser.username || currentUser.email,
-          userRole: currentUser.role 
-        }
+      // 📝 Registro de Auditoría Inmutable con hash SHA-256 (SOC 2)
+      auditService.logDiscountApplied(currentUser.id, `caja-${tableNumber}`, {
+        itemId,
+        oldPrice: item.unitPrice,
+        newPrice,
+        productName: item.name || item.productName || 'Producto',
+        isException: isPriceReduction,
+        adjustedBy: currentUser.name || currentUser.username || currentUser.email,
+        userRole: currentUser.role,
       }).catch(err => console.error('Error logging price adjustment:', err))
 
       // Registrar nota de ajuste en el turno de caja activo si aplica reducción
@@ -2689,6 +2683,14 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
             onClose={() => setEditingTicketSale(null)}
             onSaved={async (result) => {
               if (result.action === 'amended' && result.updatedSale) {
+                if (currentUser?.id) {
+                  auditService.logSaleAmendment(currentUser.id, result.saleId, {
+                    previousTotal: editingTicketSale?.total,
+                    newTotal: result.newTotal ?? result.updatedSale.total,
+                    stockDeltasCount: result.stockDeltas?.length || 0,
+                    amendedBy: currentUser.username || currentUser.email,
+                  }).catch(() => {})
+                }
                 setLastCompletedSaleRecord(result.updatedSale)
                 if (result.ticketHtml) {
                   const folio = result.saleId.slice(0, 8).toUpperCase()
@@ -2702,6 +2704,12 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                   })
                 }
               } else if (result.action === 'voided') {
+                if (currentUser?.id) {
+                  auditService.logSaleCancellation(currentUser.id, result.saleId, {
+                    previousTotal: editingTicketSale?.total,
+                    cancelledBy: currentUser.username || currentUser.email,
+                  }).catch(() => {})
+                }
                 setLastCompletedSaleRecord(null)
                 if (lastSaleTicket?.id === result.saleId) {
                   setLastSaleTicket(null)
