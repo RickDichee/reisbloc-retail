@@ -41,12 +41,21 @@ export const PERMISSIONS = {
 export type PermissionAction = keyof typeof PERMISSIONS;
 
 /**
+ * Normaliza roles con privilegio equivalente a admin.
+ * Mismo criterio que DashboardLayout: 'superadmin' y 'owner' operan como 'admin'.
+ */
+export const normalizeRole = (role?: string | null): string => {
+  const r = (role || '').toLowerCase().trim();
+  return (r === 'superadmin' || r === 'owner') ? 'admin' : r;
+};
+
+/**
  * Verifica si un rol tiene permiso para una acción específica.
  */
 export const hasPermission = (role: UserRole | undefined | string, action: PermissionAction): boolean => {
   if (!role) return false;
   // @ts-expect-error - Dynamic role mapping
-  return PERMISSIONS[action]?.includes(role as UserRole) || false;
+  return PERMISSIONS[action]?.includes(normalizeRole(role) as UserRole) || false;
 };
 
 /**

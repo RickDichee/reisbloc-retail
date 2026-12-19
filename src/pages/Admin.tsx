@@ -112,7 +112,7 @@ export default function Admin() {
 
   if (!currentUser) return <Navigate to="/login" replace />
   const allowedAdminRoles = ['admin', 'owner', 'superadmin', 'manager']
-  if (!allowedAdminRoles.includes(currentUser.role)) return <Navigate to="/pos" replace />
+  if (!allowedAdminRoles.includes((currentUser.role || '').toLowerCase())) return <Navigate to="/pos" replace />
 
   const activeOrgId = currentUser?.organizationId || organizationSettings?.id || null
   const isJG = BRANDING.isJuguetes || activeOrgId === '324fd41f-b8af-4aef-9ea6-2f954350775a' || isSanJudasUserEmail(currentUser?.email) || (typeof window !== 'undefined' && window.location.hostname.includes('sanjudas'))

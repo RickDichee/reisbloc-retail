@@ -6,6 +6,7 @@ import { BRANDING, isSanJudasUserEmail } from '@/config/branding'
 import { tenantHasFeature } from '@/config/tenantFeatures'
 import { useAuth } from '@/hooks/useAuth'
 import { usePermissions } from '@/hooks/usePermissions'
+import { normalizeRole } from '@/config/roles'
 import { changeLanguage } from '@/i18n'
 import {
   ShoppingCart,
@@ -39,6 +40,7 @@ export default function NavBar() {
   const { currentUser, organizationSettings } = useAppStore()
   const { logout } = useAuth()
   const { currentRole } = usePermissions()
+  const navRole = normalizeRole(currentUser?.role)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [supportsFullscreen, setSupportsFullscreen] = useState(true)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -157,7 +159,7 @@ export default function NavBar() {
     .flatMap(cat => cat.items)
     .filter(item => {
       if (!filterItemByTenant(item)) return false
-      return item.roles.includes(currentUser?.role || '') && favNavbar.includes(item.path)
+      return item.roles.includes(navRole) && favNavbar.includes(item.path)
     })
 
   return (
@@ -375,7 +377,7 @@ export default function NavBar() {
               {allNavCategories.map((category, catIdx) => {
                 const userFilteredItems = category.items.filter(item => {
                   if (!filterItemByTenant(item)) return false
-                  return item.roles.includes(currentUser?.role || '')
+                  return item.roles.includes(navRole)
                 })
                 if (userFilteredItems.length === 0) return null
 

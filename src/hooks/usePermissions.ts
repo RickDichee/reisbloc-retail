@@ -1,5 +1,5 @@
 import { useAppStore } from '@/store/appStore'
-import { UserRole } from '@/config/roles'
+import { UserRole, normalizeRole } from '@/config/roles'
 
 /**
  * Hook para gestionar permisos basados en roles
@@ -7,7 +7,9 @@ import { UserRole } from '@/config/roles'
  */
 export function usePermissions() {
   const { currentUser } = useAppStore()
-  const role = currentUser?.role as UserRole | undefined
+  const rawRole = currentUser?.role as UserRole | undefined
+  // 'superadmin'/'owner' equivalen a 'admin' en todos los permisos (ver DashboardLayout)
+  const role = normalizeRole(rawRole) as UserRole | undefined
 
   // 👑 ADMIN - Acceso total
   const isAdmin = role === 'admin'
@@ -52,8 +54,8 @@ export function usePermissions() {
   }
 
   return {
-    // Roles
-    currentRole: role,
+    // Roles (currentRole conserva el valor original para etiquetas de UI)
+    currentRole: rawRole,
     isAdmin,
     isManager,
     isSupervisor,
