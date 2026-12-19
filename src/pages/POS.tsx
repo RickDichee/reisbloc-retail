@@ -24,10 +24,12 @@ import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
 import { tenantHasFeature } from '@/config/tenantFeatures'
 import { sanitizeHTML } from '@/utils/sanitize'
 import { playCashRegisterSound } from '@/utils/audioAlerts'
-import { PlusCircle, Search, Printer, DollarSign, LayoutGrid, AlertTriangle, Share2, Plus, Edit2, X, User, Users, Save, Loader2, SlidersHorizontal, ShoppingBag, ChevronUp, ChevronDown, RotateCcw, ArrowLeftRight, CreditCard, Pencil } from 'lucide-react'
+import { PlusCircle, Search, Printer, DollarSign, LayoutGrid, AlertTriangle, Share2, Plus, Edit2, X, User, Users, Save, Loader2, SlidersHorizontal, ShoppingBag, ChevronUp, ChevronDown, RotateCcw, ArrowLeftRight, CreditCard, Pencil, Lock } from 'lucide-react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useTerminalSession } from '@/hooks/useTerminalSession'
 import { TerminalLockModal } from '@/components/pos/TerminalLockModal'
+import { useInactivityLock } from '@/hooks/useInactivityLock'
+import { InactivityLockModal } from '@/components/pos/InactivityLockModal'
 import TicketEditModal, { EditableSaleRecord } from '@/components/pos/TicketEditModal'
 import { isAdminOrManagement } from '@/config/roles'
 import { resolveProductPackPricing, stripProductIdPostfix } from '@/utils/packPricing'
@@ -52,7 +54,18 @@ export default function POS() {
     setOrganizationSettings,
     users,
     setUsers,
+    logout,
   } = useAppStore()
+
+  const {
+    isLocked: isInactivityLocked,
+    lockNow: handleLockTerminal,
+    unlock: handleUnlockTerminal,
+  } = useInactivityLock({
+    enabled: Boolean(currentUser),
+    userId: currentUser?.id,
+    timeoutSeconds: organizationSettings?.posInactivityTimeoutSeconds ?? 300,
+  })
 
   const currentBusinessTitle = organizationSettings?.ticketBusinessName || organizationSettings?.businessName || organizationSettings?.name || currentUser?.businessName || BRANDING.appName
 
@@ -1685,6 +1698,14 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               </button>
 
               <button
+                onClick={handleLockTerminal}
+                className="p-2 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 rounded-xl transition-all shadow-xs active:scale-95"
+                title="Bloquear Terminal por PIN"
+              >
+                <Lock size={16} />
+              </button>
+
+              <button
                 onClick={() => setShowPendingOrdersModal(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl font-black text-xs transition-all shadow-xs active:scale-95 border border-amber-300"
                 title="Ver Pedidos Pendientes y Apartados con Stock Reservado"
@@ -2641,6 +2662,23 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
           maxRegisters={terminalMaxRegisters}
           competingTerminal={competingTerminal}
           onClaimControl={handleClaimTerminalControl}
+        />
+
+        {/* 🔒 CAPA 1: Bloqueo de terminal POS por PIN por inactividad */}
+        <InactivityLockModal
+          isOpen={isInactivityLocked}
+          currentUser={currentUser}
+          onUnlock={handleUnlockTerminal}
+          onLogout={async () => {
+            handleUnlockTerminal()
+            try {
+              await supabase.auth.signOut()
+            } catch {
+              // Ignore signOut network errors
+            }
+            logout()
+            navigate('/login', { replace: true })
+          }}
         />
 
         {editingTicketSale && (

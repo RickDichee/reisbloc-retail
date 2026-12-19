@@ -18,6 +18,9 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './styles/globals.css'
 import './i18n'
+import { installProductionConsoleGuard } from './utils/logger'
+
+installProductionConsoleGuard()
 
 // 🛡️ Auto-recuperación de chunks de Vite al desplegar nueva versión
 window.addEventListener('vite:preloadError', () => {

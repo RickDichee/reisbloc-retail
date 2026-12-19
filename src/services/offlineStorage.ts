@@ -144,7 +144,10 @@ class OfflineStorageService {
             await tx.store.clear()
 
             await Promise.all([
-                ...users.map(u => tx.store.put({ ...u, updated_at_local: now })),
+                ...users.map(u => {
+                    const { pin: _pin, ...safeUser } = u as User & { pin?: string }
+                    return tx.store.put({ ...safeUser, updated_at_local: now } as User & { updated_at_local?: number })
+                }),
                 tx.done
             ])
 

@@ -313,18 +313,31 @@ export const useAppStore = create<AppStore>()(
     }),
     {
       name: 'app-store',
-      // Persistir estado crítico: auth + órdenes en draft
-      partialize: (state) => ({
-        isAuthenticated: state.isAuthenticated,
-        currentUser: state.currentUser,
-        currentDevice: state.currentDevice,
-        currentTicketNumber: state.currentTicketNumber,
-        draftOrders: state.draftOrders,
-        organizationSettings: state.organizationSettings,
-        orgPlan: state.orgPlan,
-        orgPlanNote: state.orgPlanNote,
-        accessibility: state.accessibility,
-      } as any),
+      // Persistir estado crítico: auth + órdenes en draft (sin credenciales/PINs en localStorage)
+      partialize: (state) => {
+        let safeUser = state.currentUser
+        if (safeUser && typeof safeUser === 'object') {
+          const { pin: _pin, ...rest } = safeUser as User & { pin?: string }
+          safeUser = rest as User
+        }
+        return {
+          isAuthenticated: state.isAuthenticated,
+          currentUser: safeUser,
+          currentDevice: state.currentDevice,
+          currentTicketNumber: state.currentTicketNumber,
+          draftOrders: state.draftOrders,
+          organizationSettings: state.organizationSettings,
+          orgPlan: state.orgPlan,
+          orgPlanNote: state.orgPlanNote,
+          accessibility: state.accessibility,
+        } as any
+      },
+      onRehydrateStorage: () => (state) => {
+        if (state?.currentUser && 'pin' in state.currentUser) {
+          const { pin: _pin, ...rest } = state.currentUser as User & { pin?: string }
+          state.currentUser = rest as User
+        }
+      },
     }
   )
 )
