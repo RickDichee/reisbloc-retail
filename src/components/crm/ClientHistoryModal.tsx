@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from 'react'
-import { X, Receipt, ShoppingBag, Clock, Printer } from 'lucide-react'
+import { X, Receipt, ShoppingBag, Clock, Printer, Eye, EyeOff } from 'lucide-react'
 import supabaseService from '@/services/supabaseService'
 import printService from '@/services/printService'
 import { useAppStore } from '@/store/appStore'
+import { isAdminOrManagement } from '@/config/roles'
+import { maskPhone, maskEmail } from '@/utils/piiMask'
 
 interface ClientHistoryModalProps {
   isOpen: boolean
   onClose: () => void
   client: any
+  initialRevealPii?: boolean
 }
 
 export default function ClientHistoryModal({
   isOpen,
   onClose,
-  client
+  client,
+  initialRevealPii = false,
 }: ClientHistoryModalProps) {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'pending' | 'completed'>('pending')
@@ -22,6 +26,12 @@ export default function ClientHistoryModal({
   const [totalDebt, setTotalDebt] = useState<number>(0)
   const [totalSpent, setTotalSpent] = useState<number>(0)
   const { organizationSettings, currentUser } = useAppStore()
+  const [revealPii, setRevealPii] = useState(initialRevealPii)
+  const canRevealPii = isAdminOrManagement(currentUser?.role)
+
+  useEffect(() => {
+    setRevealPii(initialRevealPii)
+  }, [initialRevealPii, client?.id])
   const storeTitle = organizationSettings?.ticketBusinessName || organizationSettings?.businessName || organizationSettings?.name || currentUser?.businessName || 'Moda Miel MX'
 
   useEffect(() => {
@@ -135,8 +145,22 @@ export default function ClientHistoryModal({
             </div>
             <div>
               <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">{client.name}</h2>
-              <p className="text-xs text-slate-500 font-medium">
-                {client.phone ? `Tel: ${client.phone}` : 'Sin teléfono'} {client.email ? `• ${client.email}` : ''}
+              <p className="text-xs text-slate-500 font-medium flex items-center gap-2">
+                <span>
+                  {client.phone ? `Tel: ${revealPii ? client.phone : maskPhone(client.phone)}` : 'Sin teléfono'}{' '}
+                  {client.email ? `• ${revealPii ? client.email : maskEmail(client.email)}` : ''}
+                </span>
+                {canRevealPii && (client.phone || client.email) && (
+                  <button
+                    type="button"
+                    onClick={() => setRevealPii(prev => !prev)}
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold"
+                    title={revealPii ? 'Ocultar datos personales' : 'Mostrar datos personales'}
+                  >
+                    {revealPii ? <EyeOff size={10} /> : <Eye size={10} />}
+                    {revealPii ? 'Ocultar' : 'Ver'}
+                  </button>
+                )}
               </p>
             </div>
           </div>

@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Users, Search, Plus, Edit2, Trash2, Phone, Mail, X, Save, Loader2, Calendar, Upload, FileText, Check, FileSpreadsheet, CheckCircle2 } from 'lucide-react'
+import { Users, Search, Plus, Edit2, Trash2, Phone, Mail, X, Save, Loader2, Calendar, Upload, FileText, Check, FileSpreadsheet, CheckCircle2, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/config/supabase'
 import { useAppStore } from '@/store/appStore'
 import logger from '@/utils/logger'
 import { withOrg } from '@/utils/queryHelpers'
 import supabaseService from '@/services/supabaseService'
+import auditService from '@/services/auditService'
+import { isAdminOrManagement } from '@/config/roles'
+import { maskPhone, maskEmail, buildAnonymizedClientPayload } from '@/utils/piiMask'
 import ClientHistoryModal from '@/components/crm/ClientHistoryModal'
 
 export default function ClientsManagement() {
@@ -16,6 +19,8 @@ export default function ClientsManagement() {
     const [isSaving, setIsSaving] = useState(false)
     const [editingClient, setEditingClient] = useState<any>(null)
     const [historyClient, setHistoryClient] = useState<any>(null)
+    const [revealedClientIds, setRevealedClientIds] = useState<Record<string, boolean>>({})
+    const canRevealPii = isAdminOrManagement(currentUser?.role)
     const [formData, setFormData] = useState({
         name: '',
         phone: '',
@@ -101,6 +106,7 @@ export default function ClientsManagement() {
           userId: currentUser.id,
           action: 'CLIENTS_BULK_IMPORTED',
           entityType: 'CLIENTS',
+          entityId: 'bulk_import',
           newValue: { count: itemsToImport.length, totalParsed: parsedItems.length }
         }).catch(err => console.error('Error logging bulk import:', err))
 
@@ -184,20 +190,55 @@ export default function ClientsManagement() {
         }
     }
 
-    const handleDeleteClient = async (id: string) => {
-        if (!confirm('¿Seguro que deseas eliminar este cliente?')) return
+    const handleToggleRevealPii = (clientId: string) => {
+        if (!canRevealPii || !currentUser) return
+        setRevealedClientIds(prev => {
+            const nextVal = !prev[clientId]
+            if (nextVal) {
+                auditService.logAction(
+                    currentUser.id,
+                    'CLIENT_PII_REVEALED',
+                    'CLIENT',
+                    clientId,
+                    undefined,
+                    { scope: 'clients_directory' }
+                ).catch(() => {})
+            }
+            return { ...prev, [clientId]: nextVal }
+        })
+    }
+
+    const handleAnonymizeClient = async (client: any) => {
+        if (!currentUser) return
+        const confirmed = confirm(
+            `¿Deseas anonimizar los datos personales de "${client.name}"?\n\n` +
+            `• Se borrarán irreversiblemente: nombre, teléfono, correo, RFC, dirección y notas.\n` +
+            `• Se conservarán los totales contables y el historial de ventas (ISO 27701 / ARCO).`
+        )
+        if (!confirmed) return
 
         // Actualización Optimista
-        setClients(prev => prev.filter(c => c.id !== id))
+        setClients(prev => prev.filter(c => c.id !== client.id))
 
         try {
+            const payload = buildAnonymizedClientPayload(currentUser.id)
             const { error } = await supabase
                 .from('clients')
-                .update({ deleted_at: new Date().toISOString() })
-                .eq('id', id)
+                .update(payload)
+                .eq('id', client.id)
             if (error) throw error
+
+            auditService.logAction(
+                currentUser.id,
+                'CLIENT_ANONYMIZED',
+                'CLIENT',
+                client.id,
+                { anonymized: false },
+                { anonymized: true, deletedAt: payload.deleted_at }
+            ).catch(() => {})
         } catch (e) {
-            logger.error('clients', 'Error deleting client', e as any)
+            logger.error('clients', 'Error anonymizing client', e as any)
+            alert('Error al anonimizar los datos del cliente')
             loadClients() // Revertir si falla
         }
     }
@@ -301,15 +342,26 @@ export default function ClientsManagement() {
                     {filteredClients.map(client => (
                         <div key={client.id} className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-slate-100 hover:shadow-2xl hover:-translate-y-1 transition-all group relative overflow-hidden">
                             <div className="absolute top-6 right-6 flex gap-2 opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0">
+                                {canRevealPii && (
+                                    <button
+                                        onClick={() => handleToggleRevealPii(client.id)}
+                                        className="p-3 bg-white text-slate-600 rounded-xl hover:bg-indigo-600 hover:text-white transition-all shadow-lg border border-slate-100"
+                                        title={revealedClientIds[client.id] ? 'Ocultar datos personales' : 'Revelar datos personales (auditado)'}
+                                    >
+                                        {revealedClientIds[client.id] ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                )}
                                 <button
                                     onClick={() => handleOpenModal(client)}
                                     className="p-3 bg-white text-slate-600 rounded-xl hover:bg-slate-900 hover:text-white transition-all shadow-lg border border-slate-100"
+                                    title="Editar cliente"
                                 >
                                     <Edit2 size={18} />
                                 </button>
                                 <button
-                                    onClick={() => handleDeleteClient(client.id)}
+                                    onClick={() => handleAnonymizeClient(client)}
                                     className="p-3 bg-white text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all shadow-lg border border-slate-100"
+                                    title="Derecho al olvido / Anonimizar datos (ISO 27701)"
                                 >
                                     <Trash2 size={18} />
                                 </button>
@@ -328,17 +380,31 @@ export default function ClientsManagement() {
 
                             <div className="space-y-4 mb-8">
                                 <div className="p-4 bg-slate-50 rounded-2xl border border-transparent hover:border-slate-200 transition-colors">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
-                                        <Phone size={10} /> Teléfono móvil
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 flex items-center justify-between gap-1.5">
+                                        <span className="flex items-center gap-1.5"><Phone size={10} /> Teléfono móvil</span>
+                                        {!revealedClientIds[client.id] && client.phone && (
+                                            <span className="inline-flex items-center gap-1 text-[9px] text-emerald-600"><ShieldCheck size={10} /> PII</span>
+                                        )}
                                     </p>
-                                    <p className="text-sm font-bold text-slate-700">{client.phone || 'No registrado'}</p>
+                                    <p className="text-sm font-bold text-slate-700">
+                                        {client.phone
+                                            ? (revealedClientIds[client.id] ? client.phone : maskPhone(client.phone))
+                                            : 'No registrado'}
+                                    </p>
                                 </div>
 
                                 <div className="p-4 bg-slate-50 rounded-2xl border border-transparent hover:border-slate-200 transition-colors shrink-0 overflow-hidden">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
-                                        <Mail size={10} /> Correo Electrónico
+                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 flex items-center justify-between gap-1.5">
+                                        <span className="flex items-center gap-1.5"><Mail size={10} /> Correo Electrónico</span>
+                                        {!revealedClientIds[client.id] && client.email && (
+                                            <span className="inline-flex items-center gap-1 text-[9px] text-emerald-600"><ShieldCheck size={10} /> PII</span>
+                                        )}
                                     </p>
-                                    <p className="text-sm font-bold text-slate-700 truncate">{client.email || 'No registrado'}</p>
+                                    <p className="text-sm font-bold text-slate-700 truncate">
+                                        {client.email
+                                            ? (revealedClientIds[client.id] ? client.email : maskEmail(client.email))
+                                            : 'No registrado'}
+                                    </p>
                                 </div>
                             </div>
 
@@ -598,6 +664,7 @@ export default function ClientsManagement() {
                     isOpen={!!historyClient}
                     onClose={() => setHistoryClient(null)}
                     client={historyClient}
+                    initialRevealPii={!!revealedClientIds[historyClient.id]}
                 />
             )}
         </div>
