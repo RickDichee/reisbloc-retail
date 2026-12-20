@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Product } from '@/types'
 import { Package, AlertTriangle, ShoppingBag } from 'lucide-react'
 import { resolveProductPackPricing } from '@/utils/packPricing'
-import { BRANDING } from '@/config/branding'
 
 interface ProductGridProps {
   products: Product[]
@@ -18,13 +17,13 @@ const currency = new Intl.NumberFormat('es-MX', {
   currency: 'MXN',
 })
 
-const categoryColors: Record<string, string> = {
-  'General': 'from-blue-500 to-cyan-500',
-  'Electrónicos': 'from-orange-400 to-amber-500',
-  'Hogar': 'from-teal-500 to-emerald-600',
-  'Accesorio': 'from-lime-500 to-green-600',
-  'Oferta': 'from-pink-400 to-rose-500',
-  'Otros': 'from-gray-500 to-gray-600',
+const categoryTints: Record<string, string> = {
+  'General': 'from-slate-100 to-slate-200/70 text-slate-400',
+  'Electrónicos': 'from-amber-50 to-orange-100/70 text-amber-500',
+  'Hogar': 'from-teal-50 to-emerald-100/70 text-teal-500',
+  'Accesorio': 'from-emerald-50 to-lime-100/70 text-emerald-500',
+  'Oferta': 'from-rose-50 to-pink-100/70 text-rose-400',
+  'Otros': 'from-slate-100 to-slate-200/70 text-slate-400',
 }
 
 export function ProductGrid({
@@ -36,7 +35,6 @@ export function ProductGrid({
   onTogglePackageMode
 }: ProductGridProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
-  const isBrandedTenant = BRANDING.isModaMiel || BRANDING.isJuguetes || BRANDING.isLosChunches
 
   const isPackageMode = showPackageOption && (externalIsPackageMode !== undefined ? externalIsPackageMode : false)
 
@@ -57,52 +55,74 @@ export function ProductGrid({
   return (
     <div className="h-full flex flex-col min-h-0">
 
-      {/* 📦 / 🛍️ Modo de Venta: Paquete (exclusivo para tenants mayoristas con paquetes) */}
+      {/* Modo de Venta: Paquete (exclusivo para tenants mayoristas con paquetes) */}
       {showPackageOption && (
-        <div className="p-3 bg-slate-900 text-white shrink-0 flex items-center justify-between border-b border-slate-800">
+        <div
+          className="px-3.5 py-2.5 shrink-0 flex flex-wrap items-center justify-between gap-2 border-b"
+          style={{
+            backgroundColor: 'var(--bg-canvas)',
+            borderBottomColor: 'var(--border-light)'
+          }}
+        >
           <div className="flex items-center gap-2.5">
-            {isPackageMode ? (
-              <Package size={20} className="text-amber-400 shrink-0" />
-            ) : (
-              <ShoppingBag size={20} className={isBrandedTenant ? 'text-[var(--primary)] shrink-0' : 'text-emerald-400 shrink-0'} />
-            )}
+            <div
+              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
+              style={isPackageMode ? {
+                backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                borderColor: 'rgba(245, 158, 11, 0.3)',
+                color: '#B45309'
+              } : {
+                backgroundColor: 'var(--primary-soft)',
+                borderColor: 'var(--primary-soft-border)',
+                color: 'var(--primary)'
+              }}
+            >
+              {isPackageMode ? <Package size={16} /> : <ShoppingBag size={16} />}
+            </div>
             <div>
-              <p className="text-[11px] font-black text-slate-300 uppercase tracking-widest leading-none">Venta en Mostrador</p>
-              <p className="text-xs font-black uppercase text-white tracking-tight mt-0.5">
-                {isPackageMode ? '📦 Venta por Paquete Completo' : '🛍️ Venta por Pieza Individual'}
+              <p className="text-[11px] font-semibold leading-none" style={{ color: 'var(--text-secondary)' }}>Modo de venta</p>
+              <p className="text-xs font-bold leading-tight mt-0.5" style={{ color: 'var(--text-main)' }}>
+                {isPackageMode ? 'Paquete completo' : 'Pieza individual'}
               </p>
             </div>
           </div>
 
           {onTogglePackageMode ? (
-            <div className="flex items-center bg-slate-800 p-0.5 rounded-xl border border-slate-700">
+            <div
+              className="flex items-center p-0.5 rounded-xl border"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-light)'
+              }}
+            >
               <button
                 type="button"
                 onClick={() => onTogglePackageMode(false)}
-                className={`px-2.5 py-1 rounded-lg font-black text-[11px] uppercase tracking-wider transition-all flex items-center gap-1 ${
-                  !isPackageMode
-                    ? (isBrandedTenant ? 'bg-[var(--primary)] text-white shadow-xs' : 'bg-emerald-500 text-slate-950 shadow-xs')
-                    : 'text-slate-300 hover:text-white'
-                }`}
+                className="px-3 py-1.5 min-h-[34px] rounded-lg font-semibold text-xs transition-all flex items-center gap-1.5"
+                style={!isPackageMode ? {
+                  backgroundColor: 'var(--primary)',
+                  color: '#FFFFFF'
+                } : {
+                  color: 'var(--text-secondary)'
+                }}
               >
-                <ShoppingBag size={12} />
+                <ShoppingBag size={13} />
                 <span>Pieza</span>
               </button>
               <button
                 type="button"
                 onClick={() => onTogglePackageMode(true)}
-                className={`px-2.5 py-1 rounded-lg font-black text-[11px] uppercase tracking-wider transition-all flex items-center gap-1 ${
-                  isPackageMode
-                    ? 'bg-amber-400 text-slate-950 shadow-xs'
-                    : 'text-slate-300 hover:text-white'
+                className={`px-3 py-1.5 min-h-[34px] rounded-lg font-semibold text-xs transition-all flex items-center gap-1.5 ${
+                  isPackageMode ? 'bg-amber-500 text-white shadow-xs' : ''
                 }`}
+                style={!isPackageMode ? { color: 'var(--text-secondary)' } : undefined}
               >
-                <Package size={12} />
+                <Package size={13} />
                 <span>Paquete</span>
               </button>
             </div>
           ) : (
-            <div className="px-3 py-1 bg-amber-400 text-slate-950 font-black text-[11px] uppercase tracking-wider rounded-xl shadow-sm flex items-center gap-1.5">
+            <div className="px-3 py-1 bg-amber-100 text-amber-900 border border-amber-300/70 font-bold text-xs rounded-xl flex items-center gap-1.5">
               <Package size={14} />
               <span>Paquete</span>
             </div>
@@ -111,31 +131,50 @@ export function ProductGrid({
       )}
 
       {/* Category Tabs - Horizontal Scroll */}
-      <div className="shrink-0 p-2.5 border-b border-slate-100 bg-slate-50/50">
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide -mx-1 px-1">
+      <div
+        className="shrink-0 px-2.5 py-2.5 border-b"
+        style={{
+          borderBottomColor: 'var(--border-light)',
+          backgroundColor: 'var(--bg-surface)'
+        }}
+      >
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide -mx-0.5 px-0.5">
           <button
+            type="button"
             onClick={() => setSelectedCategory(null)}
-            className={`px-3 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider whitespace-nowrap transition-all border ${
-              selectedCategory === null
-                ? (isBrandedTenant ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-xs' : 'bg-slate-900 text-white border-slate-900 shadow-xs')
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            className="px-3.5 py-2 min-h-[36px] rounded-full text-xs font-semibold whitespace-nowrap transition-all border"
+            style={selectedCategory === null ? {
+              backgroundColor: 'var(--primary)',
+              borderColor: 'var(--primary)',
+              color: '#FFFFFF'
+            } : {
+              backgroundColor: 'var(--bg-canvas)',
+              borderColor: 'var(--border-light)',
+              color: 'var(--text-secondary)'
+            }}
           >
-            Todo ({products.length})
+            Todo <span className="tabular-nums opacity-75 ml-0.5">({products.length})</span>
           </button>
           {categories.map(cat => {
             const count = products.filter(p => (p.category || 'General') === cat).length
+            const active = selectedCategory === cat
             return (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider whitespace-nowrap transition-all border ${
-                  selectedCategory === cat
-                    ? (isBrandedTenant ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-xs' : 'bg-slate-900 text-white border-slate-900 shadow-xs')
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                }`}
+                className="px-3.5 py-2 min-h-[36px] rounded-full text-xs font-semibold whitespace-nowrap transition-all border"
+                style={active ? {
+                  backgroundColor: 'var(--primary)',
+                  borderColor: 'var(--primary)',
+                  color: '#FFFFFF'
+                } : {
+                  backgroundColor: 'var(--bg-canvas)',
+                  borderColor: 'var(--border-light)',
+                  color: 'var(--text-secondary)'
+                }}
               >
-                {cat} ({count})
+                {cat} <span className="tabular-nums opacity-75 ml-0.5">({count})</span>
               </button>
             )
           })}
@@ -143,14 +182,24 @@ export function ProductGrid({
       </div>
 
       {/* Products Grid */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-3">
+      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 custom-scrollbar">
         {filteredProducts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <Package className="text-gray-300 mb-4" size={48} />
-            <p className="text-gray-500 font-medium">No hay productos disponibles</p>
+          <div className="flex flex-col items-center justify-center py-14 text-center">
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 border"
+              style={{
+                backgroundColor: 'var(--surface-muted)',
+                borderColor: 'var(--border-light)',
+                color: 'var(--text-secondary)'
+              }}
+            >
+              <Package size={22} />
+            </div>
+            <p className="text-sm font-bold" style={{ color: 'var(--text-main)' }}>No hay productos disponibles</p>
+            <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Prueba con otra categoría o búsqueda</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-3 pb-28 lg:pb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 pb-28 lg:pb-6">
             {filteredProducts.map(product => {
               const disabled = isOutOfStock(product) || disableAdd
               const rawPrice = Number(product.price || 0)
@@ -160,6 +209,7 @@ export function ProductGrid({
               const hasConfiguredPack = packPricing.hasConfiguredPackQty
 
               const imgSrc = product.image || product.imageUrl
+              const tint = categoryTints[product.category || 'Otros'] || categoryTints['Otros']
 
               return (
                 <button
@@ -167,95 +217,126 @@ export function ProductGrid({
                   type="button"
                   onClick={() => !disabled && onAdd(product, isPackageMode)}
                   disabled={disabled}
-                  className={`group relative text-left rounded-xl border overflow-hidden transition-all duration-200 active:scale-[0.98] flex flex-col justify-between ${
+                  className={`group relative text-left rounded-2xl border overflow-hidden transition-all duration-150 active:scale-[0.98] flex flex-col justify-between min-h-[180px] ${
                     disabled
-                      ? 'border-gray-100 bg-gray-50 opacity-60 cursor-not-allowed'
-                      : isPackageMode
-                        ? hasConfiguredPack
-                          ? 'border-amber-400 bg-amber-50/30 hover:border-amber-500 shadow-xs'
-                          : 'border-rose-400 bg-rose-50/40 hover:border-rose-500 shadow-xs'
-                        : 'border-slate-200/90 bg-white hover:border-[var(--primary)]/50 hover:shadow-md'
+                      ? 'opacity-55 cursor-not-allowed'
+                      : 'rb-surface-hover cursor-pointer'
                   }`}
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: disabled
+                      ? 'var(--border-light)'
+                      : isPackageMode
+                        ? (hasConfiguredPack ? 'rgba(245, 158, 11, 0.55)' : 'rgba(225, 29, 72, 0.55)')
+                        : 'var(--border-light)',
+                    boxShadow: disabled ? 'none' : 'var(--shadow-card)'
+                  }}
                 >
                   {/* Badge de Paquete si está en modo paquete */}
                   {isPackageMode && (
                     hasConfiguredPack ? (
-                      <div className="bg-amber-400 text-slate-950 font-black text-[11px] uppercase px-2 py-0.5 text-center tracking-wider">
-                        📦 Paquete ({packQty} pzas)
+                      <div className="bg-amber-100 text-amber-900 border-b border-amber-200 font-bold text-[11px] px-2 py-1 text-center">
+                        Paquete · {packQty} pzas
                       </div>
                     ) : (
-                      <div className="bg-rose-500 text-white font-black text-[11px] uppercase px-2 py-0.5 text-center tracking-wider">
-                        ⚠️ Definir pzas/paq
+                      <div className="bg-rose-100 text-rose-800 border-b border-rose-200 font-bold text-[11px] px-2 py-1 text-center">
+                        Definir pzas/paq
                       </div>
                     )
                   )}
 
-                  {/* Product Image / Placeholder */}
+                  {/* Product Image / Clean Placeholder */}
                   {imgSrc ? (
-                    <div className="w-full h-28 sm:h-32 bg-white flex items-center justify-center p-2 border-b border-slate-100 overflow-hidden">
+                    <div
+                      className="w-full h-28 sm:h-32 flex items-center justify-center p-2.5 border-b overflow-hidden"
+                      style={{
+                        backgroundColor: 'var(--bg-canvas)',
+                        borderBottomColor: 'var(--border-light)'
+                      }}
+                    >
                       <img
                         loading="lazy"
                         decoding="async"
                         src={imgSrc}
                         alt={product.name}
                         className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                        onError={(e) => { (e.target as HTMLImageElement).parentElement!.className = `w-full h-24 sm:h-28 bg-gradient-to-br ${categoryColors[product.category || 'Otros'] || 'from-gray-400 to-gray-500'} flex items-center justify-center` }}
+                        onError={(e) => { (e.target as HTMLImageElement).parentElement!.className = `w-full h-24 sm:h-28 bg-gradient-to-br ${tint} flex items-center justify-center border-b` }}
                       />
                     </div>
                   ) : (
-                    <div className={`w-full h-24 sm:h-28 bg-gradient-to-br ${categoryColors[product.category || 'Otros'] || 'from-gray-400 to-gray-500'} flex items-center justify-center`}>
-                      <Package size={22} className="text-white/80" />
+                    <div
+                      className={`w-full h-24 sm:h-28 bg-gradient-to-br ${tint} flex items-center justify-center border-b`}
+                      style={{ borderBottomColor: 'var(--border-light)' }}
+                    >
+                      <Package size={24} className="opacity-70" />
                     </div>
                   )}
 
-                  <div className="p-2.5 flex-1 flex flex-col justify-between">
+                  <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2">
                     <div>
-                      {/* SKU Tag destacado */}
                       {(product.sku || product.barcode) && (
-                        <div className="mb-1 flex items-center justify-between gap-1 min-w-0">
-                          <span className="inline-flex items-center text-[11px] font-mono font-black bg-slate-900 text-amber-300 px-1.5 py-0.5 rounded uppercase tracking-wider shadow-2xs truncate">
+                        <div className="mb-1 flex items-center justify-between gap-1.5 min-w-0">
+                          <span
+                            className="inline-flex items-center text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded-md truncate border"
+                            style={{
+                              backgroundColor: 'var(--surface-muted)',
+                              borderColor: 'var(--border-light)',
+                              color: 'var(--text-secondary)'
+                            }}
+                          >
                             {product.sku || product.barcode}
                           </span>
                           {product.category && (
-                            <span className="text-[11px] font-bold text-slate-600 uppercase truncate min-w-0">
+                            <span
+                              className="text-[11px] font-medium truncate min-w-0"
+                              style={{ color: 'var(--text-secondary)' }}
+                            >
                               {product.category}
                             </span>
                           )}
                         </div>
                       )}
 
-                      <h2 className="font-extrabold text-slate-900 leading-tight line-clamp-2 text-xs sm:text-sm" title={product.name}>
+                      <h2
+                        className="font-bold leading-snug line-clamp-2 text-[13px] sm:text-sm"
+                        style={{ color: 'var(--text-main)' }}
+                        title={product.name}
+                      >
                         {product.name}
                       </h2>
                     </div>
 
-                    <div className="mt-1.5 pt-1.5 border-t border-slate-100 flex items-baseline justify-between gap-1">
-                      {/* Precio: regular o por pieza en paquete */}
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-sm sm:text-base font-black text-slate-900">
+                    <div
+                      className="pt-2 border-t flex items-baseline justify-between gap-1.5"
+                      style={{ borderTopColor: 'var(--border-light)' }}
+                    >
+                      {/* Precio grande tabular-nums para escaneo rápido en mostrador */}
+                      <div className="flex items-baseline gap-1 min-w-0">
+                        <span
+                          className="text-base sm:text-[17px] font-extrabold tabular-nums tracking-tight leading-none"
+                          style={{ color: 'var(--text-main)' }}
+                        >
                           {currency.format(isPackageMode ? unitPackPrice : rawPrice)}
                         </span>
-                        {isPackageMode ? (
-                          <span className="text-[11px] font-bold text-slate-600 uppercase">/ pz paq</span>
-                        ) : (
-                          <span className="text-[11px] font-bold text-slate-600 uppercase">c/u</span>
-                        )}
+                        <span className="text-[11px] font-medium shrink-0" style={{ color: 'var(--text-secondary)' }}>
+                          {isPackageMode ? '/pz' : 'c/u'}
+                        </span>
                       </div>
 
                       {/* Stock Indicator */}
                       {product.hasInventory && (
-                        <div>
+                        <div className="shrink-0">
                           {isOutOfStock(product) ? (
-                            <span className="text-[11px] text-red-600 font-bold flex items-center gap-0.5">
-                              <AlertTriangle size={8} /> Agotado
+                            <span className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200/80 px-1.5 py-0.5 rounded-md font-bold inline-flex items-center gap-0.5">
+                              <AlertTriangle size={10} /> Agotado
                             </span>
                           ) : isLowStock(product) ? (
-                            <span className="text-[11px] text-amber-700 font-bold flex items-center gap-0.5">
-                              <AlertTriangle size={8} /> {product.currentStock}
+                            <span className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-md font-bold tabular-nums inline-flex items-center gap-0.5">
+                              <AlertTriangle size={10} /> {product.currentStock}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-emerald-700 font-bold">
-                              {product.currentStock} pzas
+                            <span className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded-md font-semibold tabular-nums">
+                              {product.currentStock}
                             </span>
                           )}
                         </div>

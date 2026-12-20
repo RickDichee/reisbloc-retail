@@ -33,6 +33,7 @@ import {
   Loader2
 } from 'lucide-react'
 import DashboardLayout from '@/components/layout/DashboardLayout'
+import PageHeader from '@/components/ui/PageHeader'
 import AdminCard from '@/components/common/AdminCard'
 import UsersManagement from '@/components/admin/UsersManagement'
 import AuditLogs from '@/components/admin/AuditLogs'
@@ -139,48 +140,22 @@ export default function Admin() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Header - Styled Dynamically according to Tenant Brand */}
-        <div className={`text-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] overflow-hidden border border-white/10 relative ${
-          isBrandedTenant ? 'bg-[var(--primary)]' : 'bg-slate-900'
-        }`}>
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 blur-[100px] rounded-full -mr-32 -mt-32"></div>
-          <div className="px-6 py-6 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="p-4 bg-white/15 rounded-2xl backdrop-blur-md border border-white/20 shadow-inner">
-                <Shield size={28} className={isBrandedTenant ? 'text-white' : 'text-emerald-400'} />
-              </div>
-              <div>
-                <p className={`text-[10px] uppercase tracking-[0.2em] font-black mb-0.5 ${
-                  isBrandedTenant ? 'text-[var(--on-primary-soft)]' : 'text-emerald-400'
-                }`}>Centro de Mando</p>
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase leading-none">Administración</h1>
-                <p className="text-white/80 mt-2 font-bold tracking-tight uppercase text-xs">
-                  {isBrandedTenant ? BRANDING.tagline : 'Panel de control operativo y gestión'}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                to="/pos"
-                className={`font-black px-5 py-3 rounded-2xl text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg hover:scale-105 ${
-                  isBrandedTenant
-                    ? 'bg-white text-[var(--primary)] shadow-black/10 hover:bg-white/90'
-                    : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20'
-                }`}
-              >
-                <ShoppingCart size={18} />
-                <span>Ir al Punto de Venta (POS)</span>
-              </Link>
-              <div className="bg-white/15 border border-white/20 rounded-2xl px-5 py-3 flex flex-col items-end">
-                <span className="text-[10px] text-white/70 uppercase font-black tracking-widest">Organización</span>
-                <span className="font-bold text-white text-sm">
-                  {organizationSettings?.businessName || organizationSettings?.name || BRANDING.appName}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Header - Modular Light Theme-Aware */}
+        <PageHeader
+          title="Administración"
+          subtitle={isBrandedTenant ? BRANDING.receiptTagline : 'Panel de control operativo y gestión'}
+          badge={organizationSettings?.businessName || organizationSettings?.name || BRANDING.appName}
+          icon={Shield}
+          actions={
+            <Link
+              to="/pos"
+              className="btn-primary gap-2 text-xs sm:text-[13px] py-2 px-4 min-h-[40px]"
+            >
+              <ShoppingCart size={16} />
+              <span>Ir al POS</span>
+            </Link>
+          }
+        />
 
         {/* Back Button for Sub-pages */}
         {activeTab !== 'hub' && (
@@ -202,7 +177,10 @@ export default function Admin() {
                 <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-6 text-white shadow-xl border border-white/10">
                   <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
-                      <div className={`p-4 rounded-2xl ${isPro ? 'bg-gradient-to-br from-amber-400 to-orange-500' : 'bg-gradient-to-br from-indigo-500 to-purple-600'}`}>
+                      <div
+                        className={`p-4 rounded-2xl ${isPro ? 'bg-amber-500 text-white' : 'text-white'}`}
+                        style={!isPro ? { backgroundColor: 'var(--primary)' } : undefined}
+                      >
                       {isPro ? <Crown size={28} className="text-white" /> : <Zap size={28} className="text-white" />}
                     </div>
                     <div>

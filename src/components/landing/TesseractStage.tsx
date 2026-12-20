@@ -275,9 +275,9 @@ export default function TesseractStage() {
   }
 
   return (
-    <div className="flex flex-col h-full min-h-[420px] lg:min-h-[540px] bg-[#F5EBD0] select-none">
+    <div className="flex flex-col h-full min-h-[420px] lg:min-h-[540px] bg-[#EDF1F4] select-none">
       {/* Top Telemetry Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b-2 border-[#1C2B39] bg-[#FFF7E2] font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase tracking-wider text-[#1C2B39]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b-2 border-[#1C2B39] bg-[#F8FAFB] font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase tracking-wider text-[#1C2B39]">
         <span>FIG.01 // TESERACTO INTERACTIVO</span>
         <span className="tabular-nums text-[#0E9AA7]">
           θ_XW:{telemetry.xw}° · θ_ZW:{telemetry.zw}°
@@ -306,7 +306,7 @@ export default function TesseractStage() {
       <div
         role="group"
         aria-label="Cambiar dimensión de proyección"
-        className="grid grid-cols-3 border-t-2 border-[#1C2B39] divide-x-2 divide-[#1C2B39] bg-[#FFF7E2]"
+        className="grid grid-cols-3 border-t-2 border-[#1C2B39] divide-x-2 divide-[#1C2B39] bg-[#F8FAFB]"
       >
         <button
           type="button"
@@ -314,8 +314,8 @@ export default function TesseractStage() {
           aria-pressed={mode === '2d'}
           className={`py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors ${
             mode === '2d'
-              ? 'bg-[#1C2B39] text-[#FFF7E2]'
-              : 'text-[#1C2B39] hover:bg-[#E6DCC3]'
+              ? 'bg-[#1C2B39] text-[#F8FAFB]'
+              : 'text-[#1C2B39] hover:bg-[#DCE4E9]'
           }`}
         >
           2D · FLATLAND
@@ -327,7 +327,7 @@ export default function TesseractStage() {
           className={`py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors ${
             mode === '3d'
               ? 'bg-[#0E9AA7] text-white'
-              : 'text-[#1C2B39] hover:bg-[#E6DCC3]'
+              : 'text-[#1C2B39] hover:bg-[#DCE4E9]'
           }`}
         >
           3D · CUBO
@@ -339,7 +339,7 @@ export default function TesseractStage() {
           className={`py-3 px-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase transition-colors ${
             mode === '4d'
               ? 'bg-[#E67E51] text-white'
-              : 'text-[#1C2B39] hover:bg-[#E6DCC3]'
+              : 'text-[#1C2B39] hover:bg-[#DCE4E9]'
           }`}
         >
           4D · HIPERCUBO

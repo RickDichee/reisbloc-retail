@@ -141,7 +141,7 @@ export default function LandingPage() {
   const clipTotal = ticketBase + clipFee
 
   return (
-    <div className="min-h-screen bg-[#FFF7E2] text-[#1C2B39] font-['Bricolage_Grotesque','Outfit',sans-serif] selection:bg-[#E67E51] selection:text-white">
+    <div className="min-h-screen bg-[#F8FAFB] text-[#1C2B39] font-['Bricolage_Grotesque','Outfit',sans-serif] selection:bg-[#E67E51] selection:text-white">
       <style>{`
         @keyframes reisblocMarquee {
           0% { transform: translateX(0%); }
@@ -165,16 +165,16 @@ export default function LandingPage() {
       {/* =================================================================== */}
       {/* ARCHITECTURAL TOP BAR (v1 exact proportions: max-w-[1440px], h-20)  */}
       {/* =================================================================== */}
-      <header className="sticky top-0 z-40 bg-[#FFF7E2] border-b-2 border-[#1C2B39]">
+      <header className="sticky top-0 z-40 bg-[#F8FAFB] border-b-2 border-[#1C2B39]">
         <div className="max-w-[1440px] mx-auto flex items-stretch justify-between h-16 sm:h-20">
           <Link
             to="/"
-            className="flex items-center gap-3 px-4 sm:px-6 border-r-2 border-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2] transition-colors group"
+            className="flex items-center gap-3 px-4 sm:px-6 border-r-2 border-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#F8FAFB] transition-colors group"
           >
             <img
               src="/icon.svg?v=2"
               alt="Reisbloc"
-              className="w-8 h-8 sm:w-9 sm:h-9 object-cover border border-[#1C2B39] group-hover:border-[#FFF7E2]"
+              className="w-8 h-8 sm:w-9 sm:h-9 object-cover border border-[#1C2B39] group-hover:border-[#F8FAFB]"
             />
             <span className="font-extrabold text-xl sm:text-2xl tracking-[-0.04em] uppercase">
               REISBLOC
@@ -187,19 +187,19 @@ export default function LandingPage() {
           >
             <a
               href="#filosofia"
-              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors"
+              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#EDF1F4] transition-colors"
             >
               Filosofía
             </a>
             <a
               href="#proyectos"
-              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors"
+              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#EDF1F4] transition-colors"
             >
               4 Frentes
             </a>
             <a
               href="#casos-reales"
-              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#F5EBD0] transition-colors"
+              className="flex items-center px-5 lg:px-7 border-l-2 border-[#1C2B39] hover:bg-[#EDF1F4] transition-colors"
             >
               En Operación
             </a>
@@ -213,7 +213,7 @@ export default function LandingPage() {
             </button>
             <Link
               to="/login"
-              className="flex items-center gap-1.5 px-6 lg:px-8 border-l-2 border-[#1C2B39] bg-[#1C2B39] text-[#FFF7E2] hover:bg-[#E67E51] hover:text-white transition-colors"
+              className="flex items-center gap-1.5 px-6 lg:px-8 border-l-2 border-[#1C2B39] bg-[#1C2B39] text-[#F8FAFB] hover:bg-[#E67E51] hover:text-white transition-colors"
             >
               <span>Acceso POS</span>
               <ArrowUpRight size={16} />
@@ -225,39 +225,39 @@ export default function LandingPage() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileMenuOpen}
-            className="md:hidden min-w-[64px] flex items-center justify-center border-l-2 border-[#1C2B39] bg-[#FFF7E2] active:bg-[#1C2B39] active:text-[#FFF7E2] transition-colors"
+            className="md:hidden min-w-[64px] flex items-center justify-center border-l-2 border-[#1C2B39] bg-[#F8FAFB] active:bg-[#1C2B39] active:text-[#F8FAFB] transition-colors"
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39] uppercase font-bold text-sm">
+          <div className="md:hidden border-t-2 border-[#1C2B39] bg-[#F8FAFB] divide-y-2 divide-[#1C2B39] uppercase font-bold text-sm">
             <a
               href="#filosofia"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-5 py-4 hover:bg-[#F5EBD0]"
+              className="block px-5 py-4 hover:bg-[#EDF1F4]"
             >
               Filosofía Flatland × Kintsugi
             </a>
             <a
               href="#proyectos"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-5 py-4 hover:bg-[#F5EBD0]"
+              className="block px-5 py-4 hover:bg-[#EDF1F4]"
             >
               Los 4 Frentes Reisbloc
             </a>
             <a
               href="#casos-reales"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-5 py-4 hover:bg-[#F5EBD0]"
+              className="block px-5 py-4 hover:bg-[#EDF1F4]"
             >
               Proyectos en Operación
             </a>
             <button
               type="button"
               onClick={openVideoModal}
-              className="w-full text-left px-5 py-4 hover:bg-[#F5EBD0] flex items-center gap-2 uppercase font-bold"
+              className="w-full text-left px-5 py-4 hover:bg-[#EDF1F4] flex items-center gap-2 uppercase font-bold"
             >
               <Play size={15} className="fill-current text-[#E67E51]" />
               <span>Ver Demo POS</span>
@@ -273,7 +273,7 @@ export default function LandingPage() {
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-4 px-4 bg-[#1C2B39] text-[#FFF7E2] font-extrabold uppercase text-center"
+                className="py-4 px-4 bg-[#1C2B39] text-[#F8FAFB] font-extrabold uppercase text-center"
               >
                 Acceso POS
               </Link>
@@ -311,7 +311,7 @@ export default function LandingPage() {
 
                 <a
                   href="#proyectos"
-                  className="px-7 py-4 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm sm:text-base shadow-[4px_4px_0px_#1C2B39] hover:bg-[#0E9AA7] hover:text-white hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all inline-flex items-center justify-center gap-2"
+                  className="px-7 py-4 bg-[#F8FAFB] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase tracking-wide text-sm sm:text-base shadow-[4px_4px_0px_#1C2B39] hover:bg-[#0E9AA7] hover:text-white hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#1C2B39] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all inline-flex items-center justify-center gap-2"
                 >
                   <span>Explorar los 4 frentes</span>
                   <ArrowRight size={18} />
@@ -350,7 +350,7 @@ export default function LandingPage() {
         {/* ================================================================= */}
         <div
           aria-hidden="true"
-          className="overflow-hidden bg-[#1C2B39] text-[#FFF7E2] border-b-2 border-[#1C2B39] py-3.5"
+          className="overflow-hidden bg-[#1C2B39] text-[#F8FAFB] border-b-2 border-[#1C2B39] py-3.5"
         >
           <div className="reisbloc-marquee-track font-['JetBrains_Mono',monospace] text-xs sm:text-sm font-bold uppercase tracking-widest">
             {[0, 1].map(loop => (
@@ -377,7 +377,7 @@ export default function LandingPage() {
           className="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39] grid grid-cols-1 lg:grid-cols-12"
         >
           {/* Sticky Left Monumental Poster */}
-          <div className="lg:col-span-5 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] lg:sticky lg:top-20 lg:self-start space-y-6 bg-[#FFF7E2]">
+          <div className="lg:col-span-5 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] lg:sticky lg:top-20 lg:self-start space-y-6 bg-[#F8FAFB]">
             <h2 className="text-[clamp(2.3rem,4.8vw,4.4rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em] text-[#1C2B39]">
               PERSPECTIVAS QUE EXPANDEN EL PLANO.
             </h2>
@@ -391,7 +391,7 @@ export default function LandingPage() {
                 <span>LECTURA DE MANIFIESTO</span>
                 <span className="tabular-nums">{narrativeProgress}%</span>
               </div>
-              <div className="w-full h-3 border-2 border-[#1C2B39] bg-[#F5EBD0]">
+              <div className="w-full h-3 border-2 border-[#1C2B39] bg-[#EDF1F4]">
                 <div
                   className="h-full bg-[#0E9AA7] transition-all duration-150"
                   style={{ width: `${narrativeProgress}%` }}
@@ -402,7 +402,7 @@ export default function LandingPage() {
 
           {/* Right Scrolling Chapters */}
           <div className="lg:col-span-7 divide-y-2 divide-[#1C2B39]">
-            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#EDF1F4] transition-colors">
               <h3 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
                 Flatland y el valor de mirar distinto
               </h3>
@@ -411,7 +411,7 @@ export default function LandingPage() {
               </p>
             </article>
 
-            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#EDF1F4] transition-colors">
               <h3 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
                 Reparar con oro (Espíritu Kintsugi)
               </h3>
@@ -420,7 +420,7 @@ export default function LandingPage() {
               </p>
             </article>
 
-            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#F5EBD0] transition-colors">
+            <article className="p-6 sm:p-10 lg:p-14 space-y-4 hover:bg-[#EDF1F4] transition-colors">
               <h3 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.02em] text-[#1C2B39]">
                 Cuidado de tus datos y honestidad de calle
               </h3>
@@ -435,7 +435,7 @@ export default function LandingPage() {
         {/* ACT III: MONUMENTAL INTERACTIVE INDEX OF THE 4 WORLDS (NO CARDS!) */}
         {/* ================================================================= */}
         <section id="proyectos" className="scroll-mt-20 max-w-[1440px] mx-auto border-b-2 border-[#1C2B39]">
-          <div className="p-6 sm:p-10 lg:px-14 lg:py-12 border-b-2 border-[#1C2B39] bg-[#1C2B39] text-[#FFF7E2] flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="p-6 sm:p-10 lg:px-14 lg:py-12 border-b-2 border-[#1C2B39] bg-[#1C2B39] text-[#F8FAFB] flex flex-col md:flex-row md:items-end justify-between gap-4">
             <h2 className="text-[clamp(2.2rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.035em]">
               CUATRO FRENTES. UN MISMO OFICIO.
             </h2>
@@ -453,7 +453,7 @@ export default function LandingPage() {
               className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
                 expandedWorld === 'retail'
                   ? 'bg-[#0E9AA7] text-white'
-                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+                  : 'bg-[#F8FAFB] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#F8FAFB]'
               }`}
             >
               <div className="space-y-1">
@@ -470,7 +470,7 @@ export default function LandingPage() {
             </button>
 
             {expandedWorld === 'retail' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFFFF]">
                 <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
                   <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
                     Punto de venta que sigue cobrando aunque falle el internet, inventario multi-sucursal en vivo, catálogos mayoristas por paquete y monitor de cocina KDS. Todo con aislamiento estricto y ciberseguridad para proteger tus costos, ventas y datos privados.
@@ -479,7 +479,7 @@ export default function LandingPage() {
                     <button
                       type="button"
                       onClick={openVideoModal}
-                      className="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
+                      className="px-5 py-3 bg-[#1C2B39] text-[#F8FAFB] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
                     >
                       <Play size={14} className="fill-current text-[#E67E51]" />
                       <span>Ver demo con Clip Total 3</span>
@@ -487,7 +487,7 @@ export default function LandingPage() {
                     <button
                       type="button"
                       onClick={() => openQuoteModal('Comercio / POS a la Medida')}
-                      className="px-5 py-3 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:bg-[#E67E51] hover:text-white transition-all inline-flex items-center gap-2"
+                      className="px-5 py-3 bg-[#F8FAFB] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:bg-[#E67E51] hover:text-white transition-all inline-flex items-center gap-2"
                     >
                       <span>Cotizar mi comercio</span>
                       <ArrowUpRight size={15} />
@@ -495,7 +495,7 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#EDF1F4] space-y-4">
                   <div className="flex items-center justify-between font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
                     <span>SIMULADOR EN VIVO: COBRO CLIP SIN DIGITAR</span>
                     <span className="bg-[#1C2B39] text-[#5EEAD4] px-2 py-0.5">DATOS CIFRADOS</span>
@@ -523,7 +523,7 @@ export default function LandingPage() {
                     />
                   </div>
 
-                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] p-4 font-['JetBrains_Mono',monospace] text-sm space-y-2">
+                  <div className="border-2 border-[#1C2B39] bg-[#F8FAFB] p-4 font-['JetBrains_Mono',monospace] text-sm space-y-2">
                     <div className="flex justify-between">
                       <span>SUBTOTAL MOSTRADOR:</span>
                       <span className="tabular-nums">${ticketBase.toFixed(2)}</span>
@@ -550,8 +550,8 @@ export default function LandingPage() {
               aria-expanded={expandedWorld === 'agents'}
               className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
                 expandedWorld === 'agents'
-                  ? 'bg-[#1C2B39] text-[#FFF7E2]'
-                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+                  ? 'bg-[#1C2B39] text-[#F8FAFB]'
+                  : 'bg-[#F8FAFB] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#F8FAFB]'
               }`}
             >
               <div className="space-y-1">
@@ -568,7 +568,7 @@ export default function LandingPage() {
             </button>
 
             {expandedWorld === 'agents' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFFFF]">
                 <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
                   <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
                     Agentes que contestan, hacen <em>discovery</em>, segmentan prospectos y dan seguimiento con <em>soft skills</em> y técnicas de venta basadas en el <strong>Straight Line System</strong>. Conectados con <strong>n8n</strong> y <strong>Supabase Edge Functions</strong> sobre WhatsApp (API oficial de Meta) o cualquier mensajería para recordar el historial completo: tu cliente jamás vuelve a contar su historia desde cero.
@@ -583,15 +583,15 @@ export default function LandingPage() {
                   </button>
                 </div>
 
-                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#EDF1F4] space-y-4">
                   <div className="grid grid-cols-2 border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
                     <button
                       type="button"
                       onClick={() => setAgentMode('generic')}
                       className={`py-2.5 px-3 ${
                         agentMode === 'generic'
-                          ? 'bg-[#1C2B39] text-[#FFF7E2]'
-                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                          ? 'bg-[#1C2B39] text-[#F8FAFB]'
+                          : 'bg-[#F8FAFB] text-[#1C2B39]'
                       }`}
                     >
                       BOT SIN MEMORIA
@@ -602,14 +602,14 @@ export default function LandingPage() {
                       className={`py-2.5 px-3 border-l-2 border-[#1C2B39] ${
                         agentMode === 'reisbloc'
                           ? 'bg-[#0E9AA7] text-white'
-                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                          : 'bg-[#F8FAFB] text-[#1C2B39]'
                       }`}
                     >
                       AGENTE REISBLOC
                     </button>
                   </div>
 
-                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39]">
+                  <div className="border-2 border-[#1C2B39] bg-[#F8FAFB] divide-y-2 divide-[#1C2B39]">
                     <div className="p-4 space-y-1">
                       <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#4A5B6B]">
                         CLIENTE REGRESA 4 DÍAS DESPUÉS POR WHATSAPP:
@@ -654,7 +654,7 @@ export default function LandingPage() {
               className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
                 expandedWorld === 'education'
                   ? 'bg-[#0E9AA7] text-white'
-                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+                  : 'bg-[#F8FAFB] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#F8FAFB]'
               }`}
             >
               <div className="space-y-1">
@@ -671,7 +671,7 @@ export default function LandingPage() {
             </button>
 
             {expandedWorld === 'education' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFFFF]">
                 <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
                   <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
                     Digitalizamos libros de inglés de preparatoria con fidelidad total al impreso e integrados con <strong>Moodle</strong>, sumando un agente de estudio asistido que acompaña al alumno <strong>donde sea</strong>: en el colegio, en el transporte o practicando en casa.
@@ -681,7 +681,7 @@ export default function LandingPage() {
                       href="https://asertivaeducation.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
+                      className="px-5 py-3 bg-[#1C2B39] text-[#F8FAFB] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#0E9AA7] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
                     >
                       <span>Ver Editorial Asertiva</span>
                       <ArrowUpRight size={15} />
@@ -689,7 +689,7 @@ export default function LandingPage() {
                     <button
                       type="button"
                       onClick={() => openQuoteModal('Educación / Digitalización / Moodle')}
-                      className="px-5 py-3 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:bg-[#E67E51] hover:text-white transition-all inline-flex items-center gap-2"
+                      className="px-5 py-3 bg-[#F8FAFB] text-[#1C2B39] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#1C2B39] hover:bg-[#E67E51] hover:text-white transition-all inline-flex items-center gap-2"
                     >
                       <span>Platicar proyecto educativo</span>
                       <ArrowUpRight size={15} />
@@ -697,19 +697,19 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#EDF1F4] space-y-4">
                   <div className="flex items-center justify-between gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
                     <span>{ENGLISH_PROMPTS[promptIdx].context}</span>
                     <button
                       type="button"
                       onClick={() => setPromptIdx((promptIdx + 1) % ENGLISH_PROMPTS.length)}
-                      className="px-2.5 py-1 bg-[#1C2B39] text-[#FFF7E2] hover:bg-[#E67E51] transition-colors"
+                      className="px-2.5 py-1 bg-[#1C2B39] text-[#F8FAFB] hover:bg-[#E67E51] transition-colors"
                     >
                       CAMBIAR ESCENA ↻
                     </button>
                   </div>
 
-                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] divide-y-2 divide-[#1C2B39]">
+                  <div className="border-2 border-[#1C2B39] bg-[#F8FAFB] divide-y-2 divide-[#1C2B39]">
                     <div className="p-4 space-y-1">
                       <span className="block font-['JetBrains_Mono',monospace] text-[11px] font-bold uppercase text-[#4A5B6B]">
                         ESTUDIANTE:
@@ -741,7 +741,7 @@ export default function LandingPage() {
               className={`w-full text-left px-6 sm:px-10 lg:px-14 py-7 sm:py-9 flex flex-wrap items-center justify-between gap-4 transition-colors ${
                 expandedWorld === 'kintsugi'
                   ? 'bg-[#E67E51] text-white'
-                  : 'bg-[#FFF7E2] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#FFF7E2]'
+                  : 'bg-[#F8FAFB] text-[#1C2B39] hover:bg-[#1C2B39] hover:text-[#F8FAFB]'
               }`}
             >
               <div className="space-y-1">
@@ -758,7 +758,7 @@ export default function LandingPage() {
             </button>
 
             {expandedWorld === 'kintsugi' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFDF7]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 border-t-2 border-[#1C2B39] bg-[#FFFFFF]">
                 <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 border-b-2 lg:border-b-0 lg:border-r-2 border-[#1C2B39] space-y-6">
                   <p className="text-lg text-[#1C2B39] font-medium leading-relaxed">
                     Estamos desarrollando nuestro centro de reciclaje y aprovechamiento electrónico. En lugar de alimentar la cultura de tirar y reemplazar, diagnosticamos, rescatamos componentes y devolvemos equipos listos para seguir trabajando.
@@ -766,22 +766,22 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={() => openQuoteModal('Taller / Reciclaje Electrónico / Hardware')}
-                    className="px-5 py-3 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#E67E51] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
+                    className="px-5 py-3 bg-[#1C2B39] text-[#F8FAFB] border-2 border-[#1C2B39] font-bold uppercase text-xs tracking-wider shadow-[3px_3px_0px_#E67E51] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all inline-flex items-center gap-2"
                   >
                     <span>Sumar o colaborar en el proyecto</span>
                     <ArrowUpRight size={15} />
                   </button>
                 </div>
 
-                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#F5EBD0] space-y-4">
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 bg-[#EDF1F4] space-y-4">
                   <div className="grid grid-cols-2 border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
                     <button
                       type="button"
                       onClick={() => setKintsugiMode('throwaway')}
                       className={`py-2.5 px-3 ${
                         kintsugiMode === 'throwaway'
-                          ? 'bg-[#1C2B39] text-[#FFF7E2]'
-                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                          ? 'bg-[#1C2B39] text-[#F8FAFB]'
+                          : 'bg-[#F8FAFB] text-[#1C2B39]'
                       }`}
                     >
                       MODELO DESECHABLE
@@ -792,14 +792,14 @@ export default function LandingPage() {
                       className={`py-2.5 px-3 border-l-2 border-[#1C2B39] ${
                         kintsugiMode === 'repair'
                           ? 'bg-[#E67E51] text-white'
-                          : 'bg-[#FFF7E2] text-[#1C2B39]'
+                          : 'bg-[#F8FAFB] text-[#1C2B39]'
                       }`}
                     >
                       OFICIO KINTSUGI
                     </button>
                   </div>
 
-                  <div className="border-2 border-[#1C2B39] bg-[#FFF7E2] p-5 space-y-2">
+                  <div className="border-2 border-[#1C2B39] bg-[#F8FAFB] p-5 space-y-2">
                     {kintsugiMode === 'repair' ? (
                       <>
                         <p className="font-extrabold uppercase text-base text-[#1C2B39]">
@@ -843,7 +843,7 @@ export default function LandingPage() {
             {/* Row 1: Moda Miel MX */}
             <Link
               to="/modamiel"
-              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#D4386C] hover:text-white transition-colors group"
+              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#F8FAFB] hover:bg-[#D4386C] hover:text-white transition-colors group"
             >
               <div className="md:col-span-4">
                 <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">
@@ -868,7 +868,7 @@ export default function LandingPage() {
               href="https://asertivaeducation.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#0E9AA7] hover:text-white transition-colors group"
+              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#F8FAFB] hover:bg-[#0E9AA7] hover:text-white transition-colors group"
             >
               <div className="md:col-span-4">
                 <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">
@@ -891,7 +891,7 @@ export default function LandingPage() {
             {/* Row 3: Combos + Café */}
             <Link
               to="/comboscafe"
-              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#FFF7E2] hover:bg-[#4A2511] hover:text-[#FFF7E2] transition-colors group"
+              className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#F8FAFB] hover:bg-[#4A2511] hover:text-[#F8FAFB] transition-colors group"
             >
               <div className="md:col-span-4">
                 <span className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight block">
@@ -905,14 +905,14 @@ export default function LandingPage() {
                 Menú digital con auto-pedido, agente inteligente de órdenes y pantalla de cocina en tiempo real.
               </p>
               <div className="md:col-span-3 flex md:justify-end items-center gap-2 font-['JetBrains_Mono',monospace] text-xs font-bold uppercase">
-                <span className="px-3 py-1.5 border-2 border-current group-hover:bg-[#FFF7E2] group-hover:text-[#4A2511] transition-colors">
+                <span className="px-3 py-1.5 border-2 border-current group-hover:bg-[#F8FAFB] group-hover:text-[#4A2511] transition-colors">
                   VER MENÚ /COMBOSCAFE ↗
                 </span>
               </div>
             </Link>
 
             {/* Row 4: Los Chunches de Cons + San Judas */}
-            <div className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#F5EBD0]">
+            <div className="grid grid-cols-1 md:grid-cols-12 items-center px-6 sm:px-10 lg:px-14 py-6 sm:py-8 gap-4 bg-[#EDF1F4]">
               <div className="md:col-span-4">
                 <span className="text-xl sm:text-2xl font-extrabold uppercase tracking-tight block">
                   Los Chunches de Cons · San Judas Tadeo
@@ -928,7 +928,7 @@ export default function LandingPage() {
                 <button
                   type="button"
                   onClick={() => openQuoteModal()}
-                  className="px-4 py-2 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase hover:bg-[#0E9AA7] transition-colors"
+                  className="px-4 py-2 bg-[#1C2B39] text-[#F8FAFB] border-2 border-[#1C2B39] font-['JetBrains_Mono',monospace] text-xs font-bold uppercase hover:bg-[#0E9AA7] transition-colors"
                 >
                   SUMAR TU PROYECTO ↗
                 </button>
@@ -955,7 +955,7 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => openQuoteModal()}
-                className="w-full px-7 py-5 bg-[#FFF7E2] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase text-base shadow-[6px_6px_0px_#1C2B39] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0px_#1C2B39] active:translate-x-[6px] active:translate-y-[6px] active:shadow-none transition-all flex items-center justify-between"
+                className="w-full px-7 py-5 bg-[#F8FAFB] text-[#1C2B39] border-2 border-[#1C2B39] font-extrabold uppercase text-base shadow-[6px_6px_0px_#1C2B39] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-[3px_3px_0px_#1C2B39] active:translate-x-[6px] active:translate-y-[6px] active:shadow-none transition-all flex items-center justify-between"
               >
                 <span>Escribir propuesta</span>
                 <ArrowUpRight size={22} />
@@ -965,7 +965,7 @@ export default function LandingPage() {
                 href={waLink('Hola equipo Reisbloc, quiero platicar sobre un proyecto')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full px-7 py-5 bg-[#1C2B39] text-[#FFF7E2] border-2 border-[#1C2B39] font-extrabold uppercase text-base hover:bg-[#0E9AA7] hover:text-white transition-colors flex items-center justify-between"
+                className="w-full px-7 py-5 bg-[#1C2B39] text-[#F8FAFB] border-2 border-[#1C2B39] font-extrabold uppercase text-base hover:bg-[#0E9AA7] hover:text-white transition-colors flex items-center justify-between"
               >
                 <span>WhatsApp directo</span>
                 <ArrowUpRight size={22} />
@@ -978,14 +978,14 @@ export default function LandingPage() {
       {/* =================================================================== */}
       {/* FOOTER                                                              */}
       {/* =================================================================== */}
-      <footer className="bg-[#1C2B39] text-[#FFF7E2]">
+      <footer className="bg-[#1C2B39] text-[#F8FAFB]">
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img src="/icon.svg?v=2" alt="" aria-hidden="true" className="w-7 h-7 border border-white/30" />
             <span className="font-extrabold text-lg uppercase tracking-tight">REISBLOC</span>
           </div>
 
-          <p className="font-['JetBrains_Mono',monospace] text-xs text-[#FFF7E2]/80 text-center">
+          <p className="font-['JetBrains_Mono',monospace] text-xs text-[#F8FAFB]/80 text-center">
             &copy; 2026 REISBLOC // COMERCIO · AGENTES IA · EDUCACIÓN · OFICIO KINTSUGI
           </p>
 
@@ -1016,13 +1016,13 @@ export default function LandingPage() {
         >
           <div
             onClick={e => e.stopPropagation()}
-            className="bg-[#FFF7E2] border-2 border-[#1C2B39] shadow-[8px_8px_0px_#1C2B39] max-w-lg w-full p-6 sm:p-8 space-y-5 text-[#1C2B39] relative max-h-[92vh] overflow-y-auto my-auto"
+            className="bg-[#F8FAFB] border-2 border-[#1C2B39] shadow-[8px_8px_0px_#1C2B39] max-w-lg w-full p-6 sm:p-8 space-y-5 text-[#1C2B39] relative max-h-[92vh] overflow-y-auto my-auto"
           >
             <button
               type="button"
               onClick={closeModals}
               aria-label="Cerrar ventana"
-              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border-2 border-[#1C2B39] bg-[#FFF7E2] hover:bg-[#1C2B39] hover:text-[#FFF7E2] transition-colors"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border-2 border-[#1C2B39] bg-[#F8FAFB] hover:bg-[#1C2B39] hover:text-[#F8FAFB] transition-colors"
             >
               <X size={20} />
             </button>
@@ -1056,7 +1056,7 @@ export default function LandingPage() {
                       placeholder="Ej: Boutique Central, Colegio o Canal de Ventas"
                       value={formData.businessName}
                       onChange={e => setFormData({ ...formData, businessName: e.target.value })}
-                      className="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none focus:bg-[#FFFDF7]"
+                      className="w-full bg-white border-2 border-[#1C2B39] px-3.5 py-2.5 text-sm text-[#1C2B39] focus:outline-none focus:bg-[#FFFFFF]"
                     />
                   </div>
 
@@ -1175,7 +1175,7 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={closeModals}
-                    className="px-5 py-3 bg-[#F5EBD0] border-2 border-[#1C2B39] text-[#1C2B39] text-xs font-extrabold uppercase"
+                    className="px-5 py-3 bg-[#EDF1F4] border-2 border-[#1C2B39] text-[#1C2B39] text-xs font-extrabold uppercase"
                   >
                     Cerrar
                   </button>
@@ -1199,13 +1199,13 @@ export default function LandingPage() {
         >
           <div
             onClick={e => e.stopPropagation()}
-            className="bg-[#FFF7E2] border-2 border-[#1C2B39] shadow-[8px_8px_0px_#E67E51] max-w-3xl w-full p-5 sm:p-7 text-[#1C2B39] relative"
+            className="bg-[#F8FAFB] border-2 border-[#1C2B39] shadow-[8px_8px_0px_#E67E51] max-w-3xl w-full p-5 sm:p-7 text-[#1C2B39] relative"
           >
             <button
               type="button"
               onClick={closeModals}
               aria-label="Cerrar video"
-              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border-2 border-[#1C2B39] bg-[#FFF7E2] hover:bg-[#1C2B39] hover:text-[#FFF7E2] z-10"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border-2 border-[#1C2B39] bg-[#F8FAFB] hover:bg-[#1C2B39] hover:text-[#F8FAFB] z-10"
             >
               <X size={22} />
             </button>
@@ -1231,14 +1231,14 @@ export default function LandingPage() {
                   Tu navegador no soporta reproducción de video HTML5.
                 </video>
               ) : (
-                <div className="p-6 text-center text-[#FFF7E2] space-y-3">
+                <div className="p-6 text-center text-[#F8FAFB] space-y-3">
                   <p className="text-sm font-bold uppercase">
                     El archivo de video no está disponible en este entorno.
                   </p>
                   <button
                     type="button"
                     onClick={() => openQuoteModal('Comercio / POS a la Medida')}
-                    className="px-5 py-3 bg-[#E67E51] text-white border-2 border-[#FFF7E2] text-xs font-extrabold uppercase"
+                    className="px-5 py-3 bg-[#E67E51] text-white border-2 border-[#F8FAFB] text-xs font-extrabold uppercase"
                   >
                     Solicitar demo en vivo por WhatsApp
                   </button>

@@ -3,18 +3,35 @@
 @tailwind utilities;
 
 :root {
-  --primary: #1F293B;
-  --primary-hover: #334155;
+  --primary: #0D9488;
+  --primary-hover: #0F766E;
+  --primary-soft: rgba(13, 148, 136, 0.09);
+  --primary-soft-border: rgba(13, 148, 136, 0.22);
   --secondary: #10B981;
   --accent: #F59E0B;
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --text-main: #0f172a;
-  --text-secondary: #64748b;
-  --border-light: #e2e8f0;
+  --bg-canvas: #F6F8FA;
+  --bg-surface: #FFFFFF;
+  --surface-muted: #F1F5F9;
+  --text-main: #0F172A;
+  --text-secondary: #64748B;
+  --border-light: #E2E8F0;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-script: 'Dancing Script', 'Great Vibes', cursive;
   --font-sans: 'Bricolage Grotesque', 'Outfit', sans-serif;
+}
+
+/* Crisp accessible focus ring harmonized with active tenant brand */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* Refined selection harmonized with tenant primary */
+::selection {
+  background-color: var(--primary-soft);
+  color: var(--primary);
 }
 
 body {
@@ -37,10 +54,13 @@ body {
 .theme-modamiel {
   --primary: #D4386C;
   --primary-hover: #B52656;
+  --primary-soft: rgba(212, 56, 108, 0.09);
+  --primary-soft-border: rgba(212, 56, 108, 0.22);
   --secondary: #1A1A1A;
   --accent: #E8638B;
   --bg-canvas: #FFF8F9;
   --bg-surface: #FFFFFF;
+  --surface-muted: #FDF0F5;
   --text-main: #1A1A1A;
   --text-secondary: #6B7280;
   --border-light: #FCEBF2;
@@ -130,10 +150,13 @@ body.theme-modamiel,
 .theme-juguetes {
   --primary: #C8323E;
   --primary-hover: #A92430;
+  --primary-soft: rgba(200, 50, 62, 0.09);
+  --primary-soft-border: rgba(200, 50, 62, 0.22);
   --secondary: #1E7E48;
   --accent: #1E88C8;
   --bg-canvas: #FAF7F5;
   --bg-surface: #FFFFFF;
+  --surface-muted: #F4EEEC;
   --text-main: #1A1A1A;
   --text-secondary: #4A4A4A;
   --border-light: #EFE4E2;
@@ -244,17 +267,82 @@ body {
   background: #9ca3af;
 }
 
+/* 🎨 Los Chunches de Cons — Paleta mate editorial */
+.theme-chunches {
+  --primary: #B4506C;
+  --primary-hover: #A64862;
+  --primary-soft: rgba(180, 80, 108, 0.10);
+  --primary-soft-border: rgba(180, 80, 108, 0.24);
+  --secondary: #2F7D5B;
+  --accent: #D49B2A;
+  --bg-canvas: #FAF6F3;
+  --bg-surface: #FFFFFF;
+  --surface-muted: #F3ECE8;
+  --text-main: #2B2126;
+  --text-secondary: #6B5A60;
+  --border-light: #E8DCE0;
+  --on-primary-soft: #FCECF0;
+}
+
+/* ☕ Combos + Café — Paleta espresso cálida */
+.theme-comboscafe {
+  --primary: #4A2511;
+  --primary-hover: #361A0B;
+  --primary-soft: rgba(74, 37, 17, 0.08);
+  --primary-soft-border: rgba(74, 37, 17, 0.20);
+  --secondary: #C87D1E;
+  --accent: #C8323E;
+  --bg-canvas: #FAF5EE;
+  --bg-surface: #FFFFFF;
+  --surface-muted: #F2EAE0;
+  --text-main: #1E140E;
+  --text-secondary: #6B4F3B;
+  --border-light: #EADBC8;
+  --on-primary-soft: #FDE7C2;
+}
+
+/* Reusable Modular Light UI Surfaces */
+.rb-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+}
+
+.rb-surface-hover {
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.rb-surface-hover:hover {
+  border-color: var(--primary-soft-border);
+  box-shadow: var(--shadow-elevated);
+}
+
 /* Reusable Utility Classes */
 .widget-card {
-  @apply bg-white rounded-xl shadow-sm border border-gray-200 p-6;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+  @apply rounded-2xl p-5 sm:p-6;
 }
 
 .btn-primary {
-  @apply bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-6 rounded-xl transition-all duration-200 shadow-sm active:scale-95 flex items-center justify-center min-h-[44px];
+  background-color: var(--primary);
+  @apply text-white font-semibold py-2.5 px-5 rounded-xl transition-all duration-150 shadow-sm active:scale-[0.98] flex items-center justify-center min-h-[44px];
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
 }
 
 .btn-secondary {
-  @apply bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-medium py-3 px-6 rounded-xl transition-all duration-200 shadow-sm active:scale-95 flex items-center justify-center min-h-[44px];
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  color: var(--text-main);
+  @apply font-semibold py-2.5 px-5 rounded-xl transition-all duration-150 active:scale-[0.98] flex items-center justify-center min-h-[44px];
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface-muted);
 }
 
 /* Legacy Card Classes for backward compatibility during migration */

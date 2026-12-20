@@ -165,28 +165,32 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
 
             {/* Sidebar (Desktop static / Mobile slide-over drawer) */}
             <aside
-                className={`fixed md:static z-[70] inset-y-0 left-0 bg-[var(--bg-surface)] border-r border-slate-200/90 transition-all duration-300 ease-in-out flex flex-col pt-[env(safe-area-inset-top,0px)] md:pt-0 shrink-0 ${
-                    isSidebarOpen ? 'translate-x-0 w-[290px] shadow-2xl' : '-translate-x-full md:translate-x-0'
-                } ${isMini ? 'md:w-20' : 'md:w-64'}`}
+                className={`fixed md:static z-[70] inset-y-0 left-0 bg-[var(--bg-surface)] border-r border-[var(--border-light)] transition-all duration-300 ease-in-out flex flex-col pt-[env(safe-area-inset-top,0px)] md:pt-0 shrink-0 ${
+                    isSidebarOpen ? 'translate-x-0 w-[280px] shadow-2xl' : '-translate-x-full md:translate-x-0'
+                } ${isMini ? 'md:w-[76px]' : 'md:w-64'}`}
             >
                 {/* Logo Area / Mobile Header */}
-                <div className={`px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-3 ${isCollapsed ? 'justify-center px-2 overflow-hidden' : ''}`}>
-                    <div className="flex items-center gap-3 min-w-0">
-                        <div className={`p-0.5 rounded-xl text-white shadow-sm shrink-0 flex items-center justify-center w-10 h-10 overflow-hidden border ${
-                            isBrandedTenant ? 'bg-[var(--primary)] border-[var(--primary)]/20' : 'bg-slate-900 border-amber-500/30'
-                        }`}>
+                <div className={`px-4 py-3.5 border-b border-[var(--border-light)] flex items-center justify-between gap-3 ${isCollapsed ? 'justify-center px-2 overflow-hidden' : ''}`}>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                            className="p-0.5 rounded-xl shrink-0 flex items-center justify-center w-9 h-9 overflow-hidden border shadow-xs"
+                            style={{
+                                backgroundColor: 'var(--primary-soft)',
+                                borderColor: 'var(--primary-soft-border)'
+                            }}
+                        >
                             {organizationSettings?.logoUrl ? (
-                                <img src={organizationSettings.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-lg" />
+                                <img src={organizationSettings.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-[10px]" />
                             ) : (
-                                <img src={BRANDING.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-lg" />
+                                <img src={BRANDING.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-[10px]" />
                             )}
                         </div>
                         {!isCollapsed && (
                             <div className="animate-fadeIn min-w-0">
-                                <h1 className="text-sm font-black text-slate-900 tracking-tight truncate leading-tight">
+                                <h1 className="text-sm font-extrabold tracking-tight truncate leading-tight" style={{ color: 'var(--text-main)' }}>
                                     {organizationSettings?.businessName || BRANDING.appName}
                                 </h1>
-                                <p className="text-xs text-slate-600 font-semibold truncate mt-0.5">{BRANDING.receiptTagline}</p>
+                                <p className="text-[11px] font-medium truncate mt-0.5" style={{ color: 'var(--text-secondary)' }}>{BRANDING.receiptTagline}</p>
                             </div>
                         )}
                     </div>
@@ -195,24 +199,28 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                     <button
                         type="button"
                         onClick={() => setIsSidebarOpen(false)}
-                        className="md:hidden p-1.5 text-slate-600 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+                        className="md:hidden p-1.5 rounded-lg transition-colors hover:bg-[var(--surface-muted)]"
+                        style={{ color: 'var(--text-secondary)' }}
                         aria-label="Cerrar barra lateral"
                     >
                         <X size={18} />
                     </button>
                 </div>
 
-                {/* Symmetric Navigation List */}
-                <div className="px-3 py-3 overflow-y-auto flex-1 custom-scrollbar">
-                    <nav className="space-y-1">
+                {/* Clean Modular Navigation List */}
+                <div className="px-2.5 py-3 overflow-y-auto flex-1 custom-scrollbar">
+                    <nav className="space-y-0.5" aria-label="Navegación principal">
                         {finalMenuItems.map((item, idx) => {
                             if (item.isHeader) {
                                 return (
                                     <div key={idx} className={`px-2.5 pt-4 first:pt-1 pb-1.5 ${isCollapsed ? 'flex justify-center px-0' : ''}`}>
                                         {isCollapsed ? (
-                                            <div className="h-px bg-slate-200 w-8" />
+                                            <div className="h-px w-7" style={{ backgroundColor: 'var(--border-light)' }} />
                                         ) : (
-                                            <p className="text-[11px] font-black font-mono text-slate-600 uppercase tracking-widest">
+                                            <p
+                                                className="text-[11px] font-semibold uppercase tracking-wider"
+                                                style={{ color: 'var(--text-secondary)' }}
+                                            >
                                                 {item.label}
                                             </p>
                                         )}
@@ -221,7 +229,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                             }
 
                             const isActive = item.path ? (location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path))) : false;
-                            
+
                             return (
                                 <button
                                     key={item.path || idx}
@@ -233,60 +241,53 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                         }
                                     }}
                                     title={isMini ? `${item.label} - ${(item as any).desc || ''}` : ''}
-                                    className={`w-full flex items-center rounded-xl transition-all duration-150 group border relative ${
-                                        isActive
-                                            ? isBrandedTenant
-                                                ? 'bg-[var(--bg-canvas)] text-[var(--primary)] border-[var(--border-light)] shadow-xs'
-                                                : 'bg-teal-50 text-teal-700 border-teal-200 shadow-xs font-black'
-                                            : isBrandedTenant
-                                                ? 'bg-white text-slate-800 hover:bg-[var(--bg-canvas)] hover:text-[var(--primary)] border-transparent hover:border-[var(--border-light)]'
-                                                : 'bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 border-transparent'
-                                    } ${isMini ? 'justify-center p-2.5' : 'px-3 py-2.5 gap-3'}`}
+                                    aria-current={isActive ? 'page' : undefined}
+                                    className={`w-full flex items-center rounded-xl transition-all duration-150 group relative ${
+                                        isMini ? 'justify-center p-2' : 'px-2.5 py-2 gap-2.5'
+                                    } ${isActive ? 'font-semibold' : 'hover:bg-[var(--surface-muted)]'}`}
+                                    style={isActive ? {
+                                        backgroundColor: 'var(--primary-soft)',
+                                        color: 'var(--primary)'
+                                    } : {
+                                        color: 'var(--text-main)'
+                                    }}
                                 >
-                                    {/* Left Accent Indicator when Active */}
                                     {isActive && !isMini && (
                                         <span
-                                            className={`absolute left-0 top-2 bottom-2 w-1 rounded-r-full ${
-                                                isBrandedTenant ? 'bg-[var(--primary)]' : 'bg-teal-500'
-                                            }`}
+                                            className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full"
+                                            style={{ backgroundColor: 'var(--primary)' }}
                                         />
                                     )}
 
                                     {item.icon && (
-                                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all ${
-                                            isActive
-                                                ? isBrandedTenant
-                                                    ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
-                                                    : 'bg-teal-600 text-white border-teal-600 shadow-sm font-black'
-                                                : isBrandedTenant
-                                                    ? 'bg-slate-50 text-slate-600 border-slate-200/80 group-hover:bg-white group-hover:text-[var(--primary)] group-hover:border-[var(--border-light)]'
-                                                    : (item as any).color || 'bg-slate-100 text-slate-600 border-slate-200'
-                                        }`}>
-                                            <item.icon size={17} />
+                                        <div
+                                            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+                                            style={isActive ? {
+                                                backgroundColor: 'var(--primary)',
+                                                color: '#FFFFFF'
+                                            } : {
+                                                backgroundColor: 'transparent',
+                                                color: 'var(--text-secondary)'
+                                            }}
+                                        >
+                                            <item.icon size={17} strokeWidth={isActive ? 2.25 : 1.9} />
                                         </div>
                                     )}
                                     {!isCollapsed && (
                                         <div className="flex-1 text-left min-w-0">
-                                            <div className="flex items-center justify-between gap-1.5">
-                                                <span className={`text-[13.5px] font-extrabold truncate leading-snug transition-colors ${
-                                                    isActive 
-                                                        ? (isBrandedTenant ? 'text-[var(--primary)]' : 'text-teal-700')
-                                                        : 'text-slate-800 group-hover:text-[var(--primary)]'
-                                                }`}>
-                                                    {item.label}
-                                                </span>
-                                                {isActive && (
-                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${
-                                                        isBrandedTenant ? 'bg-[var(--primary)]' : 'bg-teal-500'
-                                                    }`} />
-                                                )}
-                                            </div>
+                                            <span
+                                                className={`block text-[13.5px] truncate leading-snug transition-colors ${
+                                                    isActive ? 'font-bold' : 'font-semibold'
+                                                }`}
+                                                style={{ color: isActive ? 'var(--primary)' : 'var(--text-main)' }}
+                                            >
+                                                {item.label}
+                                            </span>
                                             {(item as any).desc && (
-                                                <p className={`text-xs truncate leading-tight mt-0.5 font-medium transition-colors ${
-                                                    isActive
-                                                        ? 'text-slate-600'
-                                                        : 'text-slate-500 group-hover:text-slate-600'
-                                                }`}>
+                                                <p
+                                                    className="text-[11px] truncate leading-tight mt-0.5 font-normal"
+                                                    style={{ color: 'var(--text-secondary)' }}
+                                                >
                                                     {(item as any).desc}
                                                 </p>
                                             )}
@@ -299,21 +300,26 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                 </div>
 
                 {/* User Footer & Actions */}
-                <div className="mt-auto p-3 border-t border-slate-200/80 bg-slate-50/70">
-                    <div className={`flex items-center gap-2.5 px-2.5 py-2 mb-2 rounded-xl bg-white border border-slate-200/70 shadow-2xs ${isCollapsed ? 'justify-center px-0' : ''}`}>
-                        <div className={`h-8 w-8 rounded-lg flex items-center justify-center font-black text-xs shadow-2xs shrink-0 border ${
-                            isBrandedTenant 
-                                ? 'bg-[var(--primary)] text-white border-[var(--primary)]' 
-                                : 'bg-slate-900 text-teal-400 border-teal-500/30'
-                        }`}>
+                <div className="mt-auto p-2.5 border-t border-[var(--border-light)]" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+                    <div
+                        className={`flex items-center gap-2.5 px-2.5 py-2 mb-2 rounded-xl border ${isCollapsed ? 'justify-center px-0' : ''}`}
+                        style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: 'var(--border-light)'
+                        }}
+                    >
+                        <div
+                            className="h-8 w-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 text-white"
+                            style={{ backgroundColor: 'var(--primary)' }}
+                        >
                             {currentUser?.username?.charAt(0).toUpperCase() || 'U'}
                         </div>
                         {!isCollapsed && (
                             <div className="overflow-hidden animate-fadeIn min-w-0">
-                                <p className="text-xs font-black text-slate-900 truncate">{currentUser?.username || 'Usuario'}</p>
+                                <p className="text-xs font-bold truncate" style={{ color: 'var(--text-main)' }}>{currentUser?.username || 'Usuario'}</p>
                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                    <span className="text-[11px] text-slate-600 uppercase font-mono font-bold tracking-wider">{currentUser?.role || 'Staff'}</span>
-                                    <span className="text-[11px] font-mono text-slate-600">&middot; Plan {planName}</span>
+                                    <span className="text-[11px] uppercase font-medium tracking-wide" style={{ color: 'var(--text-secondary)' }}>{currentUser?.role || 'Staff'}</span>
+                                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>&middot; {planName}</span>
                                 </div>
                             </div>
                         )}
@@ -323,7 +329,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                         <button
                             type="button"
                             onClick={() => setShowOrgSwitcher(true)}
-                            className="w-full flex items-center rounded-xl text-amber-700 bg-amber-50 hover:bg-amber-100 transition-all text-xs font-bold border border-amber-200 gap-2.5 px-3 py-2 mb-1.5 shadow-2xs"
+                            className="w-full flex items-center rounded-xl text-amber-800 bg-amber-50 hover:bg-amber-100 transition-colors text-xs font-semibold border border-amber-200/80 gap-2 px-3 py-2 mb-1.5"
                         >
                             <Building2 size={15} className="shrink-0" />
                             <span className="truncate">Cambiar Negocio</span>
@@ -333,8 +339,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className={`w-full flex items-center rounded-xl text-red-600 bg-white hover:bg-red-50 transition-all text-xs font-bold border border-slate-200/80 hover:border-red-200 ${
-                            isCollapsed ? 'justify-center p-2' : 'gap-2.5 px-3 py-2'
+                        className={`w-full flex items-center rounded-xl text-rose-600 bg-white hover:bg-rose-50 transition-colors text-xs font-semibold border border-[var(--border-light)] hover:border-rose-200 ${
+                            isCollapsed ? 'justify-center p-2' : 'gap-2 px-3 py-2'
                         }`}
                     >
                         <LogOut size={15} className="shrink-0" />
@@ -345,8 +351,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                     <button
                         type="button"
                         onClick={toggleMini}
-                        className="hidden lg:flex mt-2 w-full items-center justify-center p-1.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-[var(--primary)] hover:border-[var(--border-light)] transition-all shadow-2xs"
+                        className="hidden lg:flex mt-2 w-full items-center justify-center p-1.5 rounded-xl bg-white border border-[var(--border-light)] hover:bg-[var(--surface-muted)] transition-colors"
+                        style={{ color: 'var(--text-secondary)' }}
                         title={isMini ? 'Expandir Barra Lateral' : 'Contraer Barra Lateral'}
+                        aria-label={isMini ? 'Expandir barra lateral' : 'Contraer barra lateral'}
                     >
                         {isMini ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
                     </button>
@@ -355,7 +363,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
 
             {/* Main Content */}
             <main className={`flex-1 flex flex-col h-full overflow-hidden relative ${accessibility.largeText ? 'text-lg' : ''} ${accessibility.highContrast ? 'high-contrast-mode' : ''}`}>
-                <div className={`flex-1 overflow-auto p-1.5 sm:p-2 ${isPosPage ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))] scroll-pb-[calc(6rem+env(safe-area-inset-bottom,0px))]'} md:pb-6 lg:p-6 ${accessibility.largeText ? 'text-lg' : ''}`}>
+                <div className={`flex-1 overflow-auto p-2 sm:p-3 ${isPosPage ? 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-5' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))] scroll-pb-[calc(6rem+env(safe-area-inset-bottom,0px))]'} md:pb-6 lg:p-5 ${accessibility.largeText ? 'text-lg' : ''}`}>
                     <div className="w-full max-w-[1720px] mx-auto h-full">
                         {children}
                     </div>
@@ -363,7 +371,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
 
                 {/* Mobile Sticky Bottom Navigation (Accessible thumb bar) - Oculto en POS para no obstruir la barra de venta y cobro */}
                 {!isPosPage && (
-                    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 min-h-[4.5rem] bg-white/95 backdrop-blur-md border-t border-slate-200 flex items-center justify-around py-1 safe-bottom w-full shadow-lg">
+                    <div
+                        className="md:hidden fixed bottom-0 left-0 right-0 z-40 min-h-[4.25rem] backdrop-blur-md border-t flex items-center justify-around py-1 safe-bottom w-full"
+                        style={{
+                            backgroundColor: 'rgba(255, 255, 255, 0.94)',
+                            borderTopColor: 'var(--border-light)',
+                            boxShadow: '0 -4px 16px rgba(15, 23, 42, 0.05)'
+                        }}
+                    >
                         {mobileBottomItems.map((item) => {
                             const Icon = item.icon;
                             const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
@@ -372,24 +387,27 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                                     key={item.path}
                                     type="button"
                                     onClick={() => navigate(item.path)}
-                                    className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-w-[56px] min-h-[46px] rounded-lg transition-all active:scale-95 ${
-                                        isActive 
-                                            ? isBrandedTenant ? 'text-[var(--primary)] font-black' : 'text-teal-600 font-black'
-                                            : 'text-slate-500 font-semibold'
-                                    }`}
+                                    className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 min-w-[56px] min-h-[46px] rounded-xl transition-all active:scale-95"
+                                    style={isActive ? {
+                                        color: 'var(--primary)',
+                                        backgroundColor: 'var(--primary-soft)'
+                                    } : {
+                                        color: 'var(--text-secondary)'
+                                    }}
                                 >
-                                    <Icon size={18} className={isActive ? (isBrandedTenant ? 'text-[var(--primary)]' : 'text-teal-600') : 'text-slate-500'} />
-                                    <span className="text-[11px] uppercase tracking-tight text-center font-mono">{item.label}</span>
+                                    <Icon size={18} strokeWidth={isActive ? 2.3 : 1.9} />
+                                    <span className={`text-[11px] tracking-tight text-center ${isActive ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
                                 </button>
                             );
                         })}
                         <button
                             type="button"
                             onClick={() => setIsSidebarOpen(true)}
-                            className="flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 min-w-[56px] min-h-[46px] text-slate-500 font-semibold active:scale-95"
+                            className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 min-w-[56px] min-h-[46px] rounded-xl active:scale-95"
+                            style={{ color: 'var(--text-secondary)' }}
                         >
                             <Menu size={18} />
-                            <span className="text-[11px] uppercase tracking-tight font-mono">Menú</span>
+                            <span className="text-[11px] tracking-tight text-center font-medium">Menú</span>
                         </button>
                     </div>
                 )}

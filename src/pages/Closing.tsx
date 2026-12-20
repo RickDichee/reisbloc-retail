@@ -18,6 +18,7 @@ import {
   RefreshCw
 } from 'lucide-react'
 import DashboardLayout from '@/components/layout/DashboardLayout'
+import PageHeader from '@/components/ui/PageHeader'
 import {
   BarChart,
   Bar,
@@ -486,30 +487,22 @@ export default function Closing() {
   return (
     <DashboardLayout>
       <div className="relative space-y-6">
-        {/* Header - Premium Slate/Emerald Style */}
-        <div className="bg-slate-900 text-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] overflow-hidden border border-white/5 relative">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 blur-[100px] rounded-full -mr-32 -mt-32"></div>
-          <div className="px-6 py-6 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="p-4 bg-white/5 rounded-2xl backdrop-blur-md border border-white/10 shadow-inner">
-                <DollarSign size={28} className="text-emerald-400" />
-              </div>
-              <div>
-                <p className="text-[10px] text-emerald-400 uppercase tracking-[0.2em] font-black mb-0.5">Finanzas</p>
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase leading-none">Cierre de Caja</h1>
-                <p className="text-slate-400 mt-2 font-bold tracking-tight opacity-80 uppercase text-xs">
-                  {(() => {
-                    const [y, m, d] = selectedDate.split('-').map(Number)
-                    return new Date(y, m - 1, d).toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
-                  })()}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Selector de Fecha del Corte */}
-              <div className="flex items-center gap-2 bg-white/10 hover:bg-white/15 backdrop-blur-sm px-3.5 py-2 rounded-2xl border border-white/10 transition-all shadow-xs">
-                <Calendar size={15} className="text-emerald-400 shrink-0" />
-                <span className="text-[10px] font-black text-slate-300 uppercase tracking-wider hidden sm:inline">Corte:</span>
+        {/* Header - Modular Light Theme-Aware */}
+        <PageHeader
+          title="Cierre de Caja"
+          subtitle={(() => {
+            const [y, m, d] = selectedDate.split('-').map(Number)
+            return new Date(y, m - 1, d).toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+          })()}
+          badge="Finanzas"
+          icon={DollarSign}
+          actions={
+            <>
+              <div
+                className="flex items-center gap-2 px-3 py-2 rounded-xl border min-h-[40px]"
+                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-light)' }}
+              >
+                <Calendar size={15} style={{ color: 'var(--primary)' }} className="shrink-0" />
                 <input
                   type="date"
                   value={selectedDate}
@@ -520,27 +513,32 @@ export default function Closing() {
                       loadClosingData(val)
                     }
                   }}
-                  className="bg-transparent text-white font-black text-xs outline-none cursor-pointer [color-scheme:dark]"
+                  className="bg-transparent font-semibold text-xs outline-none cursor-pointer tabular-nums"
+                  style={{ color: 'var(--text-main)' }}
                 />
               </div>
 
-              {/* Botón Refrescar */}
               <button
                 type="button"
                 onClick={() => loadClosingData()}
-                className="p-2.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-2xl border border-white/10 transition-all"
+                className="p-2.5 min-h-[40px] min-w-[40px] rounded-xl border flex items-center justify-center transition-colors hover:bg-[var(--surface-muted)] active:scale-95"
+                style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
                 title="Actualizar datos de cierre"
+                aria-label="Actualizar datos de cierre"
               >
                 <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
               </button>
 
-              <div className="flex items-center gap-2.5 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-2xl border border-white/10">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]" />
-                <span className="font-bold text-white text-xs uppercase tracking-wide">{currentUser?.username}</span>
+              <div
+                className="flex items-center gap-2 px-3 py-2 rounded-xl border min-h-[40px]"
+                style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-light)' }}
+              >
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <span className="font-semibold text-xs truncate max-w-[140px]" style={{ color: 'var(--text-main)' }}>{currentUser?.username}</span>
               </div>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Alert - Clean */}
         <div className="bg-amber-50 border border-amber-100 rounded-3xl p-6 flex items-start gap-4 shadow-sm">

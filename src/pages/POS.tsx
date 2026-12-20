@@ -1676,8 +1676,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               )}
 
               <button
+                type="button"
                 onClick={() => setShowManualItemModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs shadow-xs transition-all active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-white rounded-xl font-semibold text-xs shadow-xs transition-opacity hover:opacity-90 active:scale-95"
+                style={{ backgroundColor: 'var(--primary)' }}
                 title="Agregar producto manual no catalogado"
               >
                 <PlusCircle size={15} />
@@ -1685,29 +1687,36 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               </button>
 
               <button
+                type="button"
                 onClick={() => setShowManualAdjustModal(true)}
-                className="p-2 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 rounded-xl transition-all shadow-xs active:scale-95"
+                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center bg-white hover:bg-[var(--surface-muted)] border rounded-xl transition-colors active:scale-95"
+                style={{ borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
                 title="Ajuste Manual de Ticket (Piezas y Precios)"
+                aria-label="Ajuste manual de ticket"
               >
                 <SlidersHorizontal size={16} />
               </button>
 
               <button
+                type="button"
                 onClick={handleLockTerminal}
-                className="p-2 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 rounded-xl transition-all shadow-xs active:scale-95"
+                className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center bg-white hover:bg-[var(--surface-muted)] border rounded-xl transition-colors active:scale-95"
+                style={{ borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
                 title="Bloquear Terminal por PIN"
+                aria-label="Bloquear terminal por PIN"
               >
                 <Lock size={16} />
               </button>
 
               <button
+                type="button"
                 onClick={() => setShowPendingOrdersModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl font-black text-xs transition-all shadow-xs active:scale-95 border border-amber-300"
+                className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-semibold text-xs transition-colors active:scale-95 border border-amber-200/90"
                 title="Ver Pedidos Pendientes y Apartados con Stock Reservado"
               >
-                <ShoppingBag size={15} />
-                <span className="uppercase text-[11px] hidden sm:inline">Pedidos</span>
-                <span className="bg-slate-950 text-amber-300 font-mono text-[11px] px-1.5 py-0.5 rounded-full font-black">
+                <ShoppingBag size={15} className="text-amber-700" />
+                <span className="text-xs hidden sm:inline">Pedidos</span>
+                <span className="bg-amber-600 text-white font-bold tabular-nums text-[11px] px-1.5 py-0.5 rounded-full leading-none">
                   {activeOrdersList.length}
                 </span>
               </button>
@@ -1716,11 +1725,16 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
 
           {/* Fila 2: Barra de Búsqueda Principal 100% Full-Width */}
           <div className="relative w-full">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-indigo-600" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5" style={{ color: 'var(--primary)' }} />
             <input
               type="text"
-              className="w-full pl-12 pr-12 py-3 sm:py-3.5 border-2 border-slate-300 rounded-2xl bg-white text-sm sm:text-base font-extrabold text-slate-900 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-100 transition-all shadow-xs outline-none placeholder:text-slate-600 placeholder:font-bold"
-              placeholder="🔍 ESCANEAR CÓDIGO DE BARRAS O BUSCAR POR PRODUCTO / SKU..."
+              className="w-full pl-11 pr-11 py-2.5 sm:py-3 border rounded-2xl bg-white text-sm sm:text-[15px] font-semibold transition-all outline-none"
+              style={{
+                borderColor: 'var(--border-light)',
+                color: 'var(--text-main)',
+                boxShadow: 'var(--shadow-card)'
+              }}
+              placeholder="Escanear código de barras o buscar por producto / SKU..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleSearchKeyDown}
@@ -1729,10 +1743,12 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-600 hover:text-slate-700 rounded-full hover:bg-slate-100 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-[var(--surface-muted)] transition-colors"
+                style={{ color: 'var(--text-secondary)' }}
                 title="Limpiar búsqueda"
+                aria-label="Limpiar búsqueda"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             )}
           </div>
@@ -1807,10 +1823,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
         )}
 
         {/* Main Workspace: Combined Grid and Cart */}
-        <div className="flex-1 flex flex-col lg:flex-row gap-4 min-h-0">
+        <div className="flex-1 flex flex-col lg:flex-row gap-3.5 min-h-0">
           {/* Catalog Panel (Left - Maximized) */}
-          <div className="flex-[7.5] flex flex-col min-h-0 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div className="flex-1 min-h-0 p-2 sm:p-4 flex flex-col overflow-hidden">
+          <div className="flex-[7.5] flex flex-col min-h-0 rb-surface rounded-2xl overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
               <ProductGrid
                 products={filteredProducts}
                 onAdd={handleAddProduct}
@@ -1824,8 +1840,15 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
           </div>
 
           {/* Cart Panel (Right - Pinned on Desktop, Hidden on Mobile/Tablet) */}
-          <div className="hidden lg:flex flex-[2.5] flex-col min-h-0 bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
-            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1.5 sm:p-2">
+          <div
+            className="hidden lg:flex flex-[2.5] flex-col min-h-0 rounded-2xl border overflow-hidden"
+            style={{
+              backgroundColor: 'var(--bg-canvas)',
+              borderColor: 'var(--border-light)',
+              boxShadow: 'var(--shadow-card)'
+            }}
+          >
+            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1">
               <OrderPanel
                 tableNumber={tableNumber}
                 items={items}
@@ -1841,7 +1864,13 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
             </div>
 
             {/* Checkout Region - Compact Desktop */}
-            <div className="p-3 bg-white border-t border-slate-200 space-y-2.5 shrink-0 shadow-[0_-4px_10px_rgba(0,0,0,0.03)]">
+            <div
+              className="p-3 bg-white border-t space-y-2.5 shrink-0"
+              style={{
+                borderTopColor: 'var(--border-light)',
+                boxShadow: '0 -4px 12px rgba(15, 23, 42, 0.04)'
+              }}
+            >
               {/* CRM Client Association */}
               <div className="animate-fadeIn">
                 {selectedClient ? (
@@ -1881,9 +1910,15 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               </div>
 
               {/* Total Display */}
-              <div className="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl">
-                <span className="font-black text-slate-500 text-xs uppercase">TOTAL</span>
-                <span className="font-black text-2xl text-slate-900 tracking-tight">
+              <div
+                className="flex justify-between items-center px-3.5 py-2.5 rounded-xl border"
+                style={{
+                  backgroundColor: 'var(--bg-canvas)',
+                  borderColor: 'var(--border-light)'
+                }}
+              >
+                <span className="font-bold text-xs uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Total</span>
+                <span className="font-extrabold text-2xl tabular-nums tracking-tight" style={{ color: 'var(--text-main)' }}>
                   ${currentTotal.toFixed(2)}
                 </span>
               </div>
