@@ -340,23 +340,23 @@ export const MODA_MIEL_THEME: TenantThemeConfig = {
 export const LOS_CHUNCHES_THEME: TenantThemeConfig = {
   id: 'los-chunches',
   name: 'Los Chunches de Cons',
-  // Paleta oficial: Pantone 213C (Hot Pink) como primario
-  primaryColor: '#C83E74',       // Soft Berry Rose (Pantone 213C suavizado)
-  primaryHoverColor: '#AD2E60',  // Deep Berry Rose Hover
-  secondaryColor: '#2B4882',     // Azul marino suavizado (Pantone 294C)
-  accentColor: '#D49B2A',        // Dorado cálido suave (Pantone 108C)
-  bgCanvas: '#FDF8FA',           // Lienzo rosado cálido ultra sutil
+  // Paleta mate editorial (mostrador con luz real & campaña web unificada)
+  primaryColor: '#B4506C',       // Berry Rose mate
+  primaryHoverColor: '#A64862',  // Deep Berry Rose Hover
+  secondaryColor: '#2F7D5B',     // Verde esmeralda mate (stock/confirmación)
+  accentColor: '#D49B2A',        // Dorado cálido suave
+  bgCanvas: '#FAF6F3',           // Papel cálido mate
   bgSurface: '#FFFFFF',
-  textMain: '#1A1A1A',
-  textSecondary: '#6B7280',
-  borderColor: '#F3DFEA',        // Borde rosa empolvado sutil
+  textMain: '#2B2126',           // Tinta ciruela-carbón (contraste alto)
+  textSecondary: '#6B5A60',      // Taupe legible WCAG AA
+  borderColor: '#E8DCE0',        // Borde rosado-gris sutil
   fontSerif: "'Luckiest Guy', 'Boogaloo', 'Playfair Display', Georgia, serif",
   fontScript: "'Pacifico', 'Dancing Script', cursive",
   fontSans: "'Bricolage Grotesque', 'Outfit', sans-serif",
   badgeText: 'LOS CHUNCHES DE CONS',
-  onPrimarySoft: '#FFD0EA',
-  loginAccent: '#C83E74',
-  loginAccentHover: '#AD2E60',
+  onPrimarySoft: '#FCECF0',
+  loginAccent: '#B4506C',
+  loginAccentHover: '#A64862',
   tagline: 'Mercancía Americana e Importada',
   locationBadge: 'TARGET · CVS · JCP',
   mascotEmoji: '🎀',
@@ -435,11 +435,11 @@ export const COMBOS_CAFE_THEME: TenantThemeConfig = {
 export const DEFAULT_THEME: TenantThemeConfig = {
   id: 'default',
   name: 'Reisbloc Store',
-  primaryColor: '#1F293B',
-  primaryHoverColor: '#334155',
+  primaryColor: '#0D9488',
+  primaryHoverColor: '#0F766E',
   secondaryColor: '#10B981',
   accentColor: '#F59E0B',
-  bgCanvas: '#F8FAFC',
+  bgCanvas: '#F6F8FA',
   bgSurface: '#FFFFFF',
   textMain: '#0F172A',
   textSecondary: '#64748B',
@@ -448,9 +448,9 @@ export const DEFAULT_THEME: TenantThemeConfig = {
   fontScript: "cursive",
   fontSans: "'Bricolage Grotesque', 'Outfit', sans-serif",
   badgeText: 'SISTEMA POS SAAS',
-  onPrimarySoft: '#FBBF24',
-  loginAccent: '#F59E0B',
-  loginAccentHover: '#FBBF24',
+  onPrimarySoft: '#CCFBF1',
+  loginAccent: '#0D9488',
+  loginAccentHover: '#0F766E',
   tagline: 'Tu negocio, sin límites',
   subdomain: 'store.reisbloc.com',
   receiptWhatsappPlaceholder: 'Por configurar',

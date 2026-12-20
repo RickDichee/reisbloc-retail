@@ -5,6 +5,7 @@ import { usePermissions } from '@/hooks/usePermissions'
 import supabaseService from '@/services/supabaseService'
 import { aiService, AIInsight } from '@/services/aiService'
 import DashboardLayout from '@/components/layout/DashboardLayout'
+import PageHeader from '@/components/ui/PageHeader'
 import {
   TrendingUp,
   RefreshCw,
@@ -257,36 +258,24 @@ export default function Analytics() {
   return (
     <DashboardLayout>
       <div className="space-y-6 animate-fadeIn">
-        {/* Header */}
-        <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="p-3.5 bg-[var(--primary)] rounded-2xl text-white shadow-lg">
-              <TrendingUp size={28} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-amber-300 font-bold">
-                  Datos Reales en Vivo
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight mt-1">
-                Analítica & Proyecciones
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-300 font-medium mt-0.5">
-                Estadísticas operativas, valor de inventario y pronóstico inteligente basado en tus ventas reales
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={loadRealAnalytics}
-            disabled={loading || aiLoading}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/15 rounded-xl font-bold text-xs sm:text-sm transition-all shrink-0 active:scale-95"
-          >
-            <RefreshCw size={16} className={loading || aiLoading ? 'animate-spin' : ''} />
-            <span>Actualizar Análisis</span>
-          </button>
-        </div>
+        {/* Header - Modular Light Theme-Aware */}
+        <PageHeader
+          title="Analítica & Proyecciones"
+          subtitle="Estadísticas operativas, valor de inventario y pronóstico basado en ventas reales"
+          badge="En vivo"
+          icon={TrendingUp}
+          actions={
+            <button
+              type="button"
+              onClick={loadRealAnalytics}
+              disabled={loading || aiLoading}
+              className="btn-secondary gap-2 text-xs py-2 px-4 min-h-[40px] disabled:opacity-50"
+            >
+              <RefreshCw size={15} className={loading || aiLoading ? 'animate-spin' : ''} />
+              <span>Actualizar Análisis</span>
+            </button>
+          }
+        />
 
         {/* KPI Cards Reales + Proyecciones */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -307,17 +296,24 @@ export default function Analytics() {
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
+          <div className="rb-surface rounded-2xl p-5">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Proyección Próx. 7 Días</span>
-              <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+              <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>Proyección Próx. 7 Días</span>
+              <div
+                className="p-2.5 rounded-xl border"
+                style={{
+                  backgroundColor: 'var(--primary-soft)',
+                  borderColor: 'var(--primary-soft-border)',
+                  color: 'var(--primary)'
+                }}
+              >
                 <ArrowUpRight size={18} />
               </div>
             </div>
-            <p className="text-2xl sm:text-3xl font-black text-indigo-600">
+            <p className="text-2xl sm:text-3xl font-extrabold tabular-nums" style={{ color: 'var(--primary)' }}>
               ${stats.projectedNext7Days.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
-            <p className="text-xs text-slate-500 font-semibold mt-1.5">
+            <p className="text-xs font-medium mt-1.5 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
               Proyección 30d: ${stats.projectedNext30Days.toLocaleString('es-MX', { maximumFractionDigits: 0 })} MXN
             </p>
           </div>

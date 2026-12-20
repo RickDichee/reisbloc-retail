@@ -165,46 +165,52 @@ export default function NavBar() {
   return (
     <>
       <nav
-        className="text-white shadow-md fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 pt-[env(safe-area-inset-top,0px)]"
+        className="fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-md transition-colors duration-200 pt-[env(safe-area-inset-top,0px)]"
         style={{
-          background: isBranded ? 'var(--primary, #D4386C)' : '#0B0F19',
-          borderBottomColor: isBranded ? 'var(--secondary, #FF7597)' : 'rgba(255, 255, 255, 0.08)',
-          borderBottomWidth: '1px'
+          backgroundColor: 'rgba(255, 255, 255, 0.92)',
+          borderBottomColor: 'var(--border-light)',
+          color: 'var(--text-main)'
         }}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-4">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-4">
           <div className="flex items-center justify-between min-h-[3.25rem] sm:min-h-[3.75rem] py-1 sm:py-0 gap-2">
-            
+
             {/* Left Section: Mobile Menu Trigger + Brand Logo */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               {/* Mobile Hamburger Button */}
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(true)}
-                className="lg:hidden p-2 text-white/90 hover:text-white hover:bg-white/10 rounded-lg transition-colors active:scale-95"
+                className="lg:hidden p-2 rounded-lg transition-colors active:scale-95 hover:bg-[var(--surface-muted)]"
+                style={{ color: 'var(--text-main)' }}
                 title="Abrir menú de navegación"
                 aria-label="Abrir menú"
               >
-                <Menu size={22} />
+                <Menu size={21} />
               </button>
 
               <Link to="/pos" className="flex items-center gap-2 group">
-                <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 border ${
-                  isBranded ? 'bg-white/15 border-white/30' : 'bg-slate-900 border-amber-500/30'
-                }`}>
+                <div
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden flex items-center justify-center shrink-0 border p-0.5"
+                  style={{
+                    backgroundColor: 'var(--primary-soft)',
+                    borderColor: 'var(--primary-soft-border)'
+                  }}
+                >
                   {currentUser?.avatar_url ? (
-                    <img src={currentUser.avatar_url} alt="Logo" className="w-full h-full object-cover" />
+                    <img src={currentUser.avatar_url} alt="Logo" className="w-full h-full object-cover rounded-[8px]" />
                   ) : (
-                    <img src={BRANDING.logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                    <img src={BRANDING.logoUrl} alt="Logo" className="w-full h-full object-cover rounded-[8px]" />
                   )}
                 </div>
                 <div className="hidden xs:block">
-                  <h1 className="font-black text-xs sm:text-sm tracking-tight text-white leading-none truncate max-w-[130px] sm:max-w-[180px]">
+                  <h1 className="font-extrabold text-xs sm:text-sm tracking-tight leading-none truncate max-w-[140px] sm:max-w-[190px]" style={{ color: 'var(--text-main)' }}>
                     {organizationSettings?.businessName || currentUser?.businessName || BRANDING.appName}
                   </h1>
-                  <span className={`text-[11px] font-mono font-bold block uppercase tracking-widest mt-0.5 ${
-                    isBranded ? 'text-[var(--on-primary-soft)]' : 'text-amber-400'
-                  }`}>
+                  <span
+                    className="text-[11px] font-semibold block tracking-tight mt-0.5"
+                    style={{ color: 'var(--primary)' }}
+                  >
                     {BRANDING.whiteLabelName}
                   </span>
                 </div>
@@ -212,7 +218,7 @@ export default function NavBar() {
             </div>
 
             {/* Desktop Navigation Links */}
-            <div className="hidden lg:flex items-center gap-1.5 flex-1 justify-start ml-4">
+            <div className="hidden lg:flex items-center gap-1 flex-1 justify-start ml-4">
               {desktopQuickItems.map(item => {
                 const Icon = item.icon
                 const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path))
@@ -220,17 +226,18 @@ export default function NavBar() {
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-bold transition-all whitespace-nowrap text-xs sm:text-sm border ${
-                      isActive
-                        ? isBranded
-                          ? 'bg-white/20 text-white shadow-sm border-white/40' 
-                          : 'bg-teal-500/15 text-teal-300 border-teal-500/40 shadow-xs'
-                        : isBranded
-                          ? 'text-white/90 hover:bg-white/15 hover:text-white border-transparent'
-                          : 'text-slate-300 hover:bg-slate-800/80 hover:text-white border-transparent'
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all whitespace-nowrap text-xs sm:text-[13px] ${
+                      isActive ? 'font-bold' : 'font-semibold hover:bg-[var(--surface-muted)]'
                     }`}
+                    style={isActive ? {
+                      backgroundColor: 'var(--primary-soft)',
+                      color: 'var(--primary)'
+                    } : {
+                      color: 'var(--text-secondary)'
+                    }}
                   >
-                    <Icon size={16} className={isActive ? (isBranded ? 'text-white' : 'text-teal-400') : 'opacity-80'} />
+                    <Icon size={15} strokeWidth={isActive ? 2.3 : 1.9} />
                     <span>{item.label}</span>
                   </Link>
                 )
@@ -238,11 +245,13 @@ export default function NavBar() {
             </div>
 
             {/* Right Action Icons */}
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <Link
                 to="/help"
-                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all"
+                className="p-2 rounded-lg transition-colors hover:bg-[var(--surface-muted)]"
+                style={{ color: 'var(--text-secondary)' }}
                 title="Centro de Ayuda"
+                aria-label="Centro de Ayuda"
               >
                 <LifeBuoy size={18} />
               </Link>
@@ -251,8 +260,10 @@ export default function NavBar() {
                 <button
                   type="button"
                   onClick={toggleFullScreen}
-                  className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-all hidden sm:flex"
+                  className="p-2 rounded-lg transition-colors hover:bg-[var(--surface-muted)] hidden sm:flex"
+                  style={{ color: 'var(--text-secondary)' }}
                   title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                  aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
                 >
                   {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
                 </button>
@@ -261,7 +272,11 @@ export default function NavBar() {
               <button
                 type="button"
                 onClick={() => changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-                className="px-2.5 py-1 text-[11px] font-black bg-white/10 hover:bg-white/20 border border-white/20 rounded-md transition-all text-white font-mono"
+                className="px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-colors hover:bg-[var(--surface-muted)]"
+                style={{
+                  borderColor: 'var(--border-light)',
+                  color: 'var(--text-main)'
+                }}
                 title="Cambiar idioma"
               >
                 {i18n.language === 'es' ? 'EN' : 'ES'}
@@ -272,44 +287,52 @@ export default function NavBar() {
                 <button
                   type="button"
                   onClick={() => navigate('/settings')}
-                  className="flex items-center gap-1.5 p-1 sm:pr-2.5 bg-white/10 hover:bg-white/20 rounded-lg border border-white/15 transition-all"
+                  className="flex items-center gap-2 p-1 sm:pr-2.5 rounded-xl border transition-colors hover:bg-[var(--surface-muted)]"
+                  style={{ borderColor: 'var(--border-light)' }}
                 >
-                  <div className={`w-7 h-7 rounded-md flex items-center justify-center font-bold text-xs ${
-                    isBranded ? 'bg-white text-[var(--primary)]' : 'bg-teal-500/20 text-teal-300 border border-teal-500/30'
-                  }`}>
+                  <div
+                    className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs text-white"
+                    style={{ backgroundColor: 'var(--primary)' }}
+                  >
                     {currentUser?.username?.charAt(0).toUpperCase() || 'U'}
                   </div>
                   <div className="text-left hidden md:block">
-                    <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-300 leading-none mb-0.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide leading-none mb-0.5" style={{ color: 'var(--text-secondary)' }}>
                       {currentRole}
                     </div>
-                    <div className="text-xs font-bold text-white leading-none truncate max-w-[90px]">
+                    <div className="text-xs font-bold leading-none truncate max-w-[96px]" style={{ color: 'var(--text-main)' }}>
                       {currentUser?.username}
                     </div>
                   </div>
                 </button>
 
                 {/* Dropdown Menu Desktop */}
-                <div className="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0 z-[60] overflow-hidden">
+                <div
+                  className="absolute right-0 mt-2 w-52 bg-white border rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 translate-y-1 group-hover:translate-y-0 z-[60] overflow-hidden"
+                  style={{
+                    borderColor: 'var(--border-light)',
+                    boxShadow: 'var(--shadow-elevated)'
+                  }}
+                >
                   <div className="p-1.5 space-y-0.5">
                     {!isBranded && (
                       <button
                         type="button"
                         onClick={() => setShowOrgSwitcher(true)}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50 rounded-lg transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 rounded-xl transition-colors text-left"
                       >
                         <Building2 size={15} className="text-amber-600 shrink-0" />
                         <span>Cambiar de Negocio</span>
                       </button>
                     )}
-                    <Link to="/settings" className="flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 rounded-lg transition-colors">
-                      <Settings size={15} className="text-slate-500 shrink-0" />
+                    <Link to="/settings" className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold hover:bg-[var(--surface-muted)] rounded-xl transition-colors" style={{ color: 'var(--text-main)' }}>
+                      <Settings size={15} style={{ color: 'var(--text-secondary)' }} className="shrink-0" />
                       <span>Configuración</span>
                     </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 rounded-lg transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors text-left"
                     >
                       <LogOut size={15} className="shrink-0" />
                       <span>Cerrar Sesión</span>
@@ -395,47 +418,44 @@ export default function NavBar() {
                             key={item.path}
                             to={item.path}
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all border ${
-                              isActive 
-                                ? isBranded
-                                  ? 'bg-[var(--bg-canvas)] text-[var(--primary)] border-[var(--border-light)] shadow-xs'
-                                  : 'bg-teal-50 text-teal-700 border-teal-200 shadow-xs'
-                                : 'bg-white text-slate-800 hover:bg-[var(--bg-canvas)] hover:text-[var(--primary)] border-transparent'
+                            className={`flex items-center justify-between px-2.5 py-2 rounded-xl transition-colors ${
+                              isActive ? 'font-semibold' : 'hover:bg-[var(--surface-muted)]'
                             }`}
+                            style={isActive ? {
+                              backgroundColor: 'var(--primary-soft)',
+                              color: 'var(--primary)'
+                            } : {
+                              color: 'var(--text-main)'
+                            }}
                           >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-all ${
-                                isActive
-                                  ? isBranded
-                                    ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
-                                    : 'bg-teal-600 text-white border-teal-600 shadow-sm font-black'
-                                  : isBranded
-                                    ? 'bg-slate-50 text-slate-600 border-slate-200/80'
-                                    : (item as any).color || 'bg-slate-100 text-slate-600 border-slate-200'
-                              }`}>
-                                <Icon size={17} />
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div
+                                className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+                                style={isActive ? {
+                                  backgroundColor: 'var(--primary)',
+                                  color: '#FFFFFF'
+                                } : {
+                                  color: 'var(--text-secondary)'
+                                }}
+                              >
+                                <Icon size={17} strokeWidth={isActive ? 2.25 : 1.9} />
                               </div>
                               <div className="min-w-0 text-left">
-                                <span className={`block font-extrabold text-[13.5px] truncate leading-snug ${
-                                  isActive
-                                    ? (isBranded ? 'text-[var(--primary)]' : 'text-teal-700')
-                                    : 'text-slate-800'
-                                }`}>
+                                <span
+                                  className={`block text-[13.5px] truncate leading-snug ${isActive ? 'font-bold' : 'font-semibold'}`}
+                                  style={{ color: isActive ? 'var(--primary)' : 'var(--text-main)' }}
+                                >
                                   {item.label}
                                 </span>
                                 {(item as any).desc && (
-                                  <p className="text-xs text-slate-600 truncate leading-tight mt-0.5 font-medium">
+                                  <p className="text-[11px] truncate leading-tight mt-0.5 font-normal" style={{ color: 'var(--text-secondary)' }}>
                                     {(item as any).desc}
                                   </p>
                                 )}
                               </div>
                             </div>
-                            {isActive ? (
-                              <span className={`w-2 h-2 rounded-full shrink-0 ml-1 ${
-                                isBranded ? 'bg-[var(--primary)]' : 'bg-teal-500'
-                              }`} />
-                            ) : (
-                              <ChevronRight size={14} className="text-slate-600 shrink-0 ml-1" />
+                            {!isActive && (
+                              <ChevronRight size={14} style={{ color: 'var(--text-secondary)' }} className="shrink-0 ml-1 opacity-60" />
                             )}
                           </Link>
                         )

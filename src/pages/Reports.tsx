@@ -39,6 +39,7 @@ import {
 } from 'recharts'
 import AIInsightsWidget from '@/components/common/AIInsightsWidget'
 import DashboardLayout from '@/components/layout/DashboardLayout'
+import PageHeader from '@/components/ui/PageHeader'
 import { useTokens } from '@/hooks/useTokens'
 import { usePlanLimits } from '@/hooks/usePlanLimits'
 import SalesHistoryTab from '@/components/reports/SalesHistoryTab'
@@ -142,29 +143,28 @@ export default function Reports() {
   return (
     <DashboardLayout>
       <div className="relative space-y-6">
-        {/* Header */}
-        {/* Header - Premium Slate/Emerald Style */}
-        <div className="bg-slate-900 text-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] overflow-hidden border border-white/5 relative">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 blur-[100px] rounded-full -mr-32 -mt-32"></div>
-          <div className="px-6 py-6 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="p-4 bg-white/5 rounded-2xl backdrop-blur-md border border-white/10 shadow-inner">
-                <BarChart3 size={28} className="text-emerald-400" />
+        {/* Header - Modular Light Theme-Aware */}
+        <PageHeader
+          title="Reportes"
+          subtitle="Análisis estratégico y métricas de rendimiento"
+          badge="BI"
+          icon={BarChart3}
+          actions={
+            isReadOnly ? (
+              <div
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--primary-soft)',
+                  borderColor: 'var(--primary-soft-border)',
+                  color: 'var(--primary)'
+                }}
+              >
+                <Eye size={15} />
+                <span>Modo Lectura</span>
               </div>
-              <div>
-                <p className="text-[10px] text-emerald-400 uppercase tracking-[0.2em] font-black mb-0.5">Business Intelligence</p>
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase leading-none">Reportes</h1>
-                <p className="text-slate-400 mt-2 font-bold tracking-tight opacity-80 uppercase text-xs">Análisis estratégico y métricas de rendimiento</p>
-              </div>
-            </div>
-            {isReadOnly && (
-              <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl text-emerald-400 border border-white/10">
-                <Eye size={18} />
-                <span className="font-bold text-xs uppercase tracking-wider">Modo Lectura</span>
-              </div>
-            )}
-          </div>
-        </div>
+            ) : undefined
+          }
+        />
 
         {/* Date Range Selector */}
         <div className="card flex items-center justify-between">
@@ -238,25 +238,32 @@ export default function Reports() {
         )}
 
         {/* Tabs */}
-        <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {[
-            { id: 'sales' as const, label: '📊 Ventas', enabled: canViewSalesReport },
-            { id: 'tickets' as const, label: '🧾 Historial Tickets', enabled: canViewSalesReport },
-            { id: 'inventory' as const, label: '📦 Inventario', enabled: true },
-            { id: 'employees' as const, label: '👥 Empleados', enabled: canViewEmployeeMetrics },
-            { id: 'goals' as const, label: '🎯 Metas', enabled: true },
-            { id: 'purchases' as const, label: hasGeneralPurchases ? '🛍️ Compras vs Ventas' : '🛍️ Compras', enabled: true },
-            { id: 'tokens' as const, label: '⚡ Tokens', enabled: canUseAiFeatures },
+            { id: 'sales' as const, label: 'Ventas', enabled: canViewSalesReport },
+            { id: 'tickets' as const, label: 'Historial Tickets', enabled: canViewSalesReport },
+            { id: 'inventory' as const, label: 'Inventario', enabled: true },
+            { id: 'employees' as const, label: 'Empleados', enabled: canViewEmployeeMetrics },
+            { id: 'goals' as const, label: 'Metas', enabled: true },
+            { id: 'purchases' as const, label: hasGeneralPurchases ? 'Compras vs Ventas' : 'Compras', enabled: true },
+            { id: 'tokens' as const, label: 'Tokens', enabled: canUseAiFeatures },
           ]
             .filter(t => t.enabled)
             .map(tab => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-6 py-3 rounded-2xl font-black text-sm transition-all ${activeTab === tab.id
-                  ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/20'
-                  : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50 hover:text-slate-700'
-                  } whitespace-nowrap`}
+                className="px-4 py-2.5 min-h-[40px] rounded-xl font-semibold text-xs sm:text-[13px] transition-all border whitespace-nowrap"
+                style={activeTab === tab.id ? {
+                  backgroundColor: 'var(--primary)',
+                  borderColor: 'var(--primary)',
+                  color: '#FFFFFF'
+                } : {
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-light)',
+                  color: 'var(--text-secondary)'
+                }}
               >
                 {tab.label}
               </button>
@@ -327,17 +334,17 @@ export default function Reports() {
                       </PieChart>
                     </ResponsiveContainer>
                     <div className="grid grid-cols-3 gap-3">
-                      <div className="bg-emerald-50 rounded-lg p-3 border-l-4 border-emerald-500">
-                        <p className="text-sm text-gray-600">Efectivo</p>
-                        <p className="text-lg font-bold text-emerald-600">${(metrics.totalCash || 0).toFixed(2)}</p>
+                      <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-200/80">
+                        <p className="text-xs font-semibold text-emerald-800">Efectivo</p>
+                        <p className="text-lg font-extrabold text-emerald-700 tabular-nums">${(metrics.totalCash || 0).toFixed(2)}</p>
                       </div>
-                      <div className="bg-blue-50 rounded-lg p-3 border-l-4 border-blue-500">
-                        <p className="text-sm text-gray-600">Transferencia</p>
-                        <p className="text-lg font-bold text-blue-600">${(metrics.totalDigital || 0).toFixed(2)}</p>
+                      <div className="bg-blue-50 rounded-xl p-3 border border-blue-200/80">
+                        <p className="text-xs font-semibold text-blue-800">Transferencia</p>
+                        <p className="text-lg font-extrabold text-blue-700 tabular-nums">${(metrics.totalDigital || 0).toFixed(2)}</p>
                       </div>
-                      <div className="bg-amber-50 rounded-lg p-3 border-l-4 border-amber-500">
-                        <p className="text-sm text-gray-600">Tarjeta</p>
-                        <p className="text-lg font-bold text-amber-600">${(metrics.totalClip || 0).toFixed(2)}</p>
+                      <div className="bg-amber-50 rounded-xl p-3 border border-amber-200/80">
+                        <p className="text-xs font-semibold text-amber-800">Tarjeta</p>
+                        <p className="text-lg font-extrabold text-amber-700 tabular-nums">${(metrics.totalClip || 0).toFixed(2)}</p>
                       </div>
                     </div>
                   </div>

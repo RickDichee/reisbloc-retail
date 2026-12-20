@@ -65,32 +65,43 @@ export function OrderPanel({
   return (
     <div className="p-3 sm:p-4 flex flex-col h-full min-h-0">
       {/* Header Compacto */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
-        <div>
+      <div
+        className="flex items-center justify-between gap-2 pb-3 border-b shrink-0"
+        style={{ borderBottomColor: 'var(--border-light)' }}
+      >
+        <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <Icon className="text-indigo-600 shrink-0" size={18} />
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-tight">
+            <Icon className="shrink-0" style={{ color: 'var(--primary)' }} size={17} />
+            <h2 className="text-sm font-extrabold tracking-tight" style={{ color: 'var(--text-main)' }}>
               Ticket #{tableNumber}
             </h2>
           </div>
-          <p className="text-xs font-bold text-slate-600 mt-0.5">
-            {items.length} prod • {totalPieces} pzas total
+          <p className="text-[11px] font-medium mt-0.5 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
+            {items.length} prod · {totalPieces} pzas
           </p>
         </div>
 
-        {items.length > 0 && (
-          <button
-            onClick={onClear}
-            className="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-[11px] font-black uppercase flex items-center gap-1 transition-all"
-            title="Vaciar ticket y liberar caja para nuevas ventas"
-          >
-            <Trash2 size={12} />
-            <span>Liberar Caja</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {items.length > 0 && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="px-2 py-1.5 min-h-[32px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-colors"
+              title="Vaciar ticket y liberar caja para nuevas ventas"
+            >
+              <Trash2 size={12} />
+              <span>Limpiar</span>
+            </button>
+          )}
 
-        <div className="flex items-center gap-2">
-          <div className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-xl font-black text-sm border border-indigo-100">
+          <div
+            className="px-2.5 py-1 rounded-xl font-extrabold text-sm tabular-nums border"
+            style={{
+              backgroundColor: 'var(--primary-soft)',
+              borderColor: 'var(--primary-soft-border)',
+              color: 'var(--primary)'
+            }}
+          >
             {currency.format(effectiveTotal)}
           </div>
         </div>
@@ -99,32 +110,51 @@ export function OrderPanel({
       {/* Lista o Carrito Vacío Compacto */}
       {items.length === 0 && activeOrders.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center p-4 text-center my-auto">
-          <div className="w-10 h-10 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-center text-slate-300 mb-2">
-            <ShoppingBag size={20} />
+          <div
+            className="w-11 h-11 rounded-2xl flex items-center justify-center mb-2.5 border"
+            style={{
+              backgroundColor: 'var(--surface-muted)',
+              borderColor: 'var(--border-light)',
+              color: 'var(--text-secondary)'
+            }}
+          >
+            <ShoppingBag size={20} className="opacity-70" />
           </div>
-          <p className="text-xs font-black text-slate-600 uppercase tracking-wider">Ticket Vacío</p>
-          <p className="text-xs text-slate-600 mt-0.5">Selecciona productos para cobrar</p>
+          <p className="text-xs font-bold" style={{ color: 'var(--text-main)' }}>Ticket vacío</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>Toca productos para agregarlos</p>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto space-y-2 py-2 pr-1 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto space-y-2 py-2.5 pr-1 custom-scrollbar">
           {items.map(item => (
             <div
               key={item.id}
-              className="group relative rounded-xl border border-slate-200 bg-white p-2.5 shadow-2xs hover:border-indigo-300 transition-all space-y-1.5"
+              className="group relative rounded-2xl border p-2.5 transition-all space-y-2"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-light)',
+                boxShadow: 'var(--shadow-card)'
+              }}
             >
-              <div className="flex items-start justify-between">
-                <div className="flex-1 pr-2 min-w-0">
-                  <p className="text-xs font-black text-slate-900 truncate leading-tight">{item.productName}</p>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold truncate leading-snug" style={{ color: 'var(--text-main)' }}>{item.productName}</p>
                   {(item.sku || (item as any).barcode) && (
                     <div className="mt-0.5">
-                      <span className="text-[11px] font-mono font-black text-slate-900 bg-amber-200/80 px-1.5 py-0.5 rounded uppercase tracking-wider inline-block">
-                        SKU: {item.sku || (item as any).barcode}
+                      <span
+                        className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded-md border inline-block"
+                        style={{
+                          backgroundColor: 'var(--surface-muted)',
+                          borderColor: 'var(--border-light)',
+                          color: 'var(--text-secondary)'
+                        }}
+                      >
+                        {item.sku || (item as any).barcode}
                       </span>
                     </div>
                   )}
                   {editingPriceId === item.id ? (
-                    <div className="flex items-center gap-1 mt-1">
-                      <span className="text-[11px] font-bold text-slate-600">$</span>
+                    <div className="flex items-center gap-1 mt-1.5">
+                      <span className="text-xs font-bold" style={{ color: 'var(--text-secondary)' }}>$</span>
                       <input
                         type="number"
                         value={editingPriceVal}
@@ -140,10 +170,16 @@ export function OrderPanel({
                             setEditingPriceId(null)
                           }
                         }}
-                        className="w-16 px-1 py-0.5 border border-indigo-300 rounded font-black text-xs text-slate-900 bg-slate-50 outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="w-20 px-2 py-1 border rounded-lg font-bold text-xs tabular-nums outline-none"
+                        style={{
+                          borderColor: 'var(--primary)',
+                          backgroundColor: 'var(--bg-canvas)',
+                          color: 'var(--text-main)'
+                        }}
                         autoFocus
                       />
                       <button
+                        type="button"
                         onClick={() => {
                           const num = parseFloat(editingPriceVal)
                           if (!isNaN(num) && num >= 0) {
@@ -151,64 +187,92 @@ export function OrderPanel({
                           }
                           setEditingPriceId(null)
                         }}
-                        className="text-[11px] bg-indigo-600 text-white font-bold px-1.5 py-0.5 rounded"
+                        className="text-xs text-white font-bold px-2 py-1 rounded-lg"
+                        style={{ backgroundColor: 'var(--primary)' }}
                       >
-                        ✓
+                        OK
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 mt-0.5">
+                    <div className="flex items-center flex-wrap gap-1.5 mt-1">
                       <button
                         type="button"
                         onClick={() => {
                           setEditingPriceId(item.id)
                           setEditingPriceVal(item.unitPrice.toString())
                         }}
-                        className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 transition-all text-xs font-black group/price"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-xs font-semibold tabular-nums transition-colors"
+                        style={{
+                          backgroundColor: 'var(--primary-soft)',
+                          borderColor: 'var(--primary-soft-border)',
+                          color: 'var(--primary)'
+                        }}
                         title="Haz clic para modificar el precio unitario de este artículo"
                       >
                         <span>{currency.format(item.unitPrice)}</span>
-                        <Pencil size={11} className="text-indigo-400 group-hover/price:text-indigo-700" />
+                        <Pencil size={11} className="opacity-75" />
                       </button>
+                      {(item as any).originalPrice !== undefined && Number((item as any).originalPrice) !== Number(item.unitPrice) && (
+                        <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-md tabular-nums">
+                          Ajustado
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
 
                 {/* Subtotal */}
                 <div className="text-right shrink-0">
-                  <span className="font-black text-xs text-slate-900">
+                  <span className="font-extrabold text-[13px] tabular-nums" style={{ color: 'var(--text-main)' }}>
                     {currency.format(item.unitPrice * item.quantity)}
                   </span>
                 </div>
               </div>
 
               {/* Botones de Cantidad (+ / - / teclado directo / eliminar) */}
-              <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+              <div
+                className="flex items-center justify-between pt-2 border-t text-xs"
+                style={{ borderTopColor: 'var(--border-light)' }}
+              >
                 {item.notes ? (
                   <button
+                    type="button"
                     onClick={() => onEditNote(item)}
-                    className="text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded truncate max-w-[120px]"
+                    className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/70 px-2 py-1 rounded-lg truncate max-w-[120px]"
                   >
-                    📝 {item.notes}
+                    {item.notes}
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => onEditNote(item)}
-                    className="text-[11px] font-bold text-slate-600 hover:text-slate-600"
+                    className="text-[11px] font-semibold hover:underline"
+                    style={{ color: 'var(--text-secondary)' }}
                   >
                     + Nota
                   </button>
                 )}
 
-                <div className="flex items-center gap-1">
-                  <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5">
+                <div className="flex items-center gap-1.5">
+                  <div
+                    className="flex items-center gap-1 border rounded-xl p-0.5"
+                    style={{
+                      backgroundColor: 'var(--bg-canvas)',
+                      borderColor: 'var(--border-light)'
+                    }}
+                  >
                     <button
                       type="button"
                       onClick={() => onDecrement(item.id)}
-                      className="w-6 h-6 bg-white hover:bg-slate-200 rounded text-slate-700 font-bold flex items-center justify-center transition-colors shadow-2xs"
+                      className="w-7 h-7 bg-white hover:bg-[var(--surface-muted)] rounded-lg font-bold flex items-center justify-center transition-colors border"
+                      style={{
+                        borderColor: 'var(--border-light)',
+                        color: 'var(--text-main)'
+                      }}
                       title="Disminuir (si llega a 0 se elimina)"
+                      aria-label="Disminuir cantidad"
                     >
-                      <Minus size={11} />
+                      <Minus size={12} />
                     </button>
 
                     {editingQtyId === item.id ? (
@@ -226,7 +290,11 @@ export function OrderPanel({
                             setEditingQtyId(null)
                           }
                         }}
-                        className="w-11 h-6 px-1 text-center font-black text-xs text-slate-900 bg-white border border-indigo-400 rounded outline-none focus:ring-2 focus:ring-indigo-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        className="w-11 h-7 px-1 text-center font-bold text-xs tabular-nums bg-white border rounded-lg outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        style={{
+                          borderColor: 'var(--primary)',
+                          color: 'var(--text-main)'
+                        }}
                         autoFocus
                         onFocus={(e) => e.target.select()}
                       />
@@ -237,7 +305,8 @@ export function OrderPanel({
                           setEditingQtyId(item.id)
                           setEditingQtyVal(String(item.quantity))
                         }}
-                        className="min-w-[28px] h-6 px-1 text-center font-black text-xs text-slate-900 hover:bg-indigo-50 hover:text-indigo-700 rounded transition-colors cursor-text"
+                        className="min-w-[30px] h-7 px-1.5 text-center font-bold text-xs tabular-nums rounded-lg transition-colors cursor-text hover:bg-white"
+                        style={{ color: 'var(--text-main)' }}
                         title="Haz clic para escribir la cantidad con el teclado"
                       >
                         {item.quantity}
@@ -247,16 +316,20 @@ export function OrderPanel({
                     <button
                       type="button"
                       onClick={() => onIncrement(item.id)}
-                      className="w-6 h-6 bg-slate-900 hover:bg-slate-800 text-white rounded font-bold flex items-center justify-center transition-colors shadow-2xs"
+                      className="w-7 h-7 text-white rounded-lg font-bold flex items-center justify-center transition-opacity hover:opacity-90"
+                      style={{ backgroundColor: 'var(--primary)' }}
+                      aria-label="Aumentar cantidad"
                     >
-                      <Plus size={11} />
+                      <Plus size={12} />
                     </button>
                   </div>
                   <button
                     type="button"
                     onClick={() => onRemove(item.id)}
-                    className="p-1 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors ml-1"
+                    className="p-1.5 rounded-lg transition-colors hover:bg-rose-50 hover:text-rose-600"
+                    style={{ color: 'var(--text-secondary)' }}
                     title="Eliminar producto del ticket"
+                    aria-label="Eliminar producto"
                   >
                     <Trash2 size={14} />
                   </button>

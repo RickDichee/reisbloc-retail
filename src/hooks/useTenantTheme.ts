@@ -19,19 +19,18 @@ export function resetTenantTheme() {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   const body = document.body
-  root.classList.remove('theme-modamiel')
-  body.classList.remove('theme-modamiel')
-  root.classList.remove('theme-chunches')
-  body.classList.remove('theme-chunches')
-  root.classList.remove('theme-juguetes')
-  body.classList.remove('theme-juguetes')
+  root.classList.remove('theme-modamiel', 'theme-chunches', 'theme-juguetes', 'theme-comboscafe')
+  body.classList.remove('theme-modamiel', 'theme-chunches', 'theme-juguetes', 'theme-comboscafe')
 
   root.style.setProperty('--primary', DEFAULT_THEME.primaryColor)
   root.style.setProperty('--primary-hover', DEFAULT_THEME.primaryHoverColor)
+  root.style.setProperty('--primary-soft', 'color-mix(in srgb, ' + DEFAULT_THEME.primaryColor + ' 10%, #FFFFFF)')
+  root.style.setProperty('--primary-soft-border', 'color-mix(in srgb, ' + DEFAULT_THEME.primaryColor + ' 22%, #FFFFFF)')
   root.style.setProperty('--secondary', DEFAULT_THEME.secondaryColor)
   root.style.setProperty('--accent', DEFAULT_THEME.accentColor)
   root.style.setProperty('--bg-canvas', DEFAULT_THEME.bgCanvas)
   root.style.setProperty('--bg-surface', DEFAULT_THEME.bgSurface)
+  root.style.setProperty('--surface-muted', '#F1F5F9')
   root.style.setProperty('--text-main', DEFAULT_THEME.textMain)
   root.style.setProperty('--text-secondary', DEFAULT_THEME.textSecondary)
   root.style.setProperty('--border-light', DEFAULT_THEME.borderColor)
@@ -226,10 +225,13 @@ export function useTenantTheme(): {
 
     root.style.setProperty('--primary', selectedTheme.primaryColor)
     root.style.setProperty('--primary-hover', selectedTheme.primaryHoverColor)
+    root.style.setProperty('--primary-soft', `color-mix(in srgb, ${selectedTheme.primaryColor} 10%, #FFFFFF)`)
+    root.style.setProperty('--primary-soft-border', `color-mix(in srgb, ${selectedTheme.primaryColor} 22%, #FFFFFF)`)
     root.style.setProperty('--secondary', selectedTheme.secondaryColor)
     root.style.setProperty('--accent', selectedTheme.accentColor)
     root.style.setProperty('--bg-canvas', selectedTheme.bgCanvas)
     root.style.setProperty('--bg-surface', selectedTheme.bgSurface)
+    root.style.setProperty('--surface-muted', `color-mix(in srgb, ${selectedTheme.bgCanvas} 85%, ${selectedTheme.textMain} 4%)`)
     root.style.setProperty('--text-main', selectedTheme.textMain)
     root.style.setProperty('--text-secondary', selectedTheme.textSecondary)
     root.style.setProperty('--border-light', selectedTheme.borderColor)

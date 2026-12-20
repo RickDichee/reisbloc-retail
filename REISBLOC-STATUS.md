@@ -13,7 +13,7 @@
 > - [x] **Fase 1 (App & Frontend Hygiene):** Sanitización de logs en producción (`logger.ts`, `main.tsx`), protección de estado en `localStorage`/IndexedDB (stripping de `pin`), bloqueo de terminal POS por PIN por inactividad (`useInactivityLock.ts`, `InactivityLockModal.tsx`).
 > - [x] **Fase 2 (Protección de PII / ISO 27701):** Enmascaramiento por defecto de teléfono/correo en `/clients`, `ClientHistoryModal` y selector de clientes en `/pos` (`src/utils/piiMask.ts`), reveal auditado (`CLIENT_PII_REVEALED`) solo para `admin`/`manager`, y anonimización contable (derecho al olvido / ARCO, `CLIENT_ANONYMIZED`).
 > - [x] **Fase 3 (Integridad de Procesamiento / SOC 2):** Huella SHA-256 tamper-evident y severidad en `auditService.ts`, eliminación del `fetch` externo a `api.ipify.org`, trazabilidad de arqueos (`Closing.tsx`), descuentos/ajustes y enmiendas/anulaciones (`POS.tsx`).
-> - [~] **Fase 4 (Cabeceras de Red & CSP):** `object-src 'none'; base-uri 'self';` aplicado en `vercel.json`. **Deuda pendiente:** retirar `'unsafe-inline'` y `'unsafe-eval'` de `script-src` tras migrar/validar scripts externos y probar en modo `Report-Only` antes de enforce estricto.
+> - [x] **Fase 4 (Cabeceras de Red & CSP):** `public/cache-recovery.js` externo y **CSP estricta activa (enforced)** en `vercel.json` (`object-src 'none'; base-uri 'self'; form-action 'self'`, `script-src` sin `'unsafe-inline'` ni `'unsafe-eval'`).
 >
 > ⚠️ **REGLA DE ORO:** Todas las validaciones y pruebas se ejecutan exclusivamente en Supabase DEV (`jnyyaclrelqcqzjummwe`). PROD (`nmovxyaibnixvxtepbod`) permanece intocado.
 

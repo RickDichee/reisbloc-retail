@@ -200,17 +200,24 @@ export default function Settings() {
                 </div>
 
                 {/* Tabs Bar */}
-                <div className="flex gap-2 overflow-x-auto pb-2">
+                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
                     {tabs.filter(t => t.enabled !== false).map(tab => (
                         <button
                             key={tab.id}
+                            type="button"
                             onClick={() => setActiveTab(tab.id)}
-                            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold transition-all whitespace-nowrap ${activeTab === tab.id
-                                ? 'bg-slate-900 text-white shadow-xl'
-                                : 'bg-white text-slate-500 border border-slate-100 hover:border-slate-200'
-                                }`}
+                            className="flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl font-semibold text-xs sm:text-[13px] transition-all whitespace-nowrap border"
+                            style={activeTab === tab.id ? {
+                                backgroundColor: 'var(--primary)',
+                                borderColor: 'var(--primary)',
+                                color: '#FFFFFF'
+                            } : {
+                                backgroundColor: 'var(--bg-surface)',
+                                borderColor: 'var(--border-light)',
+                                color: 'var(--text-secondary)'
+                            }}
                         >
-                            <tab.icon size={20} />
+                            <tab.icon size={16} />
                             {tab.label}
                         </button>
                     ))}
