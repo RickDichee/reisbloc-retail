@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Product } from '@/types'
 import { Package, AlertTriangle, ShoppingBag } from 'lucide-react'
 import { resolveProductPackPricing } from '@/utils/packPricing'
@@ -34,6 +35,7 @@ export function ProductGrid({
   showPackageOption = false,
   onTogglePackageMode
 }: ProductGridProps) {
+  const { t } = useTranslation()
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
 
   const isPackageMode = showPackageOption && (externalIsPackageMode !== undefined ? externalIsPackageMode : false)
@@ -80,9 +82,9 @@ export function ProductGrid({
               {isPackageMode ? <Package size={16} /> : <ShoppingBag size={16} />}
             </div>
             <div>
-              <p className="text-[11px] font-semibold leading-none" style={{ color: 'var(--text-secondary)' }}>Modo de venta</p>
+              <p className="text-[11px] font-semibold leading-none" style={{ color: 'var(--text-secondary)' }}>{t('pos.saleMode')}</p>
               <p className="text-xs font-bold leading-tight mt-0.5" style={{ color: 'var(--text-main)' }}>
-                {isPackageMode ? 'Paquete completo' : 'Pieza individual'}
+                {isPackageMode ? t('pos.packMode') : t('pos.pieceMode')}
               </p>
             </div>
           </div>
@@ -107,7 +109,7 @@ export function ProductGrid({
                 }}
               >
                 <ShoppingBag size={13} />
-                <span>Pieza</span>
+                <span>{t('pos.piece')}</span>
               </button>
               <button
                 type="button"
@@ -118,13 +120,13 @@ export function ProductGrid({
                 style={!isPackageMode ? { color: 'var(--text-secondary)' } : undefined}
               >
                 <Package size={13} />
-                <span>Paquete</span>
+                <span>{t('pos.pack')}</span>
               </button>
             </div>
           ) : (
             <div className="px-3 py-1 bg-amber-100 text-amber-900 border border-amber-300/70 font-bold text-xs rounded-xl flex items-center gap-1.5">
               <Package size={14} />
-              <span>Paquete</span>
+              <span>{t('pos.pack')}</span>
             </div>
           )}
         </div>
@@ -153,7 +155,7 @@ export function ProductGrid({
               color: 'var(--text-secondary)'
             }}
           >
-            Todo <span className="tabular-nums opacity-75 ml-0.5">({products.length})</span>
+            {t('common.all')} <span className="tabular-nums opacity-75 ml-0.5">({products.length})</span>
           </button>
           {categories.map(cat => {
             const count = products.filter(p => (p.category || 'General') === cat).length
@@ -195,8 +197,8 @@ export function ProductGrid({
             >
               <Package size={22} />
             </div>
-            <p className="text-sm font-bold" style={{ color: 'var(--text-main)' }}>No hay productos disponibles</p>
-            <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Prueba con otra categoría o búsqueda</p>
+            <p className="text-sm font-bold" style={{ color: 'var(--text-main)' }}>{t('pos.noProducts')}</p>
+            <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>{t('pos.noProductsHint')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3 pb-28 lg:pb-6">
@@ -236,11 +238,11 @@ export function ProductGrid({
                   {isPackageMode && (
                     hasConfiguredPack ? (
                       <div className="bg-amber-100 text-amber-900 border-b border-amber-200 font-bold text-[11px] px-2 py-1 text-center">
-                        Paquete · {packQty} pzas
+                        {t('pos.packBadge', { qty: packQty })}
                       </div>
                     ) : (
                       <div className="bg-rose-100 text-rose-800 border-b border-rose-200 font-bold text-[11px] px-2 py-1 text-center">
-                        Definir pzas/paq
+                        {t('pos.definePackQty')}
                       </div>
                     )
                   )}
@@ -319,7 +321,7 @@ export function ProductGrid({
                           {currency.format(isPackageMode ? unitPackPrice : rawPrice)}
                         </span>
                         <span className="text-[11px] font-medium shrink-0" style={{ color: 'var(--text-secondary)' }}>
-                          {isPackageMode ? '/pz' : 'c/u'}
+                          {isPackageMode ? t('pos.perPiecePack') : t('pos.each')}
                         </span>
                       </div>
 
@@ -328,7 +330,7 @@ export function ProductGrid({
                         <div className="shrink-0">
                           {isOutOfStock(product) ? (
                             <span className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200/80 px-1.5 py-0.5 rounded-md font-bold inline-flex items-center gap-0.5">
-                              <AlertTriangle size={10} /> Agotado
+                              <AlertTriangle size={10} /> {t('pos.outOfStock')}
                             </span>
                           ) : isLowStock(product) ? (
                             <span className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-md font-bold tabular-nums inline-flex items-center gap-0.5">

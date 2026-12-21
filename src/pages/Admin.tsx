@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, Link } from 'react-router-dom'
 import { useAppStore } from '@/store/appStore'
 import { BRANDING, isSanJudasUserEmail } from '@/config/branding'
@@ -52,6 +53,7 @@ import PromotionsManager from '@/components/admin/PromotionsManager'
 type AdminTab = 'hub' | 'users' | 'inventory' | 'clients' | 'purchases' | 'llm' | 'marketing' | 'reports' | 'closing' | 'integrations' | 'promotions' | 'ecommerce' | 'support' | 'logs' | 'analytics'
 
 export default function Admin() {
+  const { t } = useTranslation()
   const { currentUser, organizationSettings, isInitializing } = useAppStore()
   const navigate = useNavigate()
   const { canManageUsers, canManageInventory } = usePermissions()
@@ -123,18 +125,18 @@ export default function Admin() {
 
   const tabs = [
     { id: 'analytics' as AdminTab, label: 'Analytics', icon: Activity, enabled: canShowAiModules },
-    { id: 'reports' as AdminTab, label: 'Reportes', icon: BarChart3, enabled: true },
-    { id: 'closing' as AdminTab, label: 'Cierre de Caja', icon: DollarSign, enabled: true },
-    { id: 'users' as AdminTab, label: 'Personal', icon: UserCheck, enabled: canManageUsers },
-    { id: 'inventory' as AdminTab, label: 'Inventario', icon: Package, enabled: canManageInventory },
-    { id: 'promotions' as AdminTab, label: 'Promociones', icon: Percent, enabled: true },
-    { id: 'clients' as AdminTab, label: 'Clientes', icon: Users, enabled: true },
-    { id: 'purchases' as AdminTab, label: 'Compras', icon: ShoppingCart, enabled: true },
-    { id: 'marketing' as AdminTab, label: 'Marketing AI', icon: Megaphone, enabled: canShowAiModules },
-    { id: 'integrations' as AdminTab, label: 'Integraciones', icon: Puzzle, enabled: canShowIntegrations },
-    { id: 'llm' as AdminTab, label: 'IA Assistant', icon: Bot, enabled: canShowAiModules },
-    { id: 'logs' as AdminTab, label: 'Auditoría', icon: History, enabled: true },
-    { id: 'support' as AdminTab, label: 'Ayuda y Soporte', icon: LifeBuoy, enabled: true },
+    { id: 'reports' as AdminTab, label: t('admin.tabs.reports'), icon: BarChart3, enabled: true },
+    { id: 'closing' as AdminTab, label: t('admin.tabs.closing'), icon: DollarSign, enabled: true },
+    { id: 'users' as AdminTab, label: t('admin.tabs.users'), icon: UserCheck, enabled: canManageUsers },
+    { id: 'inventory' as AdminTab, label: t('admin.tabs.inventory'), icon: Package, enabled: canManageInventory },
+    { id: 'promotions' as AdminTab, label: t('admin.tabs.promotions'), icon: Percent, enabled: true },
+    { id: 'clients' as AdminTab, label: t('admin.tabs.clients'), icon: Users, enabled: true },
+    { id: 'purchases' as AdminTab, label: t('admin.tabs.purchases'), icon: ShoppingCart, enabled: true },
+    { id: 'marketing' as AdminTab, label: t('admin.tabs.marketing'), icon: Megaphone, enabled: canShowAiModules },
+    { id: 'integrations' as AdminTab, label: t('admin.tabs.integrations'), icon: Puzzle, enabled: canShowIntegrations },
+    { id: 'llm' as AdminTab, label: t('admin.tabs.llm'), icon: Bot, enabled: canShowAiModules },
+    { id: 'logs' as AdminTab, label: t('admin.tabs.logs'), icon: History, enabled: true },
+    { id: 'support' as AdminTab, label: t('admin.tabs.support'), icon: LifeBuoy, enabled: true },
   ]
 
   return (
@@ -142,8 +144,8 @@ export default function Admin() {
       <div className="space-y-6">
         {/* Header - Modular Light Theme-Aware */}
         <PageHeader
-          title="Administración"
-          subtitle={isBrandedTenant ? BRANDING.receiptTagline : 'Panel de control operativo y gestión'}
+          title={t('admin.title')}
+          subtitle={isBrandedTenant ? BRANDING.receiptTagline : t('admin.subtitle')}
           badge={organizationSettings?.businessName || organizationSettings?.name || BRANDING.appName}
           icon={Shield}
           actions={
@@ -152,7 +154,7 @@ export default function Admin() {
               className="btn-primary gap-2 text-xs sm:text-[13px] py-2 px-4 min-h-[40px]"
             >
               <ShoppingCart size={16} />
-              <span>Ir al POS</span>
+              <span>{t('admin.goToPos')}</span>
             </Link>
           }
         />
@@ -164,7 +166,7 @@ export default function Admin() {
             className="flex items-center gap-2 px-6 py-3 bg-white rounded-xl shadow-sm border border-slate-100 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all"
           >
             <ArrowLeft size={18} />
-            Volver al Hub
+            {t('admin.backToHub')}
           </button>
         )}
 
@@ -251,7 +253,7 @@ export default function Admin() {
                 <AdminCard
                   key={tab.id}
                   title={tab.label}
-                  subtitle="Gestionar módulo"
+                  subtitle={t('admin.manageModule')}
                   icon={tab.icon}
                   onClick={() => {
                     if (tab.id === 'reports') navigate('/reports')

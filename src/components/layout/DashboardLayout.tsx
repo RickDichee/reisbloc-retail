@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/store/appStore';
 import { BRANDING, isSanJudasUserEmail } from '@/config/branding';
 import { tenantHasFeature } from '@/config/tenantFeatures';
@@ -36,6 +37,7 @@ interface DashboardLayoutProps {
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { t } = useTranslation();
     const { currentUser, organizationSettings, accessibility } = useAppStore();
     const { logout } = useAuth();
     const { planName } = usePlanLimits();
@@ -67,47 +69,52 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
 
     const sections = [
         {
-            title: 'Operación en Caja',
+            titleKey: 'registerOps',
+            title: t('nav.sections.registerOps'),
             roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'],
             items: [
-                { label: 'Punto de Venta', desc: 'Cobro, tickets y apartados', icon: Banknote, path: '/pos', color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'] },
-                { label: 'Cocina (KDS)', desc: 'Comandas en tiempo real', icon: ChefHat, path: '/kitchen', color: 'bg-amber-50 text-amber-700 border-amber-200', roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'] },
-                { label: 'Cierre de Caja', desc: 'Arqueo y balance de turno', icon: DollarSign, path: '/closing', color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin', 'manager', 'cashier', 'supervisor'] },
-                { label: 'Tienda en Línea', desc: 'Catálogo y pedidos web', icon: Store, path: '/ecommerce', color: 'bg-cyan-50 text-cyan-600 border-cyan-200', roles: ['admin', 'manager'] }
+                { label: t('nav.pos'), desc: t('nav.desc.pos'), icon: Banknote, path: '/pos', color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'] },
+                { label: t('nav.kitchen'), desc: t('nav.desc.kitchen'), icon: ChefHat, path: '/kitchen', color: 'bg-amber-50 text-amber-700 border-amber-200', roles: ['admin', 'manager', 'cashier', 'employee', 'supervisor'] },
+                { label: t('nav.closing'), desc: t('nav.desc.closing'), icon: DollarSign, path: '/closing', color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin', 'manager', 'cashier', 'supervisor'] },
+                { label: t('nav.ecommerce'), desc: t('nav.desc.ecommerce'), icon: Store, path: '/ecommerce', color: 'bg-cyan-50 text-cyan-600 border-cyan-200', roles: ['admin', 'manager'] }
             ]
         },
         {
-            title: 'Inventario & Catálogo',
+            titleKey: 'inventoryCatalog',
+            title: t('nav.sections.inventoryCatalog'),
             roles: ['admin', 'manager', 'supervisor', 'cashier'],
             items: [
-                { label: 'Inventario', desc: 'Stock y códigos de barra', icon: Package, path: '/inventory', color: 'bg-blue-50 text-blue-600 border-blue-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
-                { label: 'Recetas e Insumos', desc: 'Materia prima y costos', icon: UtensilsCrossed, path: '/recipes', color: 'bg-amber-50 text-amber-700 border-amber-200', roles: ['admin', 'manager', 'supervisor'] },
-                { label: 'Compras', desc: 'Entradas y proveedores', icon: Coins, path: '/purchases', color: 'bg-orange-50 text-orange-600 border-orange-200', roles: ['admin', 'manager'] }
+                { label: t('nav.inventory'), desc: t('nav.desc.inventory'), icon: Package, path: '/inventory', color: 'bg-blue-50 text-blue-600 border-blue-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
+                { label: t('nav.recipes'), desc: t('nav.desc.recipes'), icon: UtensilsCrossed, path: '/recipes', color: 'bg-amber-50 text-amber-700 border-amber-200', roles: ['admin', 'manager', 'supervisor'] },
+                { label: t('nav.purchases'), desc: t('nav.desc.purchases'), icon: Coins, path: '/purchases', color: 'bg-orange-50 text-orange-600 border-orange-200', roles: ['admin', 'manager'] }
             ]
         },
         {
-            title: 'Clientes & Finanzas',
+            titleKey: 'clientsFinance',
+            title: t('nav.sections.clientsFinance'),
             roles: ['admin', 'manager', 'supervisor'],
             items: [
-                { label: 'Clientes', desc: 'Historial, saldos y crédito', icon: Users, path: '/clients', color: 'bg-purple-50 text-purple-600 border-purple-200', roles: ['admin', 'manager', 'supervisor'] },
-                { label: 'Reportes', desc: 'Ventas y rendimiento', icon: BarChart3, path: '/reports', color: 'bg-teal-50 text-teal-600 border-teal-200', roles: ['admin', 'manager', 'supervisor'] }
+                { label: t('nav.clients'), desc: t('nav.desc.clients'), icon: Users, path: '/clients', color: 'bg-purple-50 text-purple-600 border-purple-200', roles: ['admin', 'manager', 'supervisor'] },
+                { label: t('nav.reports'), desc: t('nav.desc.reports'), icon: BarChart3, path: '/reports', color: 'bg-teal-50 text-teal-600 border-teal-200', roles: ['admin', 'manager', 'supervisor'] }
             ]
         },
         {
-            title: 'Inteligencia Artificial',
+            titleKey: 'ai',
+            title: t('nav.sections.ai'),
             roles: ['admin', 'manager'],
             items: [
-                { label: 'Marketing IA', desc: 'Promociones automáticas', icon: Megaphone, path: '/marketing', color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200', roles: ['admin', 'manager'] },
-                { label: 'Agente IA', desc: 'Asistente de negocio virtual', icon: Bot, path: '/agent', color: 'bg-sky-50 text-sky-600 border-sky-200', roles: ['admin', 'manager'] },
-                { label: 'Analytics', desc: 'Métricas predictivas', icon: TrendingUp, path: '/analytics', color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager'] }
+                { label: t('nav.marketing'), desc: t('nav.desc.marketing'), icon: Megaphone, path: '/marketing', color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200', roles: ['admin', 'manager'] },
+                { label: t('nav.agent'), desc: t('nav.desc.agent'), icon: Bot, path: '/agent', color: 'bg-sky-50 text-sky-600 border-sky-200', roles: ['admin', 'manager'] },
+                { label: t('nav.analytics'), desc: t('nav.desc.analytics'), icon: TrendingUp, path: '/analytics', color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager'] }
             ]
         },
         {
-            title: 'Configuración & Sistema',
+            titleKey: 'settingsSystem',
+            title: t('nav.sections.settingsSystem'),
             roles: ['admin', 'manager'],
             items: [
-                { label: 'Administración', desc: 'Usuarios, roles y accesos', icon: Shield, path: '/admin', color: 'bg-rose-50 text-rose-600 border-rose-200', roles: ['admin'] },
-                { label: 'Configuración', desc: 'Ajustes de ticket y empresa', icon: Settings, path: '/settings', color: 'bg-slate-100 text-slate-600 border-slate-200', roles: ['admin', 'manager'] }
+                { label: t('nav.admin'), desc: t('nav.desc.admin'), icon: Shield, path: '/admin', color: 'bg-rose-50 text-rose-600 border-rose-200', roles: ['admin'] },
+                { label: t('nav.settings'), desc: t('nav.desc.settings'), icon: Settings, path: '/settings', color: 'bg-slate-100 text-slate-600 border-slate-200', roles: ['admin', 'manager'] }
             ]
         }
     ];
@@ -125,7 +132,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
         });
         if (visibleItems.length === 0) return [];
         return [
-            { label: sec.title === 'Inteligencia Artificial' && !canShowAiModules ? 'Analítica & Proyecciones' : sec.title, isHeader: true },
+            { label: (sec as any).titleKey === 'ai' && !canShowAiModules ? t('nav.sections.analyticsProjections') : sec.title, isHeader: true },
             ...visibleItems
         ];
     });
@@ -138,16 +145,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
     // 4 core mobile bottom items (+ botón Menú)
     const mobileBottomItems = canShowKds
         ? [
-            { label: 'POS', icon: Banknote, path: '/pos' },
-            { label: 'Cocina', icon: ChefHat, path: '/kitchen' },
-            { label: 'Stock', icon: Package, path: '/inventory' },
-            { label: 'Cierre', icon: DollarSign, path: '/closing' },
+            { label: t('nav.posShort'), icon: Banknote, path: '/pos' },
+            { label: t('nav.kitchenShort'), icon: ChefHat, path: '/kitchen' },
+            { label: t('nav.inventoryShort'), icon: Package, path: '/inventory' },
+            { label: t('nav.closingShort'), icon: DollarSign, path: '/closing' },
         ]
         : [
-            { label: 'POS', icon: Banknote, path: '/pos' },
-            { label: 'Stock', icon: Package, path: '/inventory' },
-            { label: 'Clientes', icon: Users, path: '/clients' },
-            { label: 'Cierre', icon: DollarSign, path: '/closing' },
+            { label: t('nav.posShort'), icon: Banknote, path: '/pos' },
+            { label: t('nav.inventoryShort'), icon: Package, path: '/inventory' },
+            { label: t('nav.clients'), icon: Users, path: '/clients' },
+            { label: t('nav.closingShort'), icon: DollarSign, path: '/closing' },
         ];
 
     // En móvil/drawer abierto NUNCA colapsar labels (isMini solo aplica en desktop)
@@ -332,7 +339,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                             className="w-full flex items-center rounded-xl text-amber-800 bg-amber-50 hover:bg-amber-100 transition-colors text-xs font-semibold border border-amber-200/80 gap-2 px-3 py-2 mb-1.5"
                         >
                             <Building2 size={15} className="shrink-0" />
-                            <span className="truncate">Cambiar Negocio</span>
+                            <span className="truncate">{t('nav.switchOrg')}</span>
                         </button>
                     )}
 
@@ -344,7 +351,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                         }`}
                     >
                         <LogOut size={15} className="shrink-0" />
-                        {!isCollapsed && <span className="animate-fadeIn">Cerrar Sesión</span>}
+                        {!isCollapsed && <span className="animate-fadeIn">{t('auth.logout')}</span>}
                     </button>
 
                     {/* Collapse Toggle Button (Desktop Only) */}
@@ -353,8 +360,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                         onClick={toggleMini}
                         className="hidden lg:flex mt-2 w-full items-center justify-center p-1.5 rounded-xl bg-white border border-[var(--border-light)] hover:bg-[var(--surface-muted)] transition-colors"
                         style={{ color: 'var(--text-secondary)' }}
-                        title={isMini ? 'Expandir Barra Lateral' : 'Contraer Barra Lateral'}
-                        aria-label={isMini ? 'Expandir barra lateral' : 'Contraer barra lateral'}
+                        title={isMini ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
+                        aria-label={isMini ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
                     >
                         {isMini ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
                     </button>
@@ -407,7 +414,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
                             style={{ color: 'var(--text-secondary)' }}
                         >
                             <Menu size={18} />
-                            <span className="text-[11px] tracking-tight text-center font-medium">Menú</span>
+                            <span className="text-[11px] tracking-tight text-center font-medium">{t('nav.menu')}</span>
                         </button>
                     </div>
                 )}

@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getActiveLocale } from '@/i18n'
 import logger from '@/utils/logger'
 import auditService from '@/services/auditService'
 import { Navigate } from 'react-router-dom'
@@ -35,6 +37,8 @@ import {
 import { BRANDING } from '@/config/branding'
 
 export default function Closing() {
+  const { t, i18n } = useTranslation()
+  const activeLocale = getActiveLocale(i18n.resolvedLanguage || i18n.language)
   const { currentUser } = useAppStore()
   const { isAdmin } = usePermissions()
 
@@ -476,7 +480,7 @@ export default function Closing() {
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
         <div className="text-center">
           <Loader size={48} className="animate-spin text-emerald-500 mx-auto mb-4" />
-          <p className="text-slate-500 font-bold">Cargando datos de cierre...</p>
+          <p className="text-slate-500 font-bold">{t('closing.loading')}</p>
         </div>
       </div>
     )
@@ -489,12 +493,12 @@ export default function Closing() {
       <div className="relative space-y-6">
         {/* Header - Modular Light Theme-Aware */}
         <PageHeader
-          title="Cierre de Caja"
+          title={t('closing.title')}
           subtitle={(() => {
             const [y, m, d] = selectedDate.split('-').map(Number)
-            return new Date(y, m - 1, d).toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+            return new Date(y, m - 1, d).toLocaleDateString(activeLocale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
           })()}
-          badge="Finanzas"
+          badge={t('closing.badge')}
           icon={DollarSign}
           actions={
             <>
@@ -523,8 +527,8 @@ export default function Closing() {
                 onClick={() => loadClosingData()}
                 className="p-2.5 min-h-[40px] min-w-[40px] rounded-xl border flex items-center justify-center transition-colors hover:bg-[var(--surface-muted)] active:scale-95"
                 style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
-                title="Actualizar datos de cierre"
-                aria-label="Actualizar datos de cierre"
+                title={t('closing.refreshTitle')}
+                aria-label={t('closing.refreshTitle')}
               >
                 <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
               </button>
@@ -546,8 +550,8 @@ export default function Closing() {
             <AlertCircle size={24} />
           </div>
           <div>
-            <p className="font-black text-amber-900 uppercase tracking-wide text-xs mb-1">Aviso Importante</p>
-            <p className="text-amber-800 font-medium text-sm leading-relaxed">Este proceso generará un cierre oficial del día. Revisa todos los números antes de confirmar.</p>
+            <p className="font-black text-amber-900 uppercase tracking-wide text-xs mb-1">{t('closing.noticeTitle')}</p>
+            <p className="text-amber-800 font-medium text-sm leading-relaxed">{t('closing.noticeBody')}</p>
           </div>
         </div>
 
@@ -555,9 +559,9 @@ export default function Closing() {
         {closingData && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { label: 'Total Ventas', value: closingData.totalSales, icon: DollarSign, color: ' text-emerald-600', bg: 'bg-emerald-50' },
-              { label: 'Transacciones', value: closingData.transactionCount, icon: BarChart, color: 'text-slate-600', bg: 'bg-slate-50', isCount: true },
-              { label: 'Ticket Promedio', value: closingData.averageTicket, icon: TrendingUp, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+              { label: t('closing.totalSales'), value: closingData.totalSales, icon: DollarSign, color: ' text-emerald-600', bg: 'bg-emerald-50' },
+              { label: t('closing.transactions'), value: closingData.transactionCount, icon: BarChart, color: 'text-slate-600', bg: 'bg-slate-50', isCount: true },
+              { label: t('closing.averageTicket'), value: closingData.averageTicket, icon: TrendingUp, color: 'text-indigo-600', bg: 'bg-indigo-50' },
             ].map((item, idx) => (
               <div key={idx} className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 hover:shadow-xl transition-all duration-300 group">
                 <div className="flex justify-between items-start mb-4">

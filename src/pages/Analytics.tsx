@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import { useAppStore } from '@/store/appStore'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -33,6 +34,7 @@ import {
 } from 'recharts'
 
 export default function Analytics() {
+  const { t } = useTranslation()
   const { currentUser, products: storeProducts } = useAppStore()
   const permissions = usePermissions()
   const canAccess = permissions.isAdmin || currentUser?.role === 'admin' || currentUser?.role === 'manager' || currentUser?.role === 'supervisor'
@@ -260,9 +262,9 @@ export default function Analytics() {
       <div className="space-y-6 animate-fadeIn">
         {/* Header - Modular Light Theme-Aware */}
         <PageHeader
-          title="Analítica & Proyecciones"
-          subtitle="Estadísticas operativas, valor de inventario y pronóstico basado en ventas reales"
-          badge="En vivo"
+          title={t('analytics.title')}
+          subtitle={t('analytics.subtitle')}
+          badge={t('analytics.badge')}
           icon={TrendingUp}
           actions={
             <button
@@ -272,7 +274,7 @@ export default function Analytics() {
               className="btn-secondary gap-2 text-xs py-2 px-4 min-h-[40px] disabled:opacity-50"
             >
               <RefreshCw size={15} className={loading || aiLoading ? 'animate-spin' : ''} />
-              <span>Actualizar Análisis</span>
+              <span>{t('analytics.refresh')}</span>
             </button>
           }
         />
@@ -281,7 +283,7 @@ export default function Analytics() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white rounded-3xl p-5 shadow-xs border border-slate-200/80">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Ventas (Últimos 30d)</span>
+              <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">{t('analytics.sales30d')}</span>
               <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
                 <DollarSign size={18} />
               </div>
@@ -290,15 +292,15 @@ export default function Analytics() {
               ${stats.totalSales30d.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-slate-500 font-semibold mt-1.5 flex items-center gap-1">
-              <span>{stats.txCount30d} tickets cobrados</span>
+              <span>{stats.txCount30d} {t('analytics.ticketsPaid')}</span>
               <span>·</span>
-              <span>Prom: ${stats.avgTicket.toFixed(0)}</span>
+              <span>{t('analytics.avgShort')} ${stats.avgTicket.toFixed(0)}</span>
             </p>
           </div>
 
           <div className="rb-surface rounded-2xl p-5">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>Proyección Próx. 7 Días</span>
+              <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>{t('analytics.projection7d')}</span>
               <div
                 className="p-2.5 rounded-xl border"
                 style={{
@@ -314,7 +316,7 @@ export default function Analytics() {
               ${stats.projectedNext7Days.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs font-medium mt-1.5 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-              Proyección 30d: ${stats.projectedNext30Days.toLocaleString('es-MX', { maximumFractionDigits: 0 })} MXN
+              {t('analytics.projection30d')} ${stats.projectedNext30Days.toLocaleString('es-MX', { maximumFractionDigits: 0 })} MXN
             </p>
           </div>
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { OrderItem, Order } from '@/types'
 import { LucideIcon, ShoppingBag, Plus, Minus, Trash2, Pencil } from 'lucide-react'
 
@@ -36,6 +37,7 @@ export function OrderPanel({
   onUpdatePrice,
   icon: Icon = ShoppingBag
 }: OrderPanelProps) {
+  const { t } = useTranslation()
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null)
   const [editingPriceVal, setEditingPriceVal] = useState<string>('')
   const [editingQtyId, setEditingQtyId] = useState<string | null>(null)
@@ -73,11 +75,11 @@ export function OrderPanel({
           <div className="flex items-center gap-1.5">
             <Icon className="shrink-0" style={{ color: 'var(--primary)' }} size={17} />
             <h2 className="text-sm font-extrabold tracking-tight" style={{ color: 'var(--text-main)' }}>
-              Ticket #{tableNumber}
+              {t('pos.ticket')} #{tableNumber}
             </h2>
           </div>
           <p className="text-[11px] font-medium mt-0.5 tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-            {items.length} prod · {totalPieces} pzas
+            {t('pos.productsAndPieces', { count: items.length, pieces: totalPieces })}
           </p>
         </div>
 
@@ -87,10 +89,10 @@ export function OrderPanel({
               type="button"
               onClick={onClear}
               className="px-2 py-1.5 min-h-[32px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition-colors"
-              title="Vaciar ticket y liberar caja para nuevas ventas"
+              title={t('pos.clearTicketTitle')}
             >
               <Trash2 size={12} />
-              <span>Limpiar</span>
+              <span>{t('pos.clearTicket')}</span>
             </button>
           )}
 
@@ -120,8 +122,8 @@ export function OrderPanel({
           >
             <ShoppingBag size={20} className="opacity-70" />
           </div>
-          <p className="text-xs font-bold" style={{ color: 'var(--text-main)' }}>Ticket vacío</p>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>Toca productos para agregarlos</p>
+          <p className="text-xs font-bold" style={{ color: 'var(--text-main)' }}>{t('pos.emptyTicket')}</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{t('pos.emptyTicketHint')}</p>
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto space-y-2 py-2.5 pr-1 custom-scrollbar">
@@ -207,14 +209,14 @@ export function OrderPanel({
                           borderColor: 'var(--primary-soft-border)',
                           color: 'var(--primary)'
                         }}
-                        title="Haz clic para modificar el precio unitario de este artículo"
+                        title={t('pos.editPriceTitle')}
                       >
                         <span>{currency.format(item.unitPrice)}</span>
                         <Pencil size={11} className="opacity-75" />
                       </button>
                       {(item as any).originalPrice !== undefined && Number((item as any).originalPrice) !== Number(item.unitPrice) && (
                         <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-md tabular-nums">
-                          Ajustado
+                          {t('pos.adjusted')}
                         </span>
                       )}
                     </div>
@@ -249,7 +251,7 @@ export function OrderPanel({
                     className="text-[11px] font-semibold hover:underline"
                     style={{ color: 'var(--text-secondary)' }}
                   >
-                    + Nota
+                    {t('pos.addNote')}
                   </button>
                 )}
 
@@ -269,8 +271,8 @@ export function OrderPanel({
                         borderColor: 'var(--border-light)',
                         color: 'var(--text-main)'
                       }}
-                      title="Disminuir (si llega a 0 se elimina)"
-                      aria-label="Disminuir cantidad"
+                      title={t('pos.decreaseQty')}
+                      aria-label={t('pos.decreaseQty')}
                     >
                       <Minus size={12} />
                     </button>
@@ -307,7 +309,7 @@ export function OrderPanel({
                         }}
                         className="min-w-[30px] h-7 px-1.5 text-center font-bold text-xs tabular-nums rounded-lg transition-colors cursor-text hover:bg-white"
                         style={{ color: 'var(--text-main)' }}
-                        title="Haz clic para escribir la cantidad con el teclado"
+                        title={t('pos.editQtyTitle')}
                       >
                         {item.quantity}
                       </button>
@@ -318,7 +320,7 @@ export function OrderPanel({
                       onClick={() => onIncrement(item.id)}
                       className="w-7 h-7 text-white rounded-lg font-bold flex items-center justify-center transition-opacity hover:opacity-90"
                       style={{ backgroundColor: 'var(--primary)' }}
-                      aria-label="Aumentar cantidad"
+                      aria-label={t('pos.increaseQty')}
                     >
                       <Plus size={12} />
                     </button>
@@ -328,8 +330,8 @@ export function OrderPanel({
                     onClick={() => onRemove(item.id)}
                     className="p-1.5 rounded-lg transition-colors hover:bg-rose-50 hover:text-rose-600"
                     style={{ color: 'var(--text-secondary)' }}
-                    title="Eliminar producto del ticket"
-                    aria-label="Eliminar producto"
+                    title={t('pos.removeItem')}
+                    aria-label={t('pos.removeItem')}
                   >
                     <Trash2 size={14} />
                   </button>

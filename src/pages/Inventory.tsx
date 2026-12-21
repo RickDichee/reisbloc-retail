@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import { Package, Plus, Search, AlertTriangle, Share2, Edit2, Printer, ExternalLink } from 'lucide-react'
 import { useAppStore } from '@/store/appStore'
@@ -15,6 +16,7 @@ import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
 import { BRANDING } from '@/config/branding'
 
 export default function Inventory() {
+  const { t } = useTranslation()
   const { products, setProducts, currentUser } = useAppStore()
   const { hasAnyRole } = usePermissions()
   const normalizedRole = (currentUser?.role || '').toLowerCase()
@@ -112,9 +114,9 @@ export default function Inventory() {
       <div className="relative space-y-4 sm:space-y-5 p-2 sm:p-0">
         {/* Header - Modular Light Theme-Aware */}
         <PageHeader
-          title="Inventario"
-          subtitle="Gestión de existencias, precios y códigos de barra"
-          badge="Stock Central"
+          title={t('inventory.title')}
+          subtitle={t('inventory.subtitle')}
+          badge={t('inventory.badge')}
           icon={Package}
           actions={
             <>
@@ -124,7 +126,7 @@ export default function Inventory() {
                   onClick={() => setShowImportModal(true)}
                   className="btn-secondary text-xs py-2 px-3.5 min-h-[40px]"
                 >
-                  Importar
+                  {t('common.import')}
                 </button>
               )}
               {canCreateProduct && (
@@ -134,7 +136,7 @@ export default function Inventory() {
                   className="btn-primary flex-1 sm:flex-initial gap-1.5 text-xs py-2 px-4 min-h-[40px]"
                 >
                   <Plus size={16} />
-                  <span>Nuevo Producto</span>
+                  <span>{t('inventory.newProduct')}</span>
                 </button>
               )}
             </>
@@ -148,7 +150,7 @@ export default function Inventory() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} size={16} />
               <input
                 type="text"
-                placeholder="Buscar por nombre, categoría, SKU o código..."
+                placeholder={t('inventory.searchPlaceholder')}
                 className="w-full pl-9 pr-3 py-1.5 bg-transparent border-none rounded-xl focus:ring-0 outline-none font-medium text-xs sm:text-sm"
                 style={{ color: 'var(--text-main)' }}
                 value={searchTerm}
@@ -170,12 +172,12 @@ export default function Inventory() {
               } : undefined}
             >
               <AlertTriangle size={14} />
-              <span className="hidden xs:inline">Stock Bajo</span>
+              <span className="hidden xs:inline">{t('inventory.lowStock')}</span>
             </button>
           </div>
 
           <div className="rb-surface rounded-2xl px-4 py-2 flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Productos:</span>
+            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{t('inventory.productsCount')}</span>
             <div className="flex items-center gap-1.5">
               <span className="text-base font-extrabold tabular-nums leading-none" style={{ color: 'var(--text-main)' }}>
                 {filteredProducts.length}
@@ -211,7 +213,7 @@ export default function Inventory() {
                     {product.hasInventory && Number(product.currentStock) <= Number(product.minimumStock) && (
                       <div className="absolute top-1.5 right-1.5 bg-rose-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5">
                         <AlertTriangle size={10} />
-                        <span>Bajo</span>
+                        <span>{t('inventory.low')}</span>
                       </div>
                     )}
                   </div>
@@ -281,7 +283,7 @@ export default function Inventory() {
                 <div className="flex items-baseline justify-between pt-2 border-t mt-auto" style={{ borderTopColor: 'var(--border-light)' }}>
                   <div>
                     <p className="text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-                      {tenantHasFeature(currentUser?.organizationId || null, 'packLabel') ? 'Pqte' : 'Precio'}
+                      {tenantHasFeature(currentUser?.organizationId || null, 'packLabel') ? t('inventory.packLabel') : t('inventory.priceLabel')}
                     </p>
                     <div className="text-base sm:text-lg font-extrabold tabular-nums tracking-tight leading-none mt-0.5" style={{ color: 'var(--text-main)' }}>
                       ${Number(product.packPrice || product.price || 0).toFixed(2)}
@@ -309,7 +311,7 @@ export default function Inventory() {
                     className="w-full text-center text-[11px] font-semibold tabular-nums text-emerald-800 bg-emerald-50 border border-emerald-200/80 rounded-lg px-2 py-1.5 transition-colors hover:bg-emerald-100 active:scale-[0.98]"
                     title="Costo unitario (privado) — tocar para editar la ficha"
                   >
-                    Costo ${Number(product.unitCost).toFixed(0)}
+                    {t('inventory.costLabel')} ${Number(product.unitCost).toFixed(0)}
                   </button>
                 )}
               </div>
@@ -324,8 +326,8 @@ export default function Inventory() {
                   onClick={() => handlePrintLabel(product)}
                   className="p-2 min-h-[34px] min-w-[34px] bg-white border hover:bg-[var(--surface-muted)] transition-colors rounded-lg flex items-center justify-center shrink-0"
                   style={{ borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
-                  title="Imprimir Etiqueta Térmica"
-                  aria-label="Imprimir etiqueta térmica"
+                  title={t('inventory.printLabelTitle')}
+                  aria-label={t('inventory.printLabelTitle')}
                 >
                   <Printer size={14} />
                 </button>
@@ -335,8 +337,8 @@ export default function Inventory() {
                     onClick={() => handleSearchOnline(product)}
                     className="p-2 min-h-[34px] min-w-[34px] bg-white border hover:bg-[var(--surface-muted)] transition-colors rounded-lg flex items-center justify-center shrink-0"
                     style={{ borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
-                    title="Buscar precios en Google"
-                    aria-label="Buscar precios en Google"
+                    title={t('inventory.searchOnlineTitle')}
+                    aria-label={t('inventory.searchOnlineTitle')}
                   >
                     <ExternalLink size={14} />
                   </button>
@@ -348,15 +350,15 @@ export default function Inventory() {
                   style={{ borderColor: 'var(--border-light)', color: 'var(--text-main)' }}
                 >
                   <Share2 size={13} />
-                  <span className="hidden xs:inline">Compartir</span>
+                  <span className="hidden xs:inline">{t('common.share')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditingProduct(product)}
                   className="p-2 min-h-[34px] min-w-[34px] text-white rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center shrink-0"
                   style={{ backgroundColor: 'var(--primary)' }}
-                  title="Editar Producto"
-                  aria-label="Editar producto"
+                  title={t('inventory.editProductTitle')}
+                  aria-label={t('inventory.editProductTitle')}
                 >
                   <Edit2 size={14} />
                 </button>
@@ -367,7 +369,7 @@ export default function Inventory() {
 
         {loading && (
           <div className="p-12 text-center text-slate-400 animate-pulse font-bold uppercase tracking-widest">
-            Sincronizando inventario...
+            {t('inventory.syncing')}
           </div>
         )}
 
@@ -375,8 +377,8 @@ export default function Inventory() {
           <div className="bg-white rounded-3xl border-2 border-dashed border-slate-200 p-20 text-center space-y-4">
             <Package size={64} className="mx-auto text-slate-200" />
             <div className="space-y-2">
-              <h3 className="text-xl font-black text-slate-900 uppercase">Sin resultados</h3>
-              <p className="text-slate-400 font-medium">No encontramos productos que coincidan con tu búsqueda.</p>
+              <h3 className="text-xl font-black text-slate-900 uppercase">{t('inventory.emptyTitle')}</h3>
+              <p className="text-slate-400 font-medium">{t('inventory.emptyHint')}</p>
             </div>
           </div>
         )}

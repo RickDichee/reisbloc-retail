@@ -7,7 +7,7 @@ import { tenantHasFeature } from '@/config/tenantFeatures'
 import { useAuth } from '@/hooks/useAuth'
 import { usePermissions } from '@/hooks/usePermissions'
 import { normalizeRole } from '@/config/roles'
-import { changeLanguage } from '@/i18n'
+import { changeLanguage, normalizeLanguage } from '@/i18n'
 import {
   ShoppingCart,
   BarChart3,
@@ -46,7 +46,9 @@ export default function NavBar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false)
 
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const activeLang = normalizeLanguage(i18n.resolvedLanguage || i18n.language)
+  const isEs = activeLang === 'es'
 
   useEffect(() => {
     setSupportsFullscreen(!!document.documentElement.requestFullscreen)
@@ -80,52 +82,52 @@ export default function NavBar() {
   }
 
   const handleLogout = async () => {
-    if (confirm('¿Seguro que deseas cerrar sesión?')) {
+    if (confirm(t('auth.logoutConfirm'))) {
       await logout()
     }
   }
 
   const allNavCategories = [
     {
-      title: 'Operación Diaria',
+      title: t('nav.sections.dailyOps'),
       items: [
-        { path: '/pos', label: 'Punto de Venta', desc: 'Caja rápida y tickets', icon: ShoppingCart, color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager', 'supervisor', 'cashier', 'employee'] },
-        { path: '/closing', label: 'Cierre de Caja', desc: 'Corte y arqueo de turno', icon: DollarSign, color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
-        { path: '/ecommerce', label: 'Tienda en Línea', desc: 'Catálogo y pedidos web', icon: ShoppingBag, color: 'bg-cyan-50 text-cyan-600 border-cyan-200', roles: ['admin', 'manager', 'supervisor'] },
+        { path: '/pos', label: t('nav.pos'), desc: t('nav.desc.pos'), icon: ShoppingCart, color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager', 'supervisor', 'cashier', 'employee'] },
+        { path: '/closing', label: t('nav.closing'), desc: t('nav.desc.closing'), icon: DollarSign, color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
+        { path: '/ecommerce', label: t('nav.ecommerce'), desc: t('nav.desc.ecommerce'), icon: ShoppingBag, color: 'bg-cyan-50 text-cyan-600 border-cyan-200', roles: ['admin', 'manager', 'supervisor'] },
       ]
     },
     {
-      title: 'Inventario y Catálogo',
+      title: t('nav.sections.inventoryCatalog'),
       items: [
-        { path: '/inventory', label: 'Inventario', desc: 'Existencias y stock', icon: Package, color: 'bg-blue-50 text-blue-600 border-blue-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
-        { path: '/purchases', label: 'Compras', desc: 'Entradas y proveedores', icon: ShoppingBag, color: 'bg-orange-50 text-orange-600 border-orange-200', roles: ['admin', 'manager'] },
-        { path: '/wholesale', label: 'Catálogo Mayorista', desc: 'Precios por bulto y volumen', icon: Package, color: 'bg-indigo-50 text-indigo-600 border-indigo-200', roles: ['admin', 'manager'] },
-        { path: '/wholesale-dashboard', label: 'Portal B2B', desc: 'Pedidos de clientes mayoristas', icon: Store, color: 'bg-indigo-50 text-indigo-600 border-indigo-200', roles: ['admin', 'manager', 'wholesaler'] },
+        { path: '/inventory', label: t('nav.inventory'), desc: t('nav.desc.inventory'), icon: Package, color: 'bg-blue-50 text-blue-600 border-blue-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
+        { path: '/purchases', label: t('nav.purchases'), desc: t('nav.desc.purchases'), icon: ShoppingBag, color: 'bg-orange-50 text-orange-600 border-orange-200', roles: ['admin', 'manager'] },
+        { path: '/wholesale', label: t('nav.wholesale'), desc: t('nav.desc.wholesale'), icon: Package, color: 'bg-indigo-50 text-indigo-600 border-indigo-200', roles: ['admin', 'manager'] },
+        { path: '/wholesale-dashboard', label: t('nav.wholesaleDashboard'), desc: t('nav.desc.wholesaleDashboard'), icon: Store, color: 'bg-indigo-50 text-indigo-600 border-indigo-200', roles: ['admin', 'manager', 'wholesaler'] },
       ]
     },
     {
-      title: 'Gestión Comercial',
+      title: t('nav.sections.commercialMgmt'),
       items: [
-        { path: '/clients', label: 'Clientes & Créditos', desc: 'Historial y apartados', icon: Users, color: 'bg-purple-50 text-purple-600 border-purple-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
-        { path: '/reports', label: 'Reportes Financieros', desc: 'Ventas y balance diario', icon: BarChart3, color: 'bg-teal-50 text-teal-600 border-teal-200', roles: ['admin', 'manager', 'supervisor'] },
-        { path: '/invoicing', label: 'Facturación SAT', desc: 'Timbrado CFDI 4.0', icon: Receipt, color: 'bg-rose-50 text-rose-600 border-rose-200', roles: ['admin'] },
+        { path: '/clients', label: t('nav.clientsFull'), desc: t('nav.desc.clients'), icon: Users, color: 'bg-purple-50 text-purple-600 border-purple-200', roles: ['admin', 'manager', 'supervisor', 'cashier'] },
+        { path: '/reports', label: t('nav.reportsFull'), desc: t('nav.desc.reports'), icon: BarChart3, color: 'bg-teal-50 text-teal-600 border-teal-200', roles: ['admin', 'manager', 'supervisor'] },
+        { path: '/invoicing', label: t('nav.invoicing'), desc: t('nav.desc.invoicing'), icon: Receipt, color: 'bg-rose-50 text-rose-600 border-rose-200', roles: ['admin'] },
       ]
     },
     {
-      title: 'Inteligencia Artificial',
+      title: t('nav.sections.ai'),
       items: [
-        { path: '/agent', label: 'Agente Copiloto IA', desc: 'Asistente de negocio virtual', icon: Bot, color: 'bg-sky-50 text-sky-600 border-sky-200', roles: ['admin', 'manager', 'supervisor'] },
-        { path: '/marketing', label: 'Marketing WhatsApp', desc: 'Campañas automáticas', icon: Megaphone, color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200', roles: ['admin', 'manager'] },
-        { path: '/analytics', label: 'Analytics Predictivo', desc: 'Tendencias y proyecciones', icon: TrendingUp, color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager'] },
+        { path: '/agent', label: t('nav.agent'), desc: t('nav.desc.agent'), icon: Bot, color: 'bg-sky-50 text-sky-600 border-sky-200', roles: ['admin', 'manager', 'supervisor'] },
+        { path: '/marketing', label: t('nav.marketing'), desc: t('nav.desc.marketing'), icon: Megaphone, color: 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200', roles: ['admin', 'manager'] },
+        { path: '/analytics', label: t('nav.analytics'), desc: t('nav.desc.analytics'), icon: TrendingUp, color: 'bg-emerald-50 text-emerald-600 border-emerald-200', roles: ['admin', 'manager'] },
       ]
     },
     {
-      title: 'Administración y Ajustes',
+      title: t('nav.sections.adminSettings'),
       items: [
-        { path: '/admin', label: 'Administración', desc: 'Control de usuarios y roles', icon: Shield, color: 'bg-rose-50 text-rose-600 border-rose-200', roles: ['admin'] },
-        { path: '/branches', label: 'Sucursales', desc: 'Gestión multitienda', icon: Store, color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin'] },
-        { path: '/settings', label: 'Configuración', desc: 'Ajustes de ticket y empresa', icon: Settings, color: 'bg-slate-100 text-slate-600 border-slate-200', roles: ['admin', 'manager'] },
-        { path: '/referral', label: 'Referidos', desc: 'Programa de recompensas', icon: Gift, color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin', 'manager'] },
+        { path: '/admin', label: t('nav.admin'), desc: t('nav.desc.admin'), icon: Shield, color: 'bg-rose-50 text-rose-600 border-rose-200', roles: ['admin'] },
+        { path: '/branches', label: t('nav.branches'), desc: t('nav.desc.branches'), icon: Store, color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin'] },
+        { path: '/settings', label: t('nav.settings'), desc: t('nav.desc.settings'), icon: Settings, color: 'bg-slate-100 text-slate-600 border-slate-200', roles: ['admin', 'manager'] },
+        { path: '/referral', label: t('nav.referral'), desc: t('nav.desc.referral'), icon: Gift, color: 'bg-amber-50 text-amber-600 border-amber-200', roles: ['admin', 'manager'] },
       ]
     }
   ]
@@ -250,8 +252,8 @@ export default function NavBar() {
                 to="/help"
                 className="p-2 rounded-lg transition-colors hover:bg-[var(--surface-muted)]"
                 style={{ color: 'var(--text-secondary)' }}
-                title="Centro de Ayuda"
-                aria-label="Centro de Ayuda"
+                title={t('nav.helpCenter')}
+                aria-label={t('nav.helpCenter')}
               >
                 <LifeBuoy size={18} />
               </Link>
@@ -262,8 +264,8 @@ export default function NavBar() {
                   onClick={toggleFullScreen}
                   className="p-2 rounded-lg transition-colors hover:bg-[var(--surface-muted)] hidden sm:flex"
                   style={{ color: 'var(--text-secondary)' }}
-                  title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-                  aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+                  title={isFullscreen ? t('nav.fullscreenExit') : t('nav.fullscreenEnter')}
+                  aria-label={isFullscreen ? t('nav.fullscreenExit') : t('nav.fullscreenEnter')}
                 >
                   {isFullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
                 </button>
@@ -271,15 +273,18 @@ export default function NavBar() {
 
               <button
                 type="button"
-                onClick={() => changeLanguage(i18n.language === 'es' ? 'en' : 'es')}
-                className="px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-colors hover:bg-[var(--surface-muted)]"
+                onClick={() => changeLanguage(isEs ? 'en' : 'es')}
+                className="px-2.5 py-1.5 min-h-[34px] text-[11px] font-bold rounded-lg border transition-colors hover:bg-[var(--surface-muted)] flex items-center gap-1"
                 style={{
                   borderColor: 'var(--border-light)',
                   color: 'var(--text-main)'
                 }}
-                title="Cambiar idioma"
+                title={t('common.switchLanguage')}
+                aria-label={t('common.switchLanguage')}
               >
-                {i18n.language === 'es' ? 'EN' : 'ES'}
+                <span style={{ color: 'var(--primary)' }}>{isEs ? 'ES' : 'EN'}</span>
+                <span className="opacity-40">/</span>
+                <span className="opacity-60">{isEs ? 'EN' : 'ES'}</span>
               </button>
 
               {/* User Profile Menu */}
@@ -322,12 +327,12 @@ export default function NavBar() {
                         className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 rounded-xl transition-colors text-left"
                       >
                         <Building2 size={15} className="text-amber-600 shrink-0" />
-                        <span>Cambiar de Negocio</span>
+                        <span>{t('nav.switchOrg')}</span>
                       </button>
                     )}
                     <Link to="/settings" className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold hover:bg-[var(--surface-muted)] rounded-xl transition-colors" style={{ color: 'var(--text-main)' }}>
                       <Settings size={15} style={{ color: 'var(--text-secondary)' }} className="shrink-0" />
-                      <span>Configuración</span>
+                      <span>{t('nav.settings')}</span>
                     </Link>
                     <button
                       type="button"
@@ -335,7 +340,7 @@ export default function NavBar() {
                       className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors text-left"
                     >
                       <LogOut size={15} className="shrink-0" />
-                      <span>Cerrar Sesión</span>
+                      <span>{t('auth.logout')}</span>
                     </button>
                   </div>
                 </div>
@@ -407,7 +412,7 @@ export default function NavBar() {
                 return (
                   <div key={catIdx} className="space-y-1">
                     <p className="text-[11px] font-black uppercase tracking-widest text-slate-600 px-2.5 py-0.5 font-mono">
-                      {category.title === 'Inteligencia Artificial' && !canShowAiModules ? 'Analítica & Proyecciones' : category.title}
+                      {category.title === t('nav.sections.ai') && !canShowAiModules ? t('nav.sections.analyticsProjections') : category.title}
                     </p>
                     <div className="space-y-1">
                       {userFilteredItems.map((item) => {
@@ -478,7 +483,7 @@ export default function NavBar() {
                   className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition-colors"
                 >
                   <Building2 size={16} />
-                  <span>Cambiar de Negocio / Cliente</span>
+                  <span>{t('nav.switchOrgFull')}</span>
                 </button>
               )}
 
@@ -488,7 +493,7 @@ export default function NavBar() {
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 text-xs font-bold transition-colors"
               >
                 <LogOut size={16} />
-                <span>Cerrar Sesión</span>
+                <span>{t('auth.logout')}</span>
               </button>
             </div>
           </div>

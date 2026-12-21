@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import { useAppStore } from '@/store/appStore'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -49,6 +50,7 @@ import { tenantHasFeature } from '@/config/tenantFeatures'
 type ReportTab = 'sales' | 'tickets' | 'inventory' | 'employees' | 'goals' | 'purchases' | 'tokens'
 
 export default function Reports() {
+  const { t } = useTranslation()
   const { currentUser } = useAppStore()
   const permissions = usePermissions()
   const canViewReports = permissions.canViewReports || currentUser?.role === 'admin' || currentUser?.role === 'supervisor'
@@ -145,9 +147,9 @@ export default function Reports() {
       <div className="relative space-y-6">
         {/* Header - Modular Light Theme-Aware */}
         <PageHeader
-          title="Reportes"
-          subtitle="Análisis estratégico y métricas de rendimiento"
-          badge="BI"
+          title={t('reports.title')}
+          subtitle={t('reports.subtitle')}
+          badge={t('reports.badge')}
           icon={BarChart3}
           actions={
             isReadOnly ? (
@@ -160,7 +162,7 @@ export default function Reports() {
                 }}
               >
                 <Eye size={15} />
-                <span>Modo Lectura</span>
+                <span>{t('common.readOnly')}</span>
               </div>
             ) : undefined
           }
@@ -171,7 +173,7 @@ export default function Reports() {
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2 bg-gray-100 px-3 py-2 rounded-lg">
               <Calendar size={20} className="text-blue-600" />
-              <span className="font-semibold text-gray-700">Período:</span>
+              <span className="font-semibold text-gray-700">{t('reports.period')}</span>
             </div>
             <input
               type="date"
@@ -179,7 +181,7 @@ export default function Reports() {
               onChange={(e) => setDateRange({ ...dateRange, from: e.target.value })}
               className="px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-blue-600 focus:outline-none"
             />
-            <span className="text-gray-500">hasta</span>
+            <span className="text-gray-500">{t('reports.to')}</span>
             <input
               type="date"
               value={dateRange.to}
@@ -192,13 +194,13 @@ export default function Reports() {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all ${showFilters ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
             >
               <Filter size={18} />
-              Filtros
+              {t('reports.filters')}
             </button>
 
             {loading && (
               <div className="flex items-center gap-2 text-blue-600 ml-auto">
                 <Loader size={18} className="animate-spin" />
-                <span>Cargando...</span>
+                <span>{t('common.loading')}</span>
               </div>
             )}
           </div>
@@ -240,13 +242,13 @@ export default function Reports() {
         {/* Tabs */}
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {[
-            { id: 'sales' as const, label: 'Ventas', enabled: canViewSalesReport },
-            { id: 'tickets' as const, label: 'Historial Tickets', enabled: canViewSalesReport },
-            { id: 'inventory' as const, label: 'Inventario', enabled: true },
-            { id: 'employees' as const, label: 'Empleados', enabled: canViewEmployeeMetrics },
-            { id: 'goals' as const, label: 'Metas', enabled: true },
-            { id: 'purchases' as const, label: hasGeneralPurchases ? 'Compras vs Ventas' : 'Compras', enabled: true },
-            { id: 'tokens' as const, label: 'Tokens', enabled: canUseAiFeatures },
+            { id: 'sales' as const, label: t('reports.tabs.sales'), enabled: canViewSalesReport },
+            { id: 'tickets' as const, label: t('reports.tabs.tickets'), enabled: canViewSalesReport },
+            { id: 'inventory' as const, label: t('reports.tabs.inventory'), enabled: true },
+            { id: 'employees' as const, label: t('reports.tabs.employees'), enabled: canViewEmployeeMetrics },
+            { id: 'goals' as const, label: t('reports.tabs.goals'), enabled: true },
+            { id: 'purchases' as const, label: hasGeneralPurchases ? t('reports.tabs.purchasesVsSales') : t('reports.tabs.purchases'), enabled: true },
+            { id: 'tokens' as const, label: t('reports.tabs.tokens'), enabled: canUseAiFeatures },
           ]
             .filter(t => t.enabled)
             .map(tab => (
@@ -335,27 +337,27 @@ export default function Reports() {
                     </ResponsiveContainer>
                     <div className="grid grid-cols-3 gap-3">
                       <div className="bg-emerald-50 rounded-xl p-3 border border-emerald-200/80">
-                        <p className="text-xs font-semibold text-emerald-800">Efectivo</p>
+                        <p className="text-xs font-semibold text-emerald-800">{t('reports.cash')}</p>
                         <p className="text-lg font-extrabold text-emerald-700 tabular-nums">${(metrics.totalCash || 0).toFixed(2)}</p>
                       </div>
                       <div className="bg-blue-50 rounded-xl p-3 border border-blue-200/80">
-                        <p className="text-xs font-semibold text-blue-800">Transferencia</p>
+                        <p className="text-xs font-semibold text-blue-800">{t('reports.transfer')}</p>
                         <p className="text-lg font-extrabold text-blue-700 tabular-nums">${(metrics.totalDigital || 0).toFixed(2)}</p>
                       </div>
                       <div className="bg-amber-50 rounded-xl p-3 border border-amber-200/80">
-                        <p className="text-xs font-semibold text-amber-800">Tarjeta</p>
+                        <p className="text-xs font-semibold text-amber-800">{t('reports.card')}</p>
                         <p className="text-lg font-extrabold text-amber-700 tabular-nums">${(metrics.totalClip || 0).toFixed(2)}</p>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-gray-500 text-center py-8">Sin datos disponibles</p>
+                  <p className="text-gray-500 text-center py-8">{t('reports.noData')}</p>
                 )}
               </div>
 
               {/* Sales by Day */}
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Ventas por Día</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-4">{t('reports.salesByDay')}</h3>
                 {salesData && salesData.length > 0 ? (
                   <ResponsiveContainer width="100%" height={300}>
                     <LineChart data={salesData}>
