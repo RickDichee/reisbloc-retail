@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import logger from '@/utils/logger'
 import { useAppStore } from '@/store/appStore'
 import { BRANDING } from '@/config/branding'
@@ -37,6 +38,7 @@ import { maskPhone } from '@/utils/piiMask'
 import auditService from '@/services/auditService'
 
 export default function POS() {
+  const { t } = useTranslation()
   const {
     currentUser,
     isInitializing,
@@ -1657,10 +1659,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
               {!navigator.onLine && (
                 <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl text-amber-800 text-[11px] font-bold">
                   <AlertTriangle size={14} className="text-amber-700 shrink-0" />
-                  <span className="hidden sm:inline">WiFi Local:</span>
+                  <span className="hidden sm:inline">{t('pos.localWifi')}</span>
                   <input
                     type="text"
-                    placeholder="IP Servidor"
+                    placeholder={t('pos.serverIpPlaceholder')}
                     value={organizationSettings?.localSyncServerIp || localStorage.getItem('local_sync_server_ip') || ''}
                     onChange={(e) => {
                       const val = e.target.value
@@ -1680,10 +1682,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 onClick={() => setShowManualItemModal(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-white rounded-xl font-semibold text-xs shadow-xs transition-opacity hover:opacity-90 active:scale-95"
                 style={{ backgroundColor: 'var(--primary)' }}
-                title="Agregar producto manual no catalogado"
+                title={t('pos.manualItemTitle')}
               >
                 <PlusCircle size={15} />
-                <span className="hidden sm:inline">Item Manual</span>
+                <span className="hidden sm:inline">{t('pos.manualItem')}</span>
               </button>
 
               <button
@@ -1691,8 +1693,8 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 onClick={() => setShowManualAdjustModal(true)}
                 className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center bg-white hover:bg-[var(--surface-muted)] border rounded-xl transition-colors active:scale-95"
                 style={{ borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
-                title="Ajuste Manual de Ticket (Piezas y Precios)"
-                aria-label="Ajuste manual de ticket"
+                title={t('pos.adjustTicketTitle')}
+                aria-label={t('pos.adjustTicketTitle')}
               >
                 <SlidersHorizontal size={16} />
               </button>
@@ -1702,8 +1704,8 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 onClick={handleLockTerminal}
                 className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center bg-white hover:bg-[var(--surface-muted)] border rounded-xl transition-colors active:scale-95"
                 style={{ borderColor: 'var(--border-light)', color: 'var(--text-secondary)' }}
-                title="Bloquear Terminal por PIN"
-                aria-label="Bloquear terminal por PIN"
+                title={t('pos.lockTerminalTitle')}
+                aria-label={t('pos.lockTerminalTitle')}
               >
                 <Lock size={16} />
               </button>
@@ -1712,10 +1714,10 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 type="button"
                 onClick={() => setShowPendingOrdersModal(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-semibold text-xs transition-colors active:scale-95 border border-amber-200/90"
-                title="Ver Pedidos Pendientes y Apartados con Stock Reservado"
+                title={t('pos.pendingOrdersTitle')}
               >
                 <ShoppingBag size={15} className="text-amber-700" />
-                <span className="text-xs hidden sm:inline">Pedidos</span>
+                <span className="text-xs hidden sm:inline">{t('pos.pendingOrders')}</span>
                 <span className="bg-amber-600 text-white font-bold tabular-nums text-[11px] px-1.5 py-0.5 rounded-full leading-none">
                   {activeOrdersList.length}
                 </span>
@@ -1734,7 +1736,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 color: 'var(--text-main)',
                 boxShadow: 'var(--shadow-card)'
               }}
-              placeholder="Escanear código de barras o buscar por producto / SKU..."
+              placeholder={t('pos.searchPlaceholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleSearchKeyDown}
@@ -1745,8 +1747,8 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                 onClick={() => setSearchTerm('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-[var(--surface-muted)] transition-colors"
                 style={{ color: 'var(--text-secondary)' }}
-                title="Limpiar búsqueda"
-                aria-label="Limpiar búsqueda"
+                title={t('pos.clearSearch')}
+                aria-label={t('pos.clearSearch')}
               >
                 <X size={17} />
               </button>
@@ -1880,14 +1882,14 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                         {selectedClient.name[0].toUpperCase()}
                       </div>
                       <div className="text-left min-w-0">
-                        <p className="text-[11px] font-black text-emerald-700 uppercase tracking-widest leading-none mb-0.5">Cliente CRM</p>
+                        <p className="text-[11px] font-black text-emerald-700 uppercase tracking-widest leading-none mb-0.5">{t('pos.crmClient')}</p>
                         <p className="text-xs font-black text-slate-800 leading-none truncate">{selectedClient.name}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => setSelectedClient(null)}
                       className="p-1 hover:bg-red-50 text-slate-600 hover:text-red-500 rounded-lg transition-colors shrink-0"
-                      title="Quitar cliente"
+                      title={t('pos.removeClient')}
                     >
                       <X size={14} />
                     </button>
@@ -1902,7 +1904,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                   >
                     <div className="flex items-center gap-2 text-slate-600">
                       <User size={14} className="text-slate-600 group-hover:text-slate-600 transition-colors" />
-                      <span className="text-[11px] font-black uppercase tracking-wider">Asociar Cliente CRM</span>
+                      <span className="text-[11px] font-black uppercase tracking-wider">{t('pos.associateClient')}</span>
                     </div>
                     <Plus size={13} className="text-slate-600" />
                   </button>
@@ -1917,7 +1919,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                   borderColor: 'var(--border-light)'
                 }}
               >
-                <span className="font-bold text-xs uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Total</span>
+                <span className="font-bold text-xs uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>{t('pos.total')}</span>
                 <span className="font-extrabold text-2xl tabular-nums tracking-tight" style={{ color: 'var(--text-main)' }}>
                   ${currentTotal.toFixed(2)}
                 </span>
@@ -1932,7 +1934,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                   title="Ajustar precio de los productos antes de cobrar el ticket"
                 >
                   <SlidersHorizontal size={14} className="text-amber-700" />
-                  <span>Ajustar Precios del Ticket</span>
+                  <span>{t('pos.adjustPricesButton')}</span>
                 </button>
               )}
 
@@ -1946,7 +1948,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                   className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-black rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/20 transition-all disabled:opacity-40 uppercase text-xs tracking-wider cursor-pointer"
                 >
                   <DollarSign size={18} strokeWidth={2.5} />
-                  <span>Cobrar Efectivo (${currentTotal.toFixed(2)})</span>
+                  <span>{t('pos.payCash')} (${currentTotal.toFixed(2)})</span>
                 </button>
 
                 {/* Botones Secundarios: Tarjeta TPV (solo con feature flag), Transferencia y Apartado */}
@@ -1959,7 +1961,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                       className="py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-black rounded-xl flex items-center justify-center gap-1 shadow-md shadow-blue-900/20 transition-all disabled:opacity-40 uppercase text-[11px] tracking-wide cursor-pointer"
                     >
                       <CreditCard size={15} />
-                      <span>Tarjeta TPV</span>
+                      <span>{t('pos.payCard')}</span>
                     </button>
                   )}
                   <button
@@ -1969,7 +1971,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                     className="py-2.5 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-black rounded-xl flex items-center justify-center gap-1 shadow-md shadow-indigo-900/20 transition-all disabled:opacity-40 uppercase text-[11px] tracking-wide cursor-pointer"
                   >
                     <ArrowLeftRight size={15} />
-                    <span>{hasCardTerminal ? 'Transfer' : 'Transferencia'}</span>
+                    <span>{hasCardTerminal ? t('pos.payTransferShort') : t('pos.payTransfer')}</span>
                   </button>
                   <button
                     type="button"
@@ -1979,7 +1981,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
                     title={hasKds ? 'Enviar pedido a Cocina (KDS)' : 'Guardar como apartado pendiente'}
                   >
                     <ShoppingBag size={15} />
-                    <span>{hasKds ? 'Pedido' : 'Apartado'}</span>
+                    <span>{hasKds ? t('pos.order') : t('pos.layaway')}</span>
                   </button>
                 </div>
 

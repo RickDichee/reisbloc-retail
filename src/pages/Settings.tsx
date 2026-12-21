@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import { useAppStore } from '@/store/appStore'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -24,6 +25,7 @@ import {
     AlertCircle
 } from 'lucide-react'
 import DashboardLayout from '@/components/layout/DashboardLayout'
+import PageHeader from '@/components/ui/PageHeader'
 import DeviceApprovalPanel from '@/components/admin/DeviceApprovalPanel'
 import AuditLogs from '@/components/admin/AuditLogs'
 import { supabase } from '@/config/supabase'
@@ -34,6 +36,7 @@ import { tenantHasFeature } from '@/config/tenantFeatures'
 type SettingsTab = 'interface' | 'devices' | 'logs' | 'branding'
 
 export default function Settings() {
+    const { t } = useTranslation()
     const { currentUser, setOrganizationSettings, accessibility, setAccessibility } = useAppStore()
     const { canManageDevices, canViewLogs } = usePermissions()
     const [activeTab, setActiveTab] = useState<SettingsTab>('interface')
@@ -152,52 +155,49 @@ export default function Settings() {
     if (currentUser.role !== 'admin') return <Navigate to="/pos" replace />
 
     const tabs = [
-        { id: 'interface' as SettingsTab, label: 'Accesibilidad e Interfaz', icon: LayoutDashboard },
-        { id: 'devices' as SettingsTab, label: 'Dispositivos', icon: Smartphone, enabled: canManageDevices },
-        { id: 'branding' as SettingsTab, label: 'Marca y Catálogo', icon: Globe },
-        { id: 'logs' as SettingsTab, label: 'Seguridad', icon: FileText, enabled: canViewLogs },
+        { id: 'interface' as SettingsTab, label: t('settings.tabs.interface'), icon: LayoutDashboard },
+        { id: 'devices' as SettingsTab, label: t('settings.tabs.devices'), icon: Smartphone, enabled: canManageDevices },
+        { id: 'branding' as SettingsTab, label: t('settings.tabs.branding'), icon: Globe },
+        { id: 'logs' as SettingsTab, label: t('settings.tabs.logs'), icon: FileText, enabled: canViewLogs },
     ]
 
     const canShowOnlineStore = currentUser?.organizationId !== '324fd41f-b8af-4aef-9ea6-2f954350775a' && (currentUser?.organizationId ? tenantHasFeature(currentUser.organizationId, 'onlineStoreModule') : true)
     const canShowAiModules = tenantHasFeature(currentUser?.organizationId || null, 'aiModules')
 
     const availableModules = [
-        { id: '/pos', label: 'Punto de Venta', icon: Banknote },
-        ...(canShowOnlineStore ? [{ id: '/ecommerce', label: 'E-commerce', icon: Store }] : []),
-        { id: '/inventory', label: 'Inventario', icon: ShoppingBag },
-        { id: '/clients', label: 'Clientes', icon: Users },
-        { id: '/reports', label: 'Reportes', icon: BarChart3 },
-        { id: '/closing', label: 'Cierre de Caja', icon: DollarSign },
-        { id: '/purchases', label: 'Compras', icon: Coins },
-        { id: '/admin', label: 'Administración', icon: ShieldCheck },
+        { id: '/pos', label: t('nav.pos'), icon: Banknote },
+        ...(canShowOnlineStore ? [{ id: '/ecommerce', label: t('nav.ecommerce'), icon: Store }] : []),
+        { id: '/inventory', label: t('nav.inventory'), icon: ShoppingBag },
+        { id: '/clients', label: t('nav.clients'), icon: Users },
+        { id: '/reports', label: t('nav.reports'), icon: BarChart3 },
+        { id: '/closing', label: t('nav.closing'), icon: DollarSign },
+        { id: '/purchases', label: t('nav.purchases'), icon: Coins },
+        { id: '/admin', label: t('nav.admin'), icon: ShieldCheck },
         ...(canShowAiModules ? [
-            { id: '/marketing', label: 'Marketing AI', icon: Megaphone, ai: true },
-            { id: '/agent', label: 'IA Agent', icon: Bot, ai: true },
+            { id: '/marketing', label: t('nav.marketing'), icon: Megaphone, ai: true },
+            { id: '/agent', label: t('nav.agent'), icon: Bot, ai: true },
         ] : []),
-        { id: '/analytics', label: 'Analytics', icon: TrendingUp, ai: canShowAiModules },
+        { id: '/analytics', label: t('nav.analytics'), icon: TrendingUp, ai: canShowAiModules },
     ]
 
     return (
         <DashboardLayout>
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="p-4 bg-slate-900 text-white rounded-2xl shadow-lg">
-                            <SettingsIcon size={32} />
-                        </div>
-                        <div>
-                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">CONFIGURACIÓN</h1>
-                            <p className="text-slate-500 font-medium">Personalización y ajustes del sistema</p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={() => saveInterfaceSettings(favorites, posMode)}
-                        disabled={loading}
-                        className="flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50"
-                    >
-                        {loading ? 'Guardando...' : <><Save size={20} /> Guardar Cambios</>}
-                    </button>
-                </div>
+                <PageHeader
+                    title={t('settings.title')}
+                    subtitle={t('settings.subtitle')}
+                    icon={SettingsIcon}
+                    actions={
+                        <button
+                            type="button"
+                            onClick={() => saveInterfaceSettings(favorites, posMode)}
+                            disabled={loading}
+                            className="btn-primary gap-2 text-xs sm:text-[13px] py-2 px-4 min-h-[40px] disabled:opacity-50"
+                        >
+                            {loading ? t('common.saving') : <><Save size={16} /> <span>{t('common.saveChanges')}</span></>}
+                        </button>
+                    }
+                />
 
                 {/* Tabs Bar */}
                 <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
