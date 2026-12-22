@@ -2450,7 +2450,7 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
           const lightQuery = withOrg(
             supabase
               .from('retail_products')
-              .select('id, organization_id, name, description, price, barcode, sku, category, current_stock, minimum_stock, has_inventory, active, created_at, parent_id, pack_quantity, wholesale_price, wholesale_min_qty, unit_cost'),
+              .select('id, organization_id, name, description, price, barcode, sku, category, current_stock, minimum_stock, has_inventory, active, created_at, parent_id, pack_quantity'),
             orgId
           )
             .eq('active', true)
