@@ -24,6 +24,9 @@ const STORE_HOURS = [
 
 const whatsappLink = (message: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
 
+const priceFormat = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })
+const formatPrice = (value: number) => priceFormat.format(value)
+
 // Solo se muestra una foto si el producto tiene una propia. Nunca se sustituye por fotos ajenas.
 function getRealPhoto(product: Product): string | null {
   const url = product.imageUrl
@@ -188,11 +191,11 @@ export default function LosChunchesBrandPage() {
   const handleSendWhatsAppOrder = () => {
     if (cart.length === 0) return
     const lines = cart.map(
-      (item) => `• ${item.quantity}x ${displayName(item.product.name)} ($${(item.product.price * item.quantity).toFixed(2)})`
+      (item) => `• ${item.quantity}x ${displayName(item.product.name)} (${formatPrice(item.product.price * item.quantity)})`
     )
     const message = `¡Hola Los Chunches de Cons! Me interesa el siguiente pedido:\n\n${lines.join(
       '\n'
-    )}\n\n*Total aproximado: $${cartTotal.toFixed(2)} MXN*\n¿Está disponible? ¿Aceptan envío a mi domicilio? ¡Gracias!`
+    )}\n\n*Total aproximado: ${formatPrice(cartTotal)} MXN*\n¿Está disponible? ¿Aceptan envío a mi domicilio? ¡Gracias!`
     window.open(whatsappLink(message), '_blank', 'noopener')
   }
 
@@ -235,14 +238,14 @@ export default function LosChunchesBrandPage() {
       </header>
 
       {/* HERO DE CAMPAÑA */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-7 pb-6 sm:pt-10 sm:pb-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-[#E8DCE0] pb-6 sm:pb-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-6 sm:pt-12 sm:pb-8">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 border-b border-[#E6DAD3] pb-8 sm:pb-10">
           <div className="max-w-2xl">
-            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#2B2126] leading-[1.15] text-balance">
+            <h2 className="text-[28px] sm:text-5xl font-semibold tracking-[-0.02em] text-[#2B2126] leading-[1.08] text-balance">
               Mercancía americana seleccionada, hasta{' '}
               <span className="text-[#A64862]">60% menos</span> frente a precio de lista.
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-[#6B5A60] leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-[#6B5A60] leading-relaxed max-w-xl">
               Blancos, hogar, belleza, decoración, herramientas y muebles de tiendas en Estados Unidos. Arma tu bolsa y confirma disponibilidad directo por WhatsApp.
             </p>
           </div>
@@ -262,6 +265,14 @@ export default function LosChunchesBrandPage() {
 
       {/* CATÁLOGO Y FILTROS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="flex items-end justify-between gap-3 mb-4">
+          <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-[#2B2126]">Catálogo</h2>
+          {!loading && !loadFailed && (
+            <p className="text-xs sm:text-sm font-medium text-[#6B5A60] tabular-nums">
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'artículo' : 'artículos'}
+            </p>
+          )}
+        </div>
         <div className="mb-6 space-y-3 sm:space-y-0 sm:flex sm:items-center sm:gap-4 sm:justify-between">
           <div className="relative w-full sm:w-80 flex-shrink-0">
             <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6B5A60]" aria-hidden="true" />
@@ -275,7 +286,7 @@ export default function LosChunchesBrandPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none" role="group" aria-label="Categorías">
+          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto sm:flex-wrap sm:justify-end sm:overflow-visible pb-1 sm:pb-0 scrollbar-none" role="group" aria-label="Categorías">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -321,58 +332,67 @@ export default function LosChunchesBrandPage() {
             <p className="text-sm text-[#6B5A60] mt-1">Intenta con otro término o selecciona &quot;Todos&quot;.</p>
           </div>
         ) : (
-          <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+          <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10">
             {filteredProducts.map((p) => {
               const photo = getRealPhoto(p)
               const max = getMaxQuantity(p)
               const soldOut = max <= 0
               const inCart = cart.find((item) => item.product.id === p.id)?.quantity ?? 0
               return (
-                <li
-                  key={p.id}
-                  className="bg-white rounded-xl overflow-hidden border border-[#D4BFC6] ring-1 ring-[#EFE6E9] ring-inset flex flex-col transition-all hover:border-[#B4506C]/70 hover:shadow-[0_6px_20px_-8px_rgba(43,33,38,0.12)]"
-                >
-                  <div className="relative aspect-square bg-[#F4EFEA] overflow-hidden border-b border-[#E8DCE0]">
+                <li key={p.id} className="group flex flex-col">
+                  <div className="relative aspect-square rounded-2xl bg-[#F1EAE4] overflow-hidden p-3">
                     {photo ? (
-                      <img src={photo} alt={displayName(p.name)} loading="lazy" className="w-full h-full object-cover" />
+                      <img
+                        src={photo}
+                        alt={displayName(p.name)}
+                        loading="lazy"
+                        className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#6B5A60] bg-[#F4E4E8]/40">
-                        <Package size={28} aria-hidden="true" />
-                        <span className="text-xs font-medium">Foto próximamente</span>
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-2.5">
+                        <img
+                          src="/images/los_chunches.jpeg"
+                          alt=""
+                          aria-hidden="true"
+                          loading="lazy"
+                          decoding="async"
+                          className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover ring-1 ring-[#2B2126]/10"
+                        />
+                        <span className="text-xs font-medium text-[#6B5A60]">Foto próximamente</span>
                       </div>
                     )}
                     {!soldOut && typeof p.currentStock === 'number' && p.hasInventory && p.currentStock <= 5 && (
-                      <div className="absolute top-2.5 left-2.5 bg-[#2B2126]/90 text-[#FAF6F3] px-2.5 py-1 rounded-full text-[11px] font-medium">
-                        Últimas {p.currentStock}
+                      <div className="absolute top-2.5 left-2.5 bg-white/95 text-[#2B2126] px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#2B2126]/10">
+                        {p.currentStock === 1 ? 'Queda 1' : `Quedan ${p.currentStock}`}
                       </div>
                     )}
                   </div>
 
-                  <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div className="pt-3 flex-1 flex flex-col justify-between gap-3">
                     <div>
                       {p.category && (
-                        <p className="text-[11px] font-medium text-[#6B5A60] uppercase tracking-wider">
+                        <p className="text-[10px] sm:text-[11px] font-medium text-[#6B5A60] uppercase tracking-[0.14em]">
                           {categoryLabel(p.category)}
                         </p>
                       )}
-                      <h3 className="font-medium text-sm sm:text-base text-[#2B2126] line-clamp-2 mt-1 leading-snug">
+                      <h3 className="mt-1 font-medium text-sm sm:text-[15px] text-[#2B2126] line-clamp-2 text-balance leading-snug">
                         {displayName(p.name)}
                       </h3>
                     </div>
 
-                    <div className="pt-1 space-y-2.5">
-                      <p className="text-lg sm:text-xl font-semibold text-[#2B2126] tabular-nums">
-                        ${Number(p.price).toFixed(2)}
+                    <div className="space-y-3">
+                      <p className="text-base sm:text-lg font-semibold text-[#2B2126] tabular-nums">
+                        {formatPrice(Number(p.price))}
                       </p>
                       <button
                         onClick={() => addToCart(p)}
                         disabled={soldOut}
-                        className={`w-full min-h-11 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 transition-colors active:scale-[0.99] ${
+                        className={`w-full min-h-11 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B4506C]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF6F3] ${
                           soldOut
-                            ? 'bg-[#F4EFEA] text-[#6B5A60] cursor-not-allowed'
+                            ? 'bg-[#F1EAE4] text-[#6B5A60] cursor-not-allowed'
                             : inCart > 0
-                              ? 'bg-[#B4506C] hover:bg-[#A64862] text-white'
-                              : 'bg-[#FAF6F3] hover:bg-[#B4506C] text-[#2B2126] hover:text-white border border-[#E8DCE0] hover:border-[#B4506C]'
+                              ? 'bg-[#B4506C] hover:bg-[#A64862] text-white border border-[#B4506C]'
+                              : 'border border-[#2B2126]/25 text-[#2B2126] hover:bg-[#2B2126] hover:border-[#2B2126] hover:text-[#FAF6F3]'
                         }`}
                       >
                         <Plus size={15} aria-hidden="true" />
@@ -404,7 +424,7 @@ export default function LosChunchesBrandPage() {
             className="w-full min-h-12 bg-[#B4506C] hover:bg-[#A64862] text-white font-medium rounded-full flex items-center justify-between px-5 text-sm transition-colors"
           >
             <span className="flex items-center gap-2"><ShoppingCart size={17} /> Ver mi bolsa ({cartItemsCount})</span>
-            <span className="tabular-nums font-semibold">${cartTotal.toFixed(2)}</span>
+            <span className="tabular-nums font-semibold">{formatPrice(cartTotal)}</span>
           </button>
         ) : (
           <a
@@ -457,7 +477,7 @@ export default function LosChunchesBrandPage() {
                   <div key={item.product.id} className="flex items-center justify-between gap-3 p-3 bg-[#FAF6F3] rounded-xl border border-[#E8DCE0]">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[#2B2126] line-clamp-2">{displayName(item.product.name)}</p>
-                      <p className="text-sm text-[#A64862] font-semibold tabular-nums mt-0.5">${(item.product.price * item.quantity).toFixed(2)}</p>
+                      <p className="text-sm text-[#A64862] font-semibold tabular-nums mt-0.5">{formatPrice(item.product.price * item.quantity)}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <button
@@ -486,7 +506,7 @@ export default function LosChunchesBrandPage() {
               <div className="pt-4 border-t border-[#E8DCE0] space-y-3">
                 <div className="flex items-center justify-between font-semibold text-[#2B2126]">
                   <span className="text-base">Total aproximado</span>
-                  <span className="text-2xl text-[#A64862] tabular-nums">${cartTotal.toFixed(2)}</span>
+                  <span className="text-2xl text-[#A64862] tabular-nums">{formatPrice(cartTotal)}</span>
                 </div>
                 <button
                   onClick={handleSendWhatsAppOrder}
@@ -508,7 +528,7 @@ export default function LosChunchesBrandPage() {
       )}
 
       {/* FOOTER */}
-      <footer className="mt-16 border-t border-[#E8DCE0] bg-white py-10 px-4">
+      <footer className="mt-16 border-t border-[#E9DDD6] bg-[#F4EEE9] py-10 px-4">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-start md:justify-between gap-8 text-center md:text-left">
           <div className="space-y-3">
             <p className="font-semibold text-[#2B2126] text-base">
