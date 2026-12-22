@@ -2361,7 +2361,7 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
 
     const existingCache = await imageCacheService.getCachedProducts().catch(() => [])
     const hasLocalCache = Array.isArray(existingCache) && existingCache.length > 0
-    const maxRetries = hasLocalCache ? 0 : 1
+    const maxRetries = 0
 
     return this.withRetry(async () => {
       const query = withOrg(
@@ -2457,7 +2457,7 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
             .order('category', { ascending: true })
             .order('name', { ascending: true })
           const lightTimeout = new Promise<{ data: any; error: any }>((_, reject) =>
-            setTimeout(() => reject(new Error('Timeout fetching lightweight retail products')), 10000)
+            setTimeout(() => reject(new Error('Timeout fetching lightweight retail products')), 25000)
           )
           const { data: lightData, error: lightError } = await Promise.race([lightQuery, lightTimeout])
           if (!lightError && Array.isArray(lightData) && lightData.length > 0) {
