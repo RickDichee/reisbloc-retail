@@ -18,6 +18,7 @@ import { offlineStorage } from './offlineStorage'
 import { resetTenantTheme } from '@/hooks/useTenantTheme'
 
 import logger from '@/utils/logger'
+import { isEffectivelyOnline } from '@/utils/network'
 import { User } from '@/types/index'
 
 
@@ -209,6 +210,8 @@ export async function getCurrentUser(): Promise<User | null> {
 }
 
 export async function logSuccessfulLogin(orgIdOverride?: string): Promise<void> {
+  if (!isEffectivelyOnline()) return
+
   try {
     const { currentDevice, currentUser } = useAppStore.getState()
     const token = getStoredToken()

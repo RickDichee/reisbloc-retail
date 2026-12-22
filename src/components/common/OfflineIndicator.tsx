@@ -1,17 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { WifiOff, RefreshCw, X } from 'lucide-react';
+import { WifiOff, Wifi, RefreshCw, X } from 'lucide-react';
 import { syncService } from '@/services/syncService';
 import { offlineStorage } from '@/services/offlineStorage';
+import {
+  isManualOfflineMode,
+  setManualOfflineMode,
+  isEffectivelyOnline,
+  OFFLINE_MODE_EVENT,
+  NETWORK_DEGRADED_EVENT,
+} from '@/utils/network';
 
 const OfflineIndicator: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [isManualOffline, setIsManualOffline] = useState(isManualOfflineMode());
+  const [isNetworkDegraded, setIsNetworkDegraded] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
-    const handleOnline = async () => {
-      setIsOnline(true);
+    const syncIfOnline = async () => {
+      if (!isEffectivelyOnline()) return;
       setIsSyncing(true);
       try {
         await syncService.processQueue();
@@ -21,8 +30,29 @@ const OfflineIndicator: React.FC = () => {
       }
     };
 
+    const handleOnline = async () => {
+      setIsOnline(true);
+      setIsNetworkDegraded(false);
+      await syncIfOnline();
+    };
+
     const handleOffline = () => {
       setIsOnline(false);
+      setIsDismissed(false);
+    };
+
+    const handleManualOfflineChange = async (event: Event) => {
+      const enabled = (event as CustomEvent<{ enabled?: boolean }>).detail?.enabled ?? isManualOfflineMode();
+      setIsManualOffline(enabled);
+      setIsDismissed(false);
+      if (!enabled) {
+        setIsNetworkDegraded(false);
+        await syncIfOnline();
+      }
+    };
+
+    const handleNetworkDegraded = () => {
+      setIsNetworkDegraded(true);
       setIsDismissed(false);
     };
 
@@ -40,9 +70,9 @@ const OfflineIndicator: React.FC = () => {
         const pending = await offlineStorage.getPendingSyncOperations();
         setPendingCount(pending.length);
 
-        // Si hay conexión y tareas pendientes, sincronizar en segundo plano
+        // Si hay conexión efectiva y tareas pendientes, sincronizar en segundo plano
         // solo si el conteo cambió (op nueva) o si el backoff lo permite.
-        if (navigator.onLine && pending.length > 0 && !(syncService as any).isSyncing) {
+        if (isEffectivelyOnline() && pending.length > 0 && !(syncService as any).isSyncing) {
           const now = Date.now();
           const countChanged = pending.length !== lastSeenPendingCount;
           if (countChanged || now - lastAutoSyncAttempt >= autoSyncBackoffMs) {
@@ -69,6 +99,8 @@ const OfflineIndicator: React.FC = () => {
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    window.addEventListener(OFFLINE_MODE_EVENT, handleManualOfflineChange);
+    window.addEventListener(NETWORK_DEGRADED_EVENT, handleNetworkDegraded);
 
     // Custom event fired by syncService when finished
     const syncListener = () => {
@@ -80,17 +112,22 @@ const OfflineIndicator: React.FC = () => {
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      window.removeEventListener(OFFLINE_MODE_EVENT, handleManualOfflineChange);
+      window.removeEventListener(NETWORK_DEGRADED_EVENT, handleNetworkDegraded);
       window.removeEventListener('reisbloc-sync-completed', syncListener);
       clearInterval(interval);
     };
   }, []);
 
-  // Si estamos en línea y no está sincronizando activamente, o si el usuario lo descartó, NO mostrar nada
-  if ((isOnline && !isSyncing) || isDismissed) return null;
+  const effectivelyOffline = !isOnline || isManualOffline;
+
+  // Si estamos en línea sin degradación y no está sincronizando activamente, o si el usuario lo descartó, NO mostrar nada
+  // (El modo offline manual siempre permanece visible para evitar olvidar que está desconectado)
+  if ((!effectivelyOffline && !isSyncing && !isNetworkDegraded) || (isDismissed && !isManualOffline)) return null;
 
   return (
     <div className={`fixed bottom-20 md:bottom-4 right-4 z-[9999] px-3.5 py-2.5 rounded-xl shadow-xl flex items-center gap-3 transition-all duration-300 border ${
-      !isOnline
+      effectivelyOffline || isNetworkDegraded
         ? 'bg-amber-950/95 text-amber-200 border-amber-500/40 backdrop-blur-md'
         : 'bg-slate-900/95 text-teal-300 border-teal-500/40 backdrop-blur-md'
     }`}>
@@ -102,23 +139,55 @@ const OfflineIndicator: React.FC = () => {
 
       <div className="flex flex-col min-w-0 pr-1">
         <span className="font-bold text-xs leading-tight">
-          {isSyncing ? 'Sincronizando con la nube...' : 'Modo Sin Conexión'}
+          {isSyncing
+            ? 'Sincronizando con la nube...'
+            : isManualOffline
+              ? 'Modo Offline Manual'
+              : !isOnline
+                ? 'Modo Sin Conexión'
+                : 'Internet lento detectado'}
         </span>
-        {!isOnline && pendingCount > 0 && (
+        {effectivelyOffline && pendingCount > 0 && (
           <span className="text-[10px] text-amber-300/80 leading-tight mt-0.5 font-medium">
             {pendingCount} operación{pendingCount > 1 ? 'es' : ''} pendiente{pendingCount > 1 ? 's' : ''}
           </span>
         )}
+        {!effectivelyOffline && isNetworkDegraded && (
+          <span className="text-[10px] text-amber-300/80 leading-tight mt-0.5 font-medium">
+            Usando catálogo local en caché
+          </span>
+        )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => setIsDismissed(true)}
-        className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors shrink-0 ml-0.5"
-        aria-label="Cerrar aviso"
-      >
-        <X size={14} />
-      </button>
+      {isManualOffline ? (
+        <button
+          type="button"
+          onClick={() => setManualOfflineMode(false)}
+          className="px-2 py-1 text-[11px] font-semibold text-amber-950 bg-amber-300 hover:bg-amber-200 rounded-lg transition-colors shrink-0 flex items-center gap-1"
+        >
+          <Wifi size={12} />
+          Reconectar
+        </button>
+      ) : isNetworkDegraded && !isSyncing ? (
+        <button
+          type="button"
+          onClick={() => setManualOfflineMode(true)}
+          className="px-2 py-1 text-[11px] font-semibold text-amber-950 bg-amber-300 hover:bg-amber-200 rounded-lg transition-colors shrink-0"
+        >
+          Trabajar offline
+        </button>
+      ) : null}
+
+      {!isManualOffline && (
+        <button
+          type="button"
+          onClick={() => setIsDismissed(true)}
+          className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors shrink-0 ml-0.5"
+          aria-label="Cerrar aviso"
+        >
+          <X size={14} />
+        </button>
+      )}
     </div>
   );
 };

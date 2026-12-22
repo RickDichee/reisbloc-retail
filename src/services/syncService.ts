@@ -6,6 +6,7 @@
 import { offlineStorage, SyncOperation } from './offlineStorage'
 import supabaseService from './supabaseService'
 import logger from '@/utils/logger'
+import { isEffectivelyOnline } from '@/utils/network'
 
 class SyncService {
     private isSyncing = false
@@ -40,7 +41,7 @@ class SyncService {
             action,
             payload
         })
-        if (options.processImmediately !== false && navigator.onLine) {
+        if (options.processImmediately !== false && isEffectivelyOnline()) {
             void this.processQueue()
         }
         return operationId
@@ -51,7 +52,7 @@ class SyncService {
      */
     async processQueue(): Promise<void> {
         if (this.isSyncing) return
-        if (!navigator.onLine) {
+        if (!isEffectivelyOnline()) {
             logger.info('sync', '[Sync] Se intentó sincronizar pero seguimos sin internet.')
             return
         }
