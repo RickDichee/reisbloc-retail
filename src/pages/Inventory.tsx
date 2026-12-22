@@ -44,9 +44,9 @@ export default function Inventory() {
   const loadInventory = useCallback(async () => {
     setLoading(true)
     try {
-      await supabaseService.consolidateLegacyVariants()
       const data = await supabaseService.getAllRetailProducts()
       setProducts(data)
+      void supabaseService.consolidateLegacyVariants().catch(() => {})
     } catch (e) {
       logger.error('inventory', 'Error loading inventory', e as any)
     } finally {

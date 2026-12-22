@@ -87,10 +87,16 @@ class ImageCacheService {
   async saveCachedProducts(products: any[], options?: { preloadImages?: boolean }): Promise<void> {
     if (!products || products.length === 0) return
 
-    // 1. Guardar copia en localStorage para fallback inmediato
+    // 1. Guardar copia en localStorage para fallback inmediato (sin base64 pesados que excedan cuota de 5MB)
     try {
-      localStorage.setItem('cached_retail_products', JSON.stringify(products))
-    } catch (e) { /* ignore */ }
+      const lightweight = products.map((p) => {
+        if (typeof p?.image === 'string' && p.image.startsWith('data:image') && p.image.length > 2048) {
+          return { ...p, image: '' }
+        }
+        return p
+      })
+      localStorage.setItem('cached_retail_products', JSON.stringify(lightweight))
+    } catch (e) { /* ignore quota errors */ }
 
     // 2. Guardar en IndexedDB
     try {

@@ -2444,6 +2444,58 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
         notifyNetworkDegraded()
       }
       if (hasLocalCache) return existingCache
+      // Fallback ultraligero SIN columna image (evita timeouts por imágenes base64 pesadas)
+      if (isEffectivelyOnline()) {
+        try {
+          const lightQuery = withOrg(
+            supabase
+              .from('retail_products')
+              .select('id, organization_id, name, description, price, barcode, sku, category, current_stock, minimum_stock, has_inventory, active, created_at, parent_id, pack_quantity, wholesale_price, wholesale_min_qty, unit_cost'),
+            orgId
+          )
+            .eq('active', true)
+            .order('category', { ascending: true })
+            .order('name', { ascending: true })
+          const lightTimeout = new Promise<{ data: any; error: any }>((_, reject) =>
+            setTimeout(() => reject(new Error('Timeout fetching lightweight retail products')), 10000)
+          )
+          const { data: lightData, error: lightError } = await Promise.race([lightQuery, lightTimeout])
+          if (!lightError && Array.isArray(lightData) && lightData.length > 0) {
+            const lightMapped = lightData.map((p: any) => {
+              let parsedDesc: any = { description: p.description || '' }
+              if (p.description && p.description.startsWith('{') && p.description.endsWith('}')) {
+                try { parsedDesc = JSON.parse(p.description) } catch { /* ignore */ }
+              }
+              return {
+                ...p,
+                description: parsedDesc.description || '',
+                image: '',
+                active: p.active,
+                currentStock: (p.current_stock !== null && p.current_stock !== undefined) ? Number(p.current_stock) : 0,
+                minimumStock: (p.minimum_stock !== null && p.minimum_stock !== undefined) ? Number(p.minimum_stock) : 10,
+                hasInventory: (p.has_inventory !== null && p.has_inventory !== undefined) ? Boolean(p.has_inventory) : true,
+                unitCost: (p.unit_cost !== null && p.unit_cost !== undefined) ? Number(p.unit_cost) : undefined,
+                createdAt: new Date(p.created_at),
+                parentId: p.parent_id,
+                packQuantity: p.pack_quantity,
+                wholesalePrice: parsedDesc.wholesalePrice !== undefined ? parsedDesc.wholesalePrice : (p.wholesale_price || undefined),
+                wholesaleMinQty: parsedDesc.wholesaleMinQty !== undefined ? parsedDesc.wholesaleMinQty : (p.wholesale_min_qty || undefined),
+                packPrice: parsedDesc.packPrice,
+                packQty: parsedDesc.packQty,
+                bulkPrice: parsedDesc.bulkPrice,
+                bulkQty: parsedDesc.bulkQty,
+                packagesPerBulk: parsedDesc.packagesPerBulk
+              }
+            }) as Product[]
+            logger.warn('supabase', '⚡ [Retail] Catálogo cargado en modo ligero (sin imágenes) por red lenta')
+            try { localStorage.setItem(throttleKey, String(Date.now())) } catch { /* ignore */ }
+            imageCacheService.saveCachedProducts(lightMapped).catch(() => {})
+            return lightMapped
+          }
+        } catch (lightErr) {
+          logger.error('supabase', 'Error en fallback ligero de retail_products', lightErr as any)
+        }
+      }
       const fallbackCached = await imageCacheService.getCachedProducts()
       return fallbackCached || []
     })
@@ -3243,6 +3295,7 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
   }
 
   async consolidateLegacyVariants(): Promise<void> {
+    if (!isEffectivelyOnline()) return
     try {
       const orgId = this.getCurrentOrgId()
       if (!orgId) return
