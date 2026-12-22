@@ -380,7 +380,8 @@ export function AuthCallback() {
 
         if (orgId) {
           localStorage.setItem('current_org_id', orgId)
-          await logSuccessfulLogin(orgId).catch(console.error)
+          // Fire-and-forget: no bloquear el acceso al POS si la Edge Function no responde o tarda
+          void logSuccessfulLogin(orgId).catch(() => {})
         }
 
         if (syncedOrg) {

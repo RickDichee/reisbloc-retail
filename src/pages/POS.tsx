@@ -25,6 +25,7 @@ import { useBarcodeScanner } from '@/hooks/useBarcodeScanner'
 import { tenantHasFeature } from '@/config/tenantFeatures'
 import { sanitizeHTML } from '@/utils/sanitize'
 import { playCashRegisterSound } from '@/utils/audioAlerts'
+import { isEffectivelyOnline } from '@/utils/network'
 import { PlusCircle, Search, Printer, DollarSign, LayoutGrid, AlertTriangle, Share2, Plus, Edit2, X, User, Users, Save, Loader2, SlidersHorizontal, ShoppingBag, ChevronUp, ChevronDown, RotateCcw, ArrowLeftRight, CreditCard, Pencil, Lock } from 'lucide-react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useTerminalSession } from '@/hooks/useTerminalSession'
@@ -1229,7 +1230,7 @@ Esta excepción será registrada en el registro de auditoría y quedará notific
       }, { processImmediately: false })
 
       let syncedSaleId: string | null = null
-      if (navigator.onLine) {
+      if (isEffectivelyOnline()) {
         await syncService.processQueue()
         const syncRes = syncService.consumeOperationResult(syncOperationId)
         if (syncRes?.saleId) {

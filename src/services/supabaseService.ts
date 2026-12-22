@@ -24,6 +24,7 @@ import { syncService } from './syncService'
 import { isUuidIdentifier, normalizePublicTenantIdentifier } from './tenantValidation'
 import { stripProductIdPostfix } from '@/utils/packPricing'
 import { useAppStore } from '@/store/appStore'
+import { isEffectivelyOnline, notifyNetworkDegraded } from '@/utils/network'
 import {
   User,
   Device,
@@ -2334,7 +2335,7 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
     const throttleKey = `last_retail_products_fetch_ms${orgId ? `_${orgId}` : ''}`
 
     // 📡 OFFLINE FIRST: Si no hay conexión, devolver caché local sin tocar red
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    if (!isEffectivelyOnline()) {
       const cached = await imageCacheService.getCachedProducts()
       if (cached && cached.length > 0) return cached
     }
@@ -2358,6 +2359,10 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
       } catch { /* ignore */ }
     }
 
+    const existingCache = await imageCacheService.getCachedProducts().catch(() => [])
+    const hasLocalCache = Array.isArray(existingCache) && existingCache.length > 0
+    const maxRetries = hasLocalCache ? 0 : 1
+
     return this.withRetry(async () => {
       const query = withOrg(
         supabase.from('retail_products').select('*'),
@@ -2367,9 +2372,9 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
         .order('category', { ascending: true })
         .order('name', { ascending: true })
 
-      // Failsafe timeout de 7 segundos para evitar que bloquee indefinidamente
+      // Failsafe timeout de 6 segundos para evitar que bloquee indefinidamente
       const timeoutPromise = new Promise<{ data: any; error: any }>((_, reject) =>
-        setTimeout(() => reject(new Error('Timeout fetching retail products')), 7000)
+        setTimeout(() => reject(new Error('Timeout fetching retail products')), 6000)
       )
 
       const { data, error } = await Promise.race([query, timeoutPromise])
@@ -2433,8 +2438,12 @@ async updateEcommerceOrderStatus(orderId: string, status: string): Promise<void>
       }
 
       return mapped
-    }).catch(async error => {
+    }, maxRetries).catch(async error => {
       logger.error('supabase', 'Error getting retail products', error as any)
+      if (error instanceof Error && /timeout|network|fetch/i.test(error.message)) {
+        notifyNetworkDegraded()
+      }
+      if (hasLocalCache) return existingCache
       const fallbackCached = await imageCacheService.getCachedProducts()
       return fallbackCached || []
     })
